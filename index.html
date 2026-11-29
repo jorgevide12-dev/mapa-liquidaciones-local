@@ -307,16 +307,27 @@ const TAG={ENTRAR:['ENTRAR','up'],CORRECCIÓN:['ESPERAR','down'],EXTENDIDO:['NO 
 let vPlanLast=null,vPlanPend=null;
 const PLANS={scalp:{name:'scalping',bias:['15m','1h','4h'],W:{'15m':1,'1h':2,'4h':1},trig:'5m',conf:'15m'},day:{name:'day trading',bias:['1h','4h','1d'],W:{'1h':2,'4h':1,'1d':1},trig:'15m',conf:'1h'}};
 function planCfg(){return state.preset==='day'?PLANS.day:PLANS.scalp}
+/* ===== Capa de liquidez (lógica tipo Heatmap Pro): masa del cluster ÷ distancia ===== */
+function liqBias(){const H=state.heat,px=state.price;if(!H||!px)return null;const bin=px*.0015,up=new Map(),dn=new Map();let tot=0;
+for(const l of H){if(!l.alive)continue;const d=l.p/px-1;if(Math.abs(d)>.06)continue;const k=Math.round(l.p/bin),m=d>0?up:dn;m.set(k,(m.get(k)||0)+l.w);tot+=l.w}
+if(!(tot>0))return null;
+const top=m=>[...m].map(([k,w])=>({p:k*bin,w,d:Math.abs(k*bin/px-1)*100,sh:w/tot*100})).sort((a,b)=>b.w-a.w).slice(0,3);
+const U=top(up),D=top(dn),sc=a=>a.reduce((x,c)=>x+c.sh/(c.d+.3),0),u=sc(U),d=sc(D);if(u+d<=0)return null;
+const b=(u-d)/(u+d),f=c=>c?'$'+money(c.p,0)+' ('+(c.p>px?'+':'-')+c.d.toFixed(2)+'%, '+c.sh.toFixed(0)+'% masa)':'--';
+const lab=b>.15?'ARRIBA (shorts apilados) → favorece LONG':b<-.15?'ABAJO (longs apilados) → favorece SHORT':'equilibrado';
+return{b,tx:'Liquidez: imán '+lab+' · arriba '+f(U[0])+' · abajo '+f(D[0])+'.'}}
 function calcPlan(){const Q=planCfg(),W=Q.W,CF={Alta:1,Media:.75,Baja:.5};let sc=0,parts=[],n=0;
 for(const iv of Q.bias){const r=vAll[iv];if(!r)continue;n++;const d=r.s==='LONG'?1:r.s==='SHORT'?-1:0;sc+=d*W[iv]*(CF[r.conf]||.5);parts.push(TFL[iv]+' '+NM[r.s])}
 const t5=vAll[Q.trig];if(!t5||n<2)return null;
-const dir=sc>=1?1:sc<=-1?-1:0,nm=dir===1?'LONG':'SHORT',ctx=parts.join(' · ');
-if(!dir)return{k:'SIN SESGO',cls:'flat',dir:0,head:'Sin sesgo claro',txt:Q.bias.map(i=>TFL[i]).join(', ')+' no coinciden ('+ctx+'). Sin dirección dominante: evita entrar o usa solo el '+TFL[Q.trig]+' con stop corto.'};
+const LQ=liqBias();if(LQ)sc+=LQ.b*.5;const dir=sc>=1?1:sc<=-1?-1:0,nm=dir===1?'LONG':'SHORT',ctx=parts.join(' · ');
+if(!dir)return{k:'SIN SESGO',cls:'flat',dir:0,head:'Sin sesgo claro',txt:Q.bias.map(i=>TFL[i]).join(', ')+' no coinciden ('+ctx+'). Sin dirección dominante: evita entrar o usa solo el '+TFL[Q.trig]+' con stop corto.'+(LQ?' '+LQ.tx:'')};
 let T=tmg(t5,dir);
 const want=dir===1?'LONG':'SHORT',opp=dir===1?'SHORT':'LONG',r15=vAll[Q.conf];
 const ok5=PLAN_5M==='igual'?t5.s===want:NM[t5.s]!==opp,ok15=!!r15&&r15.s===want;
 if(T.st==='ENTRAR'&&!(ok5&&ok15)){const f=[];if(!ok15)f.push(TFL[Q.conf]+' está en '+(r15?NM[r15.s]:'--'));if(!ok5)f.push(TFL[Q.trig]+' está en '+NM[t5.s]);
 T={st:'CORRECCIÓN',q:'',retr:T.retr,tx:'El gatillo corto es válido, pero falta confirmación: '+f.join(' y ')+' (se requiere '+want+(PLAN_5M==='igual'?' en '+TFL[Q.trig]+' y '+TFL[Q.conf]:' en '+TFL[Q.conf]+' y '+TFL[Q.trig]+' sin ir en contra')+'). Espera a que se alineen.'}}
+if(T.st==='ENTRAR'&&LQ&&LQ.b*dir<=-.35)T={st:'CORRECCIÓN',q:'',retr:T.retr,tx:'El gatillo es válido, pero la liquidez pesa en contra (imán hacia el lado opuesto). Espera a que el precio barra ese cluster o a que se equilibre.'};
+if(T.st==='ENTRAR'&&LQ&&LQ.b*dir>=.25&&T.q!=='óptima')T.q='normal+liquidez';
 const tag=TAG[T.st];
 const head=T.st==='ENTRAR'?'ENTRAR '+nm+(T.q==='óptima'?' ★':''):T.st==='CORRECCIÓN'?'ESPERAR · sesgo '+nm:T.st==='EXTENDIDO'?'NO PERSIGAS · sesgo '+nm:'CONFIRMAR · sesgo '+nm;
 let lvl='';if(T.st==='ENTRAR'&&t5.sh&&t5.sh.atr>0){const h=t5.sh,e=h.px,ex=dir===1?h.lo:h.hi,
@@ -324,7 +335,7 @@ risk=Math.min(Math.max(Math.abs(e-ex)+.25*h.atr,.8*h.atr),2*h.atr),f=v=>v>=1000?
 sl=dir===1?e-risk:e+risk,t1=dir===1?e+risk:e-risk,t2=dir===1?e+2*risk:e-2*risk;
 lvl=' Niveles (ATR '+TFL[Q.trig]+'): entrada ~'+f(e)+' · SL '+f(sl)+' ('+(risk/e*100).toFixed(2)+'%) · TP1 '+f(t1)+' (1R, mueve SL a entrada) · TP2 '+f(t2)+' (2R).';
 if(h.rv!=null&&h.rv<.8)lvl+=' ⚠ Volumen bajo ('+h.rv.toFixed(1)+'× del promedio): señal débil, mejor espera una vela con más volumen.'}
-return{k:Q.name+'|'+T.st+'|'+dir,cls:T.st==='ENTRAR'?'up':T.st==='CORRECCIÓN'?'down':T.st==='EXTENDIDO'?'warn':'flat',dir,st:T.st,q:T.q,head,txt:ctx+'. Gatillo en '+TFL[Q.trig]+': '+T.tx+lvl}}
+return{k:Q.name+'|'+T.st+'|'+dir,cls:T.st==='ENTRAR'?'up':T.st==='CORRECCIÓN'?'down':T.st==='EXTENDIDO'?'warn':'flat',dir,st:T.st,q:T.q,head,txt:ctx+'. Gatillo en '+TFL[Q.trig]+': '+T.tx+lvl+(LQ?' '+LQ.tx:'')}}
 function renderVAll(){const el=$('vStatus');if(!el)return;const h=ALLTF.map(iv=>{const r=vAll[iv],g=r&&r.sh&&r.s!=='ESPERAR'?TAG[r.sh.st]:null;return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill ${r?r.s:''}">${r?NM[r.s]:'--'}</b><em class="vtag ${g?g[1]:'flat'}">${g?g[0]+(r.sh.q==='óptima'?' ★':''):'—'}</em></span>`}).join('');if(el._h!==h){el._h=h;el.innerHTML=h}
 const pl=$('vPlan');if(!pl)return;const P=calcPlan();const ph=P?`<div class="vplan ${P.cls}"><b>Plan de ${planCfg().name} · ${P.head}</b><p>${P.txt}</p></div>`:'';if(pl._h!==ph){pl._h=ph;pl.innerHTML=ph}
 if(P&&P.dir)planAlert(P);else{vPlanPend=null;if(P)vPlanLast=P.k}}
