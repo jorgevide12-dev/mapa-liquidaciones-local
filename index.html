@@ -308,14 +308,18 @@ let vPlanLast=null,vPlanPend=null;
 const PLANS={scalp:{name:'scalping',bias:['15m','1h','4h'],W:{'15m':1,'1h':2,'4h':1},trig:'5m',conf:'15m'},day:{name:'day trading',bias:['1h','4h','1d'],W:{'1h':2,'4h':1,'1d':1},trig:'15m',conf:'1h'}};
 function planCfg(){return state.preset==='day'?PLANS.day:PLANS.scalp}
 /* ===== Capa de liquidez (lógica tipo Heatmap Pro): masa del cluster ÷ distancia ===== */
-function liqBias(){const H=state.heat,px=state.price;if(!H||!px)return null;const bin=px*.0015,up=new Map(),dn=new Map();let tot=0;
-for(const l of H){if(!l.alive)continue;const d=l.p/px-1;if(Math.abs(d)>.06)continue;const k=Math.round(l.p/bin),m=d>0?up:dn;m.set(k,(m.get(k)||0)+l.w);tot+=l.w}
-if(!(tot>0))return null;
+function liqBias(){const H=state.heat,px=state.price;if(!H||!px)return null;const bin=px*.0015,up=new Map(),dn=new Map(),Cn=state.candles,OL=state.oiLvl;let tot=0,raw=0,nv=0;
+if(OL)for(const c of Cn)if(OL.get(c.t)!==undefined)nv++;
+const valid=Cn.length?nv/Cn.length:0,oiNow=(state.oi&&px)?state.oi*px:null;
+for(const l of H){if(!l.alive)continue;const d=l.p/px-1;if(Math.abs(d)>.06)continue;
+let f=1;if(OL&&oiNow&&Cn[l.i0]){const o0=OL.get(Cn[l.i0].t);if(o0>0)f=Math.min(1,Math.max(.3,oiNow/o0))}
+const k=Math.round(l.p/bin),m=d>0?up:dn;m.set(k,(m.get(k)||0)+l.w*f);tot+=l.w*f;raw+=l.w}
+if(!(tot>0))return null;const ret=raw>0?Math.round((1-tot/raw)*100):0;
 const top=m=>[...m].map(([k,w])=>({p:k*bin,w,d:Math.abs(k*bin/px-1)*100,sh:w/tot*100})).sort((a,b)=>b.w-a.w).slice(0,3);
 const U=top(up),D=top(dn),sc=a=>a.reduce((x,c)=>x+c.sh/(c.d+.3),0),u=sc(U),d=sc(D);if(u+d<=0)return null;
-const b=(u-d)/(u+d),f=c=>c?'$'+money(c.p,0)+' ('+(c.p>px?'+':'-')+c.d.toFixed(2)+'%, '+c.sh.toFixed(0)+'% masa)':'--';
+const b=(u-d)/(u+d)*(valid>=.8?1:Math.max(valid,.3)),f=c=>c?'$'+money(c.p,0)+' ('+(c.p>px?'+':'-')+c.d.toFixed(2)+'%, '+c.sh.toFixed(0)+'% masa)':'--';
 const lab=b>.15?'ARRIBA (shorts apilados) → favorece LONG':b<-.15?'ABAJO (longs apilados) → favorece SHORT':'equilibrado';
-return{b,tx:'Liquidez: imán '+lab+' · arriba '+f(U[0])+' · abajo '+f(D[0])+'.'}}
+return{b,tx:'Liquidez: imán '+lab+' · arriba '+f(U[0])+' · abajo '+f(D[0])+' · masa retirada por OI '+ret+'% · OI válido '+nv+'/'+Cn.length+(valid<.8?' (incompleto: señal de liquidez atenuada)':'')+'.'}}
 function calcPlan(){const Q=planCfg(),W=Q.W,CF={Alta:1,Media:.75,Baja:.5};let sc=0,parts=[],n=0;
 for(const iv of Q.bias){const r=vAll[iv];if(!r)continue;n++;const d=r.s==='LONG'?1:r.s==='SHORT'?-1:0;sc+=d*W[iv]*(CF[r.conf]||.5);parts.push(TFL[iv]+' '+NM[r.s])}
 const t5=vAll[Q.trig];if(!t5||n<2)return null;
