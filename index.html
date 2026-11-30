@@ -54,7 +54,7 @@
 <div class="toolbar"><select id="coin" class="select" aria-label="Criptomoneda"></select><div class="intervals" id="intervals"><button data-i="5m">5m</button><button data-i="15m" class="active">15m</button><button data-i="1h">1h</button><button data-i="4h">4h</button><button data-i="1d">1D</button></div></div>
 <section class="panel heatpanel"><div class="panel-title"><div><h2>Mapa de calor de liquidaciones estimadas</h2><div class="sub">Futuros · <span id="chartSymbol">BTCUSDT</span> · arrastra para mover · pellizca para acercar · doble toque para volver</div></div><span class="tag" id="chartState">CARGANDO</span></div>
 <div class="hctl"><div class="chips" id="exch"><button data-x="all">Todos</button><button data-x="binance">Binance</button><button data-x="bybit">Bybit</button><button data-x="okx">OKX</button></div><span class="sub" id="exState" style="font-size:9px"></span><div class="chips" id="presets"><button data-p="all">Todo</button><button data-p="scalp">Scalping</button><button data-p="day">Day trading</button></div><label class="intens">Intensidad<input id="intensity" type="range" min="0" max="100" value="37"><b id="intensityLabel">37%</b></label><button id="resetView" class="btn" style="padding:7px 10px">Ahora</button></div><div id="exShare" class="exshare" style="display:none"></div>
-<div class="heatbox"><canvas id="chart"></canvas></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="subbox"><canvas id="cvdC"></canvas></div>
+<div class="heatbox"><canvas id="chart"></canvas></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="subbox"><canvas id="rsiC"></canvas></div>
 <div class="legend"><span>Densidad estimada: baja<span class="grad"></span>alta</span><span><i style="background:#2fbe64"></i>Perfil: SHORT (arriba) · <i style="background:#f0463e"></i>LONG (abajo)</span><span><i style="background:#ef6478"></i>Evento LONG real</span><span><i style="background:#20c997"></i>Evento SHORT real</span></div>
 <div class="verdict" id="verdict"></div><div class="vcap">VEREDICTO EN CADA TEMPORALIDAD · independiente del gráfico</div><div class="vmon" id="vStatus"></div><div id="vPlan"></div></section>
 <section class="panel" id="sqpanel"><div class="panel-title"><div><h2>Squeeze de shorts y de longs</h2><div class="sub">Combustible (posiciones apiladas) + chispa (ruptura con volumen) · temporalidad seleccionada</div></div></div>
@@ -221,6 +221,24 @@ const cd=cvdL[b]-cvdL[a];let cvdRead=pc<-.0005&&cd>0?'Div. alcista':pc>.0005&&cd
 renderVerdict(C,cvdL,oiL);
 subPanel(oc,start,end,colW,left,hr,'Open Interest · Binance (USD)',oiRead,oiL,oiD,'#f3ad43');
 subPanel(cc,start,end,colW,left,hr,'CVD · Binance',cvdRead,cvdL,cvdD,'#5ac8fa')}
+function drawRSI(start,end,colW,left,hr){
+const cv=$('rsiC');if(!cv)return;const C=state.candles,N=C.length;if(N<2)return;
+const[x,W,H]=sizeC(cv),top=18,bot=4,ph=H-top-bot,P=14,R=new Array(N).fill(null);
+if(N>P){let g=0,l=0;for(let i=1;i<=P;i++){const d=C[i].c-C[i-1].c;if(d>=0)g+=d;else l-=d}g/=P;l/=P;R[P]=l===0?100:100-100/(1+g/l);
+for(let i=P+1;i<N;i++){const d=C[i].c-C[i-1].c;g=(g*(P-1)+(d>0?d:0))/P;l=(l*(P-1)+(d<0?-d:0))/P;R[i]=l===0?100:100-100/(1+g/l)}}
+const yy=v=>top+(100-v)/100*ph,xs=i=>left+(i-start+.5)*colW;
+x.font='10px system-ui';x.textAlign='left';x.fillStyle='#8f84b8';x.fillText('RSI 14 · niveles 30 / 50 / 68',6,12);
+let lastV=null;for(let i=end-1;i>=start;i--)if(R[i]!=null){lastV=R[i];break}
+if(lastV!=null){const st=lastV>=68?'Sobrecompra':lastV<=30?'Sobreventa':lastV>=50?'Sesgo alcista':'Sesgo bajista';x.textAlign='right';x.fillStyle=lastV>=68?'#ff5a72':lastV<=30?'#2ee6a8':'#c9bff0';x.fillText(st+' · '+lastV.toFixed(1),hr-2,12);x.textAlign='left'}
+x.fillStyle='rgba(255,90,114,.10)';x.fillRect(left,yy(100),hr-left,yy(68)-yy(100));
+x.fillStyle='rgba(46,230,168,.10)';x.fillRect(left,yy(30),hr-left,yy(0)-yy(30));
+const L=[[68,'#ff5a72'],[50,'#8f84b8'],[30,'#2ee6a8']];x.lineWidth=1;x.setLineDash([4,3]);
+for(const[v,c]of L){x.strokeStyle=c;x.globalAlpha=v===50?.55:.9;x.beginPath();x.moveTo(left,Math.round(yy(v))+.5);x.lineTo(hr,Math.round(yy(v))+.5);x.stroke()}
+x.setLineDash([]);x.globalAlpha=1;
+x.beginPath();let first=true;for(let i=start;i<end;i++){const v=R[i];if(v==null)continue;const X=xs(i),Y=yy(v);if(first){x.moveTo(X,Y);first=false}else x.lineTo(X,Y)}
+x.strokeStyle='#b388ff';x.lineWidth=1.5;x.stroke();
+x.textAlign='left';for(const[v,c]of L){x.fillStyle=c;x.fillText(String(v),hr+4,yy(v)+3)}
+if(lastV!=null){const Y=yy(lastV);x.fillStyle='#b388ff';x.fillRect(hr+22,Y-7,24,14);x.fillStyle='#150c33';x.font='bold 10px system-ui';x.fillText(lastV.toFixed(0),hr+26,Y+3);x.font='10px system-ui'}}
 function drawChart(){
 const cv=$('chart'),ctx=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
 if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr))}
@@ -256,10 +274,10 @@ if(px>=min&&px<=max){const yy=y(px);ctx.strokeStyle='#f3ad43';ctx.lineWidth=1;ct
 if(end===N){const rem=Math.max(0,Math.floor((C[N-1].t+iv-Date.now())/1000)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,tx=(hh>0?hh+':'+String(mm).padStart(2,'0'):String(mm).padStart(2,'0'))+':'+String(ss).padStart(2,'0');ctx.fillStyle='#263750';ctx.fillRect(hr+1,yy+9,axisW-1,15);ctx.fillStyle='#ffd17d';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(tx,hr+1+(axisW-1)/2,yy+20);ctx.font='10px system-ui';ctx.textAlign='left'}}
 const k=Math.max(1,Math.ceil(72/colW));ctx.textAlign='center';ctx.fillStyle='#8f84b8';
 for(let i=start;i<end;i++){if(Math.round(C[i].t/iv)%k)continue;const x=left+(i-start+.5)*colW,d=new Date(C[i].t);ctx.fillText((d.getHours()===0&&d.getMinutes()===0)?String(d.getDate()):String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),x,H-7)}
-drawSubs(start,end,count,colW,left,hr);
+drawSubs(start,end,count,colW,left,hr);drawRSI(start,end,colW,left,hr);
 const lc=C[end-1],chg=(lc.c/lc.o-1)*100,sg=(chg>=0?'+':'')+chg.toFixed(2)+'%';ctx.textAlign='left';ctx.fillStyle='#8f84b8';
 ctx.fillText(W<460?`${state.coin} · ${state.interval}  C ${money(lc.c,1)} (${sg})`:`${state.coin} · ${state.interval}  A ${money(lc.o,1)}  Máx ${money(lc.h,1)}  Mín ${money(lc.l,1)}  C ${money(lc.c,1)} (${sg})`,6,12)}
-function bindHeat(){const cvs=[$('chart'),$('oiC'),$('cvdC')],cv={addEventListener:(t,f,o)=>cvs.forEach(c=>c.addEventListener(t,f,o))},P=new Map();let drag=null,pinch=null;
+function bindHeat(){const cvs=[$('chart'),$('oiC'),$('cvdC'),$('rsiC')],cv={addEventListener:(t,f,o)=>cvs.forEach(c=>c.addEventListener(t,f,o))},P=new Map();let drag=null,pinch=null;
 const begin=()=>{const a=[...P.values()];if(a.length===1){drag={x:a[0].x,off:state.view.offset};pinch=null}else if(a.length>=2){pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,n:state.view.count};drag=null}else{drag=null;pinch=null}};
 cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}begin()});
 cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...P.values()];if(a.length>=2&&pinch){state.view.count=pinch.n*pinch.d/(Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1)}else if(a.length===1&&drag){state.view.offset=drag.off+(a[0].x-drag.x)/(state.layout?state.layout.colW:6)}scheduleDraw()});
