@@ -264,8 +264,8 @@ const lcI=(count-1)*rows,col=[];let sS=0,sL=0;for(let r=0;r<rows;r++){const v=gr
 let hmax=0;if(col.length){const sd=Float32Array.from(col).sort();hmax=sd[Math.min(sd.length-1,Math.floor(sd.length*.85))]}
 if(hmax>0){for(let r=0;r<rows;r++){const v=grid[lcI+r];if(v<=0)continue;const n=Math.min(1,v/hmax),short=min+(r+.5)*bin>px;ctx.fillStyle=(short?'rgba(40,230,120,':'rgba(255,70,60,')+(.5+.3*n).toFixed(2)+')';const len=Math.max(3,Math.pow(n,.6)*(hw-8));const by=top+(rows-1-r)*rowH,bh=Math.max(2,rowH-.8);ctx.fillRect(hr-len,by,len,bh);if(n>=.6){ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(hr-len,by,2,bh)}}
 ctx.font='bold 11px system-ui';ctx.textAlign='right';const fm=x=>x>=1e6?(x/1e6).toFixed(1)+'M':(x/1e3).toFixed(0)+'K';ctx.fillStyle='#2fbe64';ctx.fillText('S '+fm(sS),hr-3,top+10);ctx.fillStyle='#f0463e';ctx.fillText('L '+fm(sL),hr-3,top+plotH-4);ctx.textAlign='left'}
-const st=niceStep((max-min)/8);ctx.font='10px system-ui';ctx.textAlign='left';
-for(let p=Math.ceil(min/st)*st;p<=max;p+=st){const yy=y(p);ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(left,yy,heatW+histW,1);ctx.fillStyle='#8f84b8';ctx.fillText(money(p,st<1?2:0),hr+5,yy+3)}
+const big=px>=10000,st=big?([100,200,500,1000,2000,5000,10000].find(q=>plotH*q/(max-min)>=16)||10000):niceStep((max-min)/8);ctx.font='10px system-ui';ctx.textAlign='left';
+for(let p=Math.ceil(min/st)*st;p<=max;p+=st){const yy=y(p);ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(left,yy,heatW+histW,1);ctx.fillStyle='#8f84b8';ctx.fillText(big?String(Math.round(p)):money(p,st<1?2:0),hr+5,yy+3)}
 const cw=Math.max(1,colW*.62);
 for(let i=start;i<end;i++){const c=C[i],x=left+(i-start+.5)*colW,col=c.c>=c.o?'#2ee6a8':'#ff5a72';ctx.fillStyle=col;ctx.fillRect(Math.round(x),y(c.h),1,Math.max(1,y(c.l)-y(c.h)));const yy=Math.min(y(c.o),y(c.c));ctx.fillRect(x-cw/2,yy,cw,Math.max(1,Math.abs(y(c.o)-y(c.c))))}
 const t0=C[start].t;
