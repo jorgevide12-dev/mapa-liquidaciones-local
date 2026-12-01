@@ -35,7 +35,7 @@
 
 .vmon{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.vm{flex:1;min-width:58px;background:#111d2e;border-radius:8px;padding:7px 6px;text-align:center;font-size:10px;color:var(--muted)}.vm.off{opacity:.35}.vm i{display:block;font-style:normal;margin-bottom:5px;font-weight:700}.vm .vpill{display:block;min-width:0;padding:5px 2px;font-size:10px;letter-spacing:0}.vm .vpill:empty,.vm .vpill.undefined{background:#17243a;color:var(--muted);border:1px solid var(--line)}.vlog{margin-top:8px}.vchk{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-top:12px}.vchk input{accent-color:var(--gold);width:16px;height:16px}
 .vtag{display:block;font-style:normal;font-size:8.5px;font-weight:800;margin-top:4px;letter-spacing:.2px;white-space:nowrap}
-.vtag.up{color:var(--green)}.vtag.down{color:var(--red)}.vtag.warn{color:var(--gold)}.vtag.flat{color:var(--muted)}
+.vmon.indv{margin:4px 0 10px;align-items:stretch}.indv .vcap{flex:0 0 100%;margin:0 0 2px;text-align:left}.vtag.up{color:var(--green)}.vtag.down{color:var(--red)}.vtag.warn{color:var(--gold)}.vtag.flat{color:var(--muted)}
 .vplan{margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#0e1726}
 .vplan b{font-size:12px}.vplan p{margin:4px 0 0;font-size:11px;line-height:1.45;color:var(--text)}
 .vplan.up{border-color:#20c99788}.vplan.up b{color:var(--green)}.vplan.down{border-color:#ef647888}.vplan.down b{color:var(--red)}.vplan.warn{border-color:#f3ad4388}.vplan.warn b{color:var(--gold)}
@@ -59,7 +59,7 @@
 <div class="toolbar"><select id="coin" class="select" aria-label="Criptomoneda"></select><div class="intervals" id="intervals"><button data-i="5m">5m</button><button data-i="15m" class="active">15m</button><button data-i="1h">1h</button><button data-i="4h">4h</button><button data-i="1d">1D</button></div></div>
 <section class="panel heatpanel"><div class="panel-title"><div><h2>Mapa de calor de liquidaciones estimadas</h2><div class="sub">Futuros · <span id="chartSymbol">BTCUSDT</span> · arrastra para mover · pellizca para acercar · doble toque para volver</div></div><span class="tag" id="chartState">CARGANDO</span></div>
 <div class="hctl"><div class="chips" id="exch"><button data-x="all">Todos</button><button data-x="binance">Binance</button><button data-x="bybit">Bybit</button><button data-x="okx">OKX</button></div><span class="sub" id="exState" style="font-size:9px"></span><div class="chips" id="presets"><button data-p="all">Todo</button><button data-p="scalp">Scalping</button><button data-p="day">Day trading</button></div><label class="intens">Intensidad<input id="intensity" type="range" min="0" max="100" value="37"><b id="intensityLabel">37%</b></label><button id="resetView" class="btn" style="padding:7px 10px">Ahora</button></div><div id="exShare" class="exshare" style="display:none"></div>
-<div class="heatbox"><canvas id="chart"></canvas></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="subbox"><canvas id="rsiC"></canvas></div>
+<div class="heatbox"><canvas id="chart"></canvas></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="vmon indv" id="oiV"></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="vmon indv" id="cvdV"></div><div class="subbox"><canvas id="rsiC"></canvas></div><div class="vmon indv" id="rsiV"></div>
 <div class="legend"><span>Densidad estimada: baja<span class="grad"></span>alta</span><span><i style="background:#2fbe64"></i>Perfil: SHORT (arriba) · <i style="background:#f0463e"></i>LONG (abajo)</span><span><i style="background:#ef6478"></i>Evento LONG real</span><span><i style="background:#20c997"></i>Evento SHORT real</span><span><i style="background:#d96bff"></i>POC · <i style="background:#4cc9f0"></i>VAH/VAL</span></div>
 <div class="verdict" id="vpBox"></div><div class="verdict" id="verdict"></div><div class="vcap">VEREDICTO EN CADA TEMPORALIDAD · independiente del gráfico</div><div class="vmon" id="vStatus"></div><div id="vPlan"></div></section>
 <section class="grid">
@@ -534,18 +534,39 @@ sl=dir===1?e-risk:e+risk,t1=dir===1?e+risk:e-risk,t2=dir===1?e+2*risk:e-2*risk;
 lvl=' Niveles (ATR '+TFL[Q.trig]+'): entrada ~'+f(e)+' · SL '+f(sl)+' ('+(risk/e*100).toFixed(2)+'%) · TP1 '+f(t1)+' (1R, mueve SL a entrada) · TP2 '+f(t2)+' (2R).';
 if(h.rv!=null&&h.rv<.8)lvl+=' ⚠ Volumen bajo ('+h.rv.toFixed(1)+'× del promedio): señal débil, mejor espera una vela con más volumen.'}
 return{k:Q.name+'|'+T.st+'|'+dir,cls:T.st==='ENTRAR'?'up':T.st==='CORRECCIÓN'?'down':T.st==='EXTENDIDO'?'warn':'flat',dir,st:T.st,q:T.q,head,txt:ctx+'. Gatillo en '+TFL[Q.trig]+': '+T.tx+lvl+(LQ?' '+LQ.tx:'')+(VQ?' '+VQ.tx:'')}}
-function renderVAll(){const el=$('vStatus');if(!el)return;const h=ALLTF.map(iv=>{const r=vAll[iv],g=r&&r.sh&&r.s!=='ESPERAR'?TAG[r.sh.st]:null;return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill ${r?r.s:''}">${r?NM[r.s]:'--'}</b><em class="vtag ${g?g[1]:'flat'}">${g?g[0]+(r.sh.q==='óptima'?' ★':''):'—'}</em></span>`}).join('');if(el._h!==h){el._h=h;el.innerHTML=h}
+function renderInd(){const D=[['oi','Veredicto de OI · precio + posiciones abiertas'],['cvd','Veredicto de CVD · compra vs venta agresiva'],['rsi','Veredicto de RSI 14 · niveles 30 / 50 / 68']];
+for(const[key,cap]of D){const el=$(key+'V');if(!el)continue;const h=`<div class="vcap">${cap} · todas las temporalidades</div>`+ALLTF.map(iv=>{const r=vAll[iv],x=r&&r.ind?r.ind[key]:null,c=x?(x.s==='LONG'?'up':x.s==='SHORT'?'down':'flat'):'flat';return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill ${x?x.s:''}">${x?NM[x.s]:'--'}</b><em class="vtag ${c}">${x?x.v:'—'}</em></span>`}).join('');if(el._h!==h){el._h=h;el.innerHTML=h}}}
+function renderVAll(){renderInd();const el=$('vStatus');if(!el)return;const h=ALLTF.map(iv=>{const r=vAll[iv],g=r&&r.sh&&r.s!=='ESPERAR'?TAG[r.sh.st]:null;return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill ${r?r.s:''}">${r?NM[r.s]:'--'}</b><em class="vtag ${g?g[1]:'flat'}">${g?g[0]+(r.sh.q==='óptima'?' ★':''):'—'}</em></span>`}).join('');if(el._h!==h){el._h=h;el.innerHTML=h}
 const pl=$('vPlan');if(!pl)return;const P=calcPlan();const ph=P?`<div class="vplan ${P.cls}"><b>Plan de ${planCfg().name} · ${P.head}</b><p>${P.txt}</p></div>`:'';if(pl._h!==ph){pl._h=ph;pl.innerHTML=ph}
 if(P&&P.dir)planAlert(P);else{vPlanPend=null;if(P)vPlanLast=P.k}}
 function planAlert(P){if(P.k===vPlanLast){vPlanPend=null;return}
 if(!vPlanPend||vPlanPend.k!==P.k)vPlanPend={k:P.k,n:1};else vPlanPend.n++;
 if(vPlanPend.n<VCONF)return;const prev=vPlanLast;vPlanLast=P.k;vPlanPend=null;
 if(prev!==null&&P.st==='ENTRAR'){const v=P.dir===1?'LONG':'SHORT',msg=`${state.coin}: sesgo ${v} (${planCfg().bias.map(i=>TFL[i]).join('/')}) + gatillo ${TFL[planCfg().trig]} a favor → ENTRAR${P.q==='óptima'?' · punto óptimo tras retroceso':''}`;toast(msg,9000);vib(v);beep(v);notifyVerdict(msg,'plan-'+state.coin,v,'Entrada MLL')}}
+
+/* ===== Veredicto propio de cada indicador (OI, CVD, RSI) en todas las temporalidades ===== */
+function rsiLast(C){const P=14,N=C.length;if(N<P+2)return null;let g=0,l=0;for(let i=1;i<=P;i++){const d=C[i].c-C[i-1].c;if(d>=0)g+=d;else l-=d}g/=P;l/=P;let R=l===0?100:100-100/(1+g/l),prev=R;
+for(let i=P+1;i<N;i++){const d=C[i].c-C[i-1].c;g=(g*(P-1)+(d>0?d:0))/P;l=(l*(P-1)+(d<0?-d:0))/P;prev=R;R=l===0?100:100-100/(1+g/l)}return{v:R,prev}}
+function calcInd(C,cvdL,oiL,iv){const N=C.length;if(N<4)return null;
+const k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
+const pc=C[b].c/C[a].c-1;let vol=0;for(let i=a+1;i<=b;i++)vol+=C[i].q;
+const cr=vol>0?(cvdL[b]-cvdL[a])/vol:0,hasO=oiL[a]!=null&&oiL[b]!=null,o=hasO?oiL[b]/oiL[a]-1:null;
+const P=pc>pt?1:pc<-pt?-1:0,O=hasO?(o>ot?1:o<-ot?-1:0):0,V=cr>.02?1:cr<-.02?-1:0;
+/* OI: solo da dirección si crece junto con el precio (posiciones nuevas); si baja o está plano, NEUTRAL */
+const oi={s:!hasO?'ESPERAR':O===1?(P===1?'LONG':P===-1?'SHORT':'ESPERAR'):'ESPERAR',v:hasO?pctTxt(o):'--'};
+/* CVD: signo del delta acumulado de la ventana sobre el volumen */
+const cvd={s:V===1?'LONG':V===-1?'SHORT':'ESPERAR',v:pctTxt(cr)};
+/* RSI 14: >53 sesgo alcista, <47 bajista; en extremos (68/30) solo da giro si el RSI ya está girando */
+const R=rsiLast(C);let rsi={s:'ESPERAR',v:'--'};
+if(R){const v=R.v,up=v>R.prev;let s='ESPERAR';
+if(v>=68)s=up?'ESPERAR':'SHORT';else if(v<=30)s=up?'LONG':'ESPERAR';else if(v>53)s='LONG';else if(v<47)s='SHORT';
+rsi={s,v:v.toFixed(1)}}
+return{oi,cvd,rsi}}
 async function vAllRun(){if(vAllBusy||document.hidden)return;vAllBusy=true;const coin=state.coin,gen=vAllGen,base='https://fapi.binance.com';
 try{const res=await Promise.all(ALLTF.map(async iv=>{try{const m=IV[iv],[kl,oh]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=60`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=${iv}&limit=60`)]);
 const C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],q:+x[7],tb:+x[9]})),lv=new Map(oh.map(x=>[Math.floor(+x.timestamp/m)*m,+x.sumOpenInterestValue])),N=C.length,cvdL=new Array(N),oiL=new Array(N).fill(null);let cum=0,prev=null;
 for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum;let v=lv.get(c.t);if(v===undefined)v=prev;if(i===N-1&&state.oi&&state.price&&coin===state.coin)v=state.oi*state.price;oiL[i]=v;if(v!=null)prev=v}
-return[iv,calcVerdict(C,cvdL,oiL,iv)]}catch{return[iv,null]}}));
+const rr=calcVerdict(C,cvdL,oiL,iv);if(rr)rr.ind=calcInd(C,cvdL,oiL,iv);return[iv,rr]}catch{return[iv,null]}}));
 if(gen!==vAllGen||coin!==state.coin)return;
 for(const[iv,r]of res)if(r)vAll[iv]=r;renderVAll()}finally{vAllBusy=false}}
 function vAllStart(){clearInterval(vAllTimer);vAllGen++;vAll={};vPlanLast=null;vPlanPend=null;renderVAll();vAllRun();vAllTimer=setInterval(vAllRun,10000)}
