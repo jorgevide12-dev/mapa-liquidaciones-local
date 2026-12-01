@@ -35,6 +35,7 @@
 
 .vmon{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.vm{flex:1;min-width:58px;background:#111d2e;border-radius:8px;padding:7px 6px;text-align:center;font-size:10px;color:var(--muted)}.vm.off{opacity:.35}.vm i{display:block;font-style:normal;margin-bottom:5px;font-weight:700}.vm .vpill{display:block;min-width:0;padding:5px 2px;font-size:10px;letter-spacing:0}.vm .vpill:empty,.vm .vpill.undefined{background:#17243a;color:var(--muted);border:1px solid var(--line)}.vlog{margin-top:8px}.vchk{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-top:12px}.vchk input{accent-color:var(--gold);width:16px;height:16px}
 .vtag{display:block;font-style:normal;font-size:8.5px;font-weight:800;margin-top:4px;letter-spacing:.2px;white-space:nowrap}
+.ir.lead{background:#ffffff14;border-radius:4px;font-weight:900}.ir.dim{opacity:.4}.indD{margin:6px 4px 2px;font-size:11px;color:var(--muted)}.indD summary{cursor:pointer;padding:4px 0}.indT{width:100%;border-collapse:collapse;font-size:10px}.indT td{padding:3px 4px;text-align:center;border-bottom:1px solid var(--line)}.indT td:first-child{text-align:left}.indT tr.hd td{font-weight:800;color:var(--muted)}.indT tr.tf td{text-align:left;background:#111d2e;padding:5px 6px}.indT tr.tf em{font-style:normal;color:var(--muted)}.indT tr.lead td{background:#ffffff0d}.indT .up{color:var(--green)}.indT .down{color:var(--red)}.indT .flat{color:var(--gold)}
 .vmon.indv{margin:4px 0 10px;align-items:stretch}.indv .vcap{flex:0 0 100%;margin:0 0 2px;text-align:left}.ir{display:block;font-size:9px;font-weight:700;margin-top:3px;color:var(--muted)}.ir.up{color:var(--green)}.ir.down{color:var(--red)}.vtag.up{color:var(--green)}.vtag.down{color:var(--red)}.vtag.warn{color:var(--gold)}.vtag.flat{color:var(--muted)}
 .vplan{margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#0e1726}
 .vplan b{font-size:12px}.vplan p{margin:4px 0 0;font-size:11px;line-height:1.45;color:var(--text)}
@@ -61,7 +62,7 @@
 <div class="hctl"><div class="chips" id="exch"><button data-x="all">Todos</button><button data-x="binance">Binance</button><button data-x="bybit">Bybit</button><button data-x="okx">OKX</button></div><span class="sub" id="exState" style="font-size:9px"></span><div class="chips" id="presets"><button data-p="all">Todo</button><button data-p="scalp">Scalping</button><button data-p="day">Day trading</button></div><label class="intens">Intensidad<input id="intensity" type="range" min="0" max="100" value="37"><b id="intensityLabel">37%</b></label><button id="resetView" class="btn" style="padding:7px 10px">Ahora</button></div><div id="exShare" class="exshare" style="display:none"></div>
 <div class="heatbox"><canvas id="chart"></canvas></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="vmon indv" id="oiV"></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="vmon indv" id="cvdV"></div><div class="subbox"><canvas id="rsiC"></canvas></div><div class="vmon indv" id="rsiV"></div>
 <div class="legend"><span>Densidad estimada: baja<span class="grad"></span>alta</span><span><i style="background:#2fbe64"></i>Perfil: SHORT (arriba) · <i style="background:#f0463e"></i>LONG (abajo)</span><span><i style="background:#ef6478"></i>Evento LONG real</span><span><i style="background:#20c997"></i>Evento SHORT real</span><span><i style="background:#d96bff"></i>POC · <i style="background:#4cc9f0"></i>VAH/VAL</span></div>
-<div id="indBox"><div class="vcap">ANÁLISIS TÉCNICO · OI + CVD + RSI · independiente del gráfico</div><div class="vmon" id="indAll"></div><small class="vnote" style="display:block;margin:6px 4px 2px">Veredicto LONG/SHORT cuando al menos 2 de las 3 estrategias coinciden (N/3 debajo). Abajo de cada tarjeta: OI, CVD y RSI por separado.</small></div><div class="verdict" id="vpBox"></div><div class="vcap">VEREDICTO EN CADA TEMPORALIDAD · independiente del gráfico</div><div class="vmon" id="vStatus"></div><div id="vPlan"></div></section>
+<div id="indBox"><div class="vcap">ANÁLISIS TÉCNICO · OI + CVD + RSI · independiente del gráfico</div><div class="vmon" id="indAll"></div><small class="vnote" style="display:block;margin:6px 4px 2px">Cada estrategia (OI, CVD, RSI) da su propio veredicto con su potencial (fuerza de la señal). El sesgo lo decide la que tenga mejor puntaje = potencial × ventaja estadística (backtest en ~500 velas: acierto a pocas velas vs. la línea base). Si otra con ventaja real va en contra con fuerza parecida, queda NEUTRAL por conflicto. Debajo de cada tarjeta: señal y % de acierto histórico (atenuado = sin ventaja).</small><details class="indD"><summary>Detalle estadístico por temporalidad</summary><div id="indDet"></div></details></div><div class="verdict" id="vpBox"></div><div class="vcap">VEREDICTO EN CADA TEMPORALIDAD · independiente del gráfico</div><div class="vmon" id="vStatus"></div><div id="vPlan"></div></section>
 <section class="grid">
  <div class="metric"><label>PRECIO ACTUAL</label><strong id="price">Cargando…</strong><small id="change">--</small></div>
  <div class="metric"><label>INTERÉS ABIERTO</label><strong id="oi">--</strong><small id="oiUnits">Valor nocional aproximado</small></div>
@@ -536,7 +537,14 @@ if(h.rv!=null&&h.rv<.8)lvl+=' ⚠ Volumen bajo ('+h.rv.toFixed(1)+'× del promed
 return{k:Q.name+'|'+T.st+'|'+dir,cls:T.st==='ENTRAR'?'up':T.st==='CORRECCIÓN'?'down':T.st==='EXTENDIDO'?'warn':'flat',dir,st:T.st,q:T.q,head,txt:ctx+'. Gatillo en '+TFL[Q.trig]+': '+T.tx+lvl+(LQ?' '+LQ.tx:'')+(VQ?' '+VQ.tx:'')}}
 function renderInd(){const D=[['oi','Veredicto de OI · precio + posiciones abiertas'],['cvd','Veredicto de CVD · compra vs venta agresiva'],['rsi','Veredicto de RSI 14 · niveles 30 / 50 / 68']];
 for(const[key,cap]of D){const el=$(key+'V');if(!el)continue;const h=`<div class="vcap">${cap} · todas las temporalidades</div>`+ALLTF.map(iv=>{const r=vAll[iv],x=r&&r.ind?r.ind[key]:null,c=x?(x.s==='LONG'?'up':x.s==='SHORT'?'down':'flat'):'flat';return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill ${x?x.s:''}">${x?NM[x.s]:'--'}</b><em class="vtag ${c}">${x?x.v:'—'}</em></span>`}).join('');if(el._h!==h){el._h=h;el.innerHTML=h}}
-const ea=$('indAll');if(ea){const h2=ALLTF.map(iv=>{const r=vAll[iv],I=r&&r.ind;if(!I)return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill">--</b><em class="vtag flat">—</em></span>`;const A=[['OI',I.oi],['CVD',I.cvd],['RSI',I.rsi]],L=A.filter(x=>x[1].s==='LONG').length,S=A.filter(x=>x[1].s==='SHORT').length;let s='ESPERAR',n=0;if(L>S&&L>=2){s='LONG';n=L}else if(S>L&&S>=2){s='SHORT';n=S}const c=s==='LONG'?'up':s==='SHORT'?'down':'flat';return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill ${s}">${NM[s]}</b><em class="vtag ${c}">${n?n+'/3'+(n===3?' ★':''):'—'}</em>`+A.map(([k,x])=>`<small class="ir ${x.s==='LONG'?'up':x.s==='SHORT'?'down':''}">${k} ${x.s==='LONG'?'▲':x.s==='SHORT'?'▼':'–'}</small>`).join('')+`</span>`}).join('');if(ea._h!==h2){ea._h=h2;ea.innerHTML=h2}}}
+const ea=$('indAll');if(ea){const h2=ALLTF.map(iv=>{const r=vAll[iv],I=r&&r.ind;if(!I)return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill">--</b><em class="vtag flat">—</em></span>`;
+const B=indBias(I,INDST[state.coin+'|'+iv]),s=B.s,c=s==='LONG'?'up':s==='SHORT'?'down':'flat',tg=s!=='ESPERAR'?'por '+INDNM[B.lead]+' · '+B.conf:B.why;
+return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill ${s}">${NM[s]}</b><em class="vtag ${c}">${tg}</em>`+INDKEY.map(k=>{const d=B.det[k],dr=d.dir;return`<small class="ir ${dr>0?'up':dr<0?'down':''}${s!=='ESPERAR'&&k===B.lead?' lead':''}${dr&&d.n!=null&&!d.rel?' dim':''}">${INDNM[k]} ${dr>0?'▲':dr<0?'▼':'–'}${dr&&d.p!=null?' '+Math.round(d.p*100)+'%':''}</small>`}).join('')+`</span>`}).join('');if(ea._h!==h2){ea._h=h2;ea.innerHTML=h2}}
+const ed=$('indDet');if(ed){const h3=ALLTF.map(iv=>{const r=vAll[iv],I=r&&r.ind;if(!I)return'';const S=INDST[state.coin+'|'+iv],B=indBias(I,S);
+const rows=INDKEY.map(k=>{const d=B.det[k],dr=d.dir,cl=dr>0?'up':dr<0?'down':'';return`<tr class="${B.lead===k&&B.s!=='ESPERAR'?'lead':''}"><td>${INDNM[k]} <b class="${cl}">${dr>0?'LONG':dr<0?'SHORT':'–'}</b></td><td>${dr?Math.round(d.pot*100)+'%':'–'}</td><td>${dr&&d.p!=null?Math.round(d.p*100)+'%':'–'}</td><td>${dr&&d.n!=null?(d.edge>=0?'+':'')+(d.edge*100).toFixed(0)+' pts':'–'}</td><td>${dr&&d.n!=null?pctTxt(d.avg):'–'}</td><td>${dr&&d.n!=null?d.n:'–'}</td></tr>`}).join('');
+const sc=B.s==='LONG'?'up':B.s==='SHORT'?'down':'flat',res=B.s!=='ESPERAR'?`Sesgo ${B.s} por ${INDNM[B.lead]} · confianza ${B.conf}`:`NEUTRAL · ${B.why}`;
+return`<tr class="tf"><td colspan="6"><b>${TFL[iv]}</b> · <span class="${sc}">${res}</span>${S&&S.st?` <em>(horizonte ${S.H} velas · ${S.n} muestras · base alcista ${Math.round(S.up*100)}%)</em>`:''}</td></tr>`+rows}).join('');
+const h4=`<table class="indT"><tr class="hd"><td>Estrategia</td><td>Potencial</td><td>Acierto</td><td>Ventaja</td><td>Ret. prom.</td><td>n</td></tr>${h3}</table>`;if(ed._h!==h4){ed._h=h4;ed.innerHTML=h4}}}
 function renderVAll(){renderInd();const el=$('vStatus');if(!el)return;const h=ALLTF.map(iv=>{const r=vAll[iv],g=r&&r.sh&&r.s!=='ESPERAR'?TAG[r.sh.st]:null;return`<span class="vm"><i>${TFL[iv]}</i><b class="vpill ${r?r.s:''}">${r?NM[r.s]:'--'}</b><em class="vtag ${g?g[1]:'flat'}">${g?g[0]+(r.sh.q==='óptima'?' ★':''):'—'}</em></span>`}).join('');if(el._h!==h){el._h=h;el.innerHTML=h}
 const pl=$('vPlan');if(!pl)return;const P=calcPlan();const ph=P?`<div class="vplan ${P.cls}"><b>Plan de ${planCfg().name} · ${P.head}</b><p>${P.txt}</p></div>`:'';if(pl._h!==ph){pl._h=ph;pl.innerHTML=ph}
 if(P&&P.dir)planAlert(P);else{vPlanPend=null;if(P)vPlanLast=P.k}}
@@ -548,26 +556,62 @@ if(prev!==null&&P.st==='ENTRAR'){const v=P.dir===1?'LONG':'SHORT',msg=`${state.c
 /* ===== Veredicto propio de cada indicador (OI, CVD, RSI) en todas las temporalidades ===== */
 function rsiLast(C){const P=14,N=C.length;if(N<P+2)return null;let g=0,l=0;for(let i=1;i<=P;i++){const d=C[i].c-C[i-1].c;if(d>=0)g+=d;else l-=d}g/=P;l/=P;let R=l===0?100:100-100/(1+g/l),prev=R;
 for(let i=P+1;i<N;i++){const d=C[i].c-C[i-1].c;g=(g*(P-1)+(d>0?d:0))/P;l=(l*(P-1)+(d<0?-d:0))/P;prev=R;R=l===0?100:100-100/(1+g/l)}return{v:R,prev}}
-function calcInd(C,cvdL,oiL,iv){const N=C.length;if(N<4)return null;
-const k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
+function rsiSeries(C){const P=14,N=C.length,R=new Array(N).fill(null);if(N<P+2)return R;let g=0,l=0;for(let i=1;i<=P;i++){const d=C[i].c-C[i-1].c;if(d>=0)g+=d;else l-=d}g/=P;l/=P;R[P]=l===0?100:100-100/(1+g/l);for(let i=P+1;i<N;i++){const d=C[i].c-C[i-1].c;g=(g*(P-1)+(d>0?d:0))/P;l=(l*(P-1)+(d<0?-d:0))/P;R[i]=l===0?100:100-100/(1+g/l)}return R}
+/* Señal de cada indicador en la vela b: s = veredicto propio, p = potencial 0-1 (qué tan fuerte es la señal) */
+function indAt(C,cvdL,oiL,iv,b,RS){const k=Math.min(WIN[iv]||12,b);if(k<3)return null;
+const a=b-k,[pt,ot]=THR[iv]||THR['15m'];
 const pc=C[b].c/C[a].c-1;let vol=0;for(let i=a+1;i<=b;i++)vol+=C[i].q;
 const cr=vol>0?(cvdL[b]-cvdL[a])/vol:0,hasO=oiL[a]!=null&&oiL[b]!=null,o=hasO?oiL[b]/oiL[a]-1:null;
 const P=pc>pt?1:pc<-pt?-1:0,O=hasO?(o>ot?1:o<-ot?-1:0):0,V=cr>.02?1:cr<-.02?-1:0;
-/* OI: solo da dirección si crece junto con el precio (posiciones nuevas); si baja o está plano, NEUTRAL */
-const oi={s:!hasO?'ESPERAR':O===1?(P===1?'LONG':P===-1?'SHORT':'ESPERAR'):'ESPERAR',v:hasO?pctTxt(o):'--'};
-/* CVD: signo del delta acumulado de la ventana sobre el volumen */
-const cvd={s:V===1?'LONG':V===-1?'SHORT':'ESPERAR',v:pctTxt(cr)};
-/* RSI 14: >53 sesgo alcista, <47 bajista; en extremos (68/30) solo da giro si el RSI ya está girando */
-const R=rsiLast(C);let rsi={s:'ESPERAR',v:'--'};
-if(R){const v=R.v,up=v>R.prev;let s='ESPERAR';
-if(v>=68)s=up?'ESPERAR':'SHORT';else if(v<=30)s=up?'LONG':'ESPERAR';else if(v>53)s='LONG';else if(v<47)s='SHORT';
-rsi={s,v:v.toFixed(1)}}
+/* OI: solo da dirección si crece junto con el precio (posiciones nuevas); potencial = cuánto crece OI y cuánto se mueve el precio vs su umbral */
+const oi={s:!hasO?'ESPERAR':O===1?(P===1?'LONG':P===-1?'SHORT':'ESPERAR'):'ESPERAR',v:hasO?pctTxt(o):'--',p:0};
+if(oi.s!=='ESPERAR')oi.p=Math.min(1,(o/ot+Math.abs(pc)/pt)/6);
+/* CVD: signo del delta acumulado sobre el volumen; potencial = |CVD/vol| (10% = máximo) */
+const cvd={s:V===1?'LONG':V===-1?'SHORT':'ESPERAR',v:pctTxt(cr),p:0};
+if(cvd.s!=='ESPERAR')cvd.p=Math.min(1,Math.abs(cr)/.10);
+/* RSI 14: >53 alcista, <47 bajista; en extremos (68/30) solo da giro si ya está girando; potencial = distancia a 50 (o 0.8 en giro de extremo) */
+const R=RS[b],Rp=RS[b-1];let rsi={s:'ESPERAR',v:'--',p:0};
+if(R!=null&&Rp!=null){const up=R>Rp;let s='ESPERAR',pw=0;
+if(R>=68){if(!up){s='SHORT';pw=.8}}else if(R<=30){if(up){s='LONG';pw=.8}}else if(R>53){s='LONG';pw=Math.min(1,(R-50)/18)}else if(R<47){s='SHORT';pw=Math.min(1,(50-R)/18)}
+rsi={s,v:R.toFixed(1),p:pw}}
 return{oi,cvd,rsi}}
+function calcInd(C,cvdL,oiL,iv){const N=C.length;if(N<4)return null;return indAt(C,cvdL,oiL,iv,N-1,rsiSeries(C))}
+/* ===== Estadística de cada indicador: backtest en ~500 velas (acierto a H velas vs. línea base) ===== */
+const INDST={},INDH={'5m':6,'15m':6,'1h':6,'4h':4,'1d':3},INDKEY=['oi','cvd','rsi'],INDNM={oi:'OI',cvd:'CVD',rsi:'RSI'};
+function indBacktest(C,cvdL,oiL,iv){const N=C.length,H=INDH[iv]||4,RS=rsiSeries(C),step=Math.max(1,Math.round(H/2)),st={};
+for(const k of INDKEY)st[k]={L:{n:0,w:0,sum:0},S:{n:0,w:0,sum:0}};
+let bn=0,bu=0;
+for(let i=Math.max(WIN[iv]||12,16);i<=N-1-H;i+=step){const fr=C[i+H].c/C[i].c-1;bn++;if(fr>0)bu++;
+const r=indAt(C,cvdL,oiL,iv,i,RS);if(!r)continue;
+for(const k of INDKEY){const sg=r[k].s;if(sg!=='LONG'&&sg!=='SHORT')continue;const d=sg==='LONG'?1:-1,x=d>0?st[k].L:st[k].S;x.n++;if(fr*d>0)x.w++;x.sum+=fr*d}}
+return{H,n:bn,up:bn?bu/bn:.5,st}}
+async function indStatsEnsure(coin,iv){const key=coin+'|'+iv,ttl=Math.min(IV[iv],9e5);let e=INDST[key];if(e&&(e.busy||Date.now()-e.t<ttl))return;
+if(!e)e=INDST[key]={t:0};e.busy=true;
+try{const base='https://fapi.binance.com',m=IV[iv],[kl,oh]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=500`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=${iv}&limit=500`)]);
+const C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],q:+x[7],tb:+x[9]})),lv=new Map(oh.map(x=>[Math.floor(+x.timestamp/m)*m,+x.sumOpenInterestValue])),N=C.length,cvdL=new Array(N),oiL=new Array(N).fill(null);let cum=0,prev=null;
+for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum;let v=lv.get(c.t);if(v===undefined)v=prev;oiL[i]=v;if(v!=null)prev=v}
+Object.assign(e,indBacktest(C,cvdL,oiL,iv),{t:Date.now()});if(coin===state.coin)renderVAll()}
+catch{e.t=Date.now()-ttl+60000}finally{e.busy=false}}
+/* Fiabilidad de una señal: acierto suavizado (prior 20 obs. = línea base) menos la línea base; solo cuenta si hay ventaja y retorno medio positivo */
+function indRel(x,dir,S){const base=dir>0?S.up:1-S.up,n=x.n,p=(x.w+20*base)/(n+20),edge=p-base,avg=n?x.sum/n:0;return{n,p,edge,avg,rel:(edge>0&&avg>0)?Math.min(1,edge/.12):0}}
+/* Sesgo de la temporalidad: NO promedia ni cuenta votos. Cada estrategia puntúa dirección × potencial × fiabilidad estadística;
+   manda la de mayor puntaje; si otra con ventaja real va en contra con fuerza parecida (>=60%), es conflicto → NEUTRAL */
+function indBias(I,S){const det={},ok=!!(S&&S.st);
+for(const k of INDKEY){const x=I[k],dir=x.s==='LONG'?1:x.s==='SHORT'?-1:0,d={dir,pot:x.p||0,p:null,edge:0,avg:0,n:null,rel:0,score:0};
+if(dir&&ok){const q=indRel(S.st[k][dir>0?'L':'S'],dir,S);d.p=q.p;d.edge=q.edge;d.avg=q.avg;d.n=q.n;d.rel=q.rel;d.score=dir*d.pot*q.rel}det[k]=d}
+const R=(s,lead,conf,why)=>({s,lead,conf,why,det,pend:!ok});
+if(!ok)return R('ESPERAR',null,'','calculando');
+if(!INDKEY.some(k=>det[k].dir))return R('ESPERAR',null,'','sin señal');
+let lead=null;for(const k of INDKEY){const d=det[k];if(d.dir&&d.score!==0&&(!lead||Math.abs(d.score)>Math.abs(det[lead].score)))lead=k}
+if(!lead||Math.abs(det[lead].score)<.08)return R('ESPERAR',null,'','sin ventaja');
+const L=det[lead],ls=Math.abs(L.score);let opp=0;for(const k of INDKEY)if(det[k].dir===-L.dir)opp=Math.max(opp,Math.abs(det[k].score));
+if(opp>=.6*ls)return R('ESPERAR',null,'','conflicto');
+return R(L.dir>0?'LONG':'SHORT',lead,ls>=.35?'Alta':ls>=.18?'Media':'Baja','')}
 async function vAllRun(){if(vAllBusy||document.hidden)return;vAllBusy=true;const coin=state.coin,gen=vAllGen,base='https://fapi.binance.com';
 try{const res=await Promise.all(ALLTF.map(async iv=>{try{const m=IV[iv],[kl,oh]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=60`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=${iv}&limit=60`)]);
 const C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],q:+x[7],tb:+x[9]})),lv=new Map(oh.map(x=>[Math.floor(+x.timestamp/m)*m,+x.sumOpenInterestValue])),N=C.length,cvdL=new Array(N),oiL=new Array(N).fill(null);let cum=0,prev=null;
 for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum;let v=lv.get(c.t);if(v===undefined)v=prev;if(i===N-1&&state.oi&&state.price&&coin===state.coin)v=state.oi*state.price;oiL[i]=v;if(v!=null)prev=v}
-const rr=calcVerdict(C,cvdL,oiL,iv);if(rr)rr.ind=calcInd(C,cvdL,oiL,iv);return[iv,rr]}catch{return[iv,null]}}));
+indStatsEnsure(coin,iv);const rr=calcVerdict(C,cvdL,oiL,iv);if(rr)rr.ind=calcInd(C,cvdL,oiL,iv);return[iv,rr]}catch{return[iv,null]}}));
 if(gen!==vAllGen||coin!==state.coin)return;
 for(const[iv,r]of res)if(r)vAll[iv]=r;renderVAll()}finally{vAllBusy=false}}
 function vAllStart(){clearInterval(vAllTimer);vAllGen++;vAll={};vPlanLast=null;vPlanPend=null;renderVAll();vAllRun();vAllTimer=setInterval(vAllRun,10000)}
