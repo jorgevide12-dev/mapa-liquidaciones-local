@@ -50,6 +50,28 @@
 .jform{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}.jform input,.jform select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:#0b1320;color:var(--text);font-size:13px}
 .jrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:11.5px}.jrow small{display:block;color:var(--muted);font-size:10px}.jrow button{background:none;border:0;color:var(--muted);font-size:16px}
 .olt{width:100%;border-collapse:collapse;font-size:10.5px}.olt th{color:var(--muted);font-weight:600;font-size:9px;text-align:right;padding:4px;border-bottom:1px solid var(--line);white-space:nowrap}.olt td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.olt th:first-child,.olt td:first-child{text-align:left}.olt .up{color:var(--green)}.olt .down{color:var(--red)}.olw{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px;font-size:11px;font-weight:700}.olw small{color:var(--muted);font-weight:600;font-size:10px}
+.chpro{margin:12px 4px 2px;padding:14px 12px;border:1px solid var(--line);border-radius:14px;background:#0b1320}
+.chpro h3{margin:0 0 8px;font-size:18px;line-height:1.25;letter-spacing:-.2px}
+.chpro h4{margin:20px 0 6px;font-size:14px;line-height:1.3}
+.chb{display:inline-block;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:800;background:#20c99722;color:var(--green)}
+.chsub{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 8px}
+.chul{list-style:none;margin:0;padding:0}.chli{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:11.5px;line-height:1.35}.chli:first-child{border-top:0}.chli b{font-size:10.5px;text-align:right;white-space:nowrap;color:var(--muted)}
+.chcards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chcard{border:1px solid var(--line);background:#111d2e;border-radius:12px;padding:10px;opacity:.4;transition:opacity .2s}.chcard.on{opacity:1}
+.chcard b{display:block;font-size:13.5px;margin:7px 0 4px}.chcard small{display:block;font-size:10.5px;color:var(--muted);line-height:1.35}
+.chcard.LONG.on{border-color:#20c99799}.chcard.SHORT.on{border-color:#ef647899}.chcard.ESPERAR.on{border-color:#f3ad4399}.chcard.INVALIDADO.on{border-color:#ff6b4a99}
+.chp{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:850;letter-spacing:.3px;white-space:nowrap}
+.chp.g{background:#20c99722;color:var(--green)}.chp.r{background:#ef647822;color:var(--red)}.chp.o{background:#f3ad4322;color:var(--gold)}.chp.x{background:#ff6b4a22;color:#ff6b4a}.chp.m{background:#8493aa22;color:var(--muted)}
+.chread{margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#0e1726;font-size:11px;line-height:1.5}
+.chread .w{color:var(--gold)}
+.chflow{border:1px solid var(--line);border-radius:14px;padding:10px;background:#0e1726}
+.chflow>b{display:block;font-size:15px;margin:2px 2px 8px}
+.chstep{background:#111d2e;border-radius:12px;padding:10px;text-align:center}.chstep b{display:block;font-size:13px}.chstep small{display:block;color:var(--muted);font-size:10.5px;margin-top:3px}.chstep .live{margin-top:7px}
+.charr{text-align:center;color:var(--muted);font-size:14px;line-height:22px}
+.chfin{border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center}.chfin b{display:block;font-size:20px;margin:8px 0 3px;letter-spacing:.5px}.chfin small{display:block;color:var(--muted);font-size:10.5px;line-height:1.4}
+.chtw{overflow-x:auto}.cht{width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.35}.cht th{color:var(--muted);font-size:9.5px;text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}.cht td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}.cht tr.on td{background:#f3ad4312}.cht tr.on td:first-child{box-shadow:inset 3px 0 var(--gold)}
+.chnote{margin:8px 0 0;padding:9px 10px;border-radius:10px;border:1px solid #f3ad4344;background:#f3ad430d;font-size:11px;line-height:1.5}
+.cht td.ok{color:var(--green);font-weight:700}.cht td.no{color:var(--red);font-weight:700}
 </style>
 </head>
 <body>
@@ -62,7 +84,7 @@
 <section class="panel heatpanel"><div class="panel-title"><div><h2>Mapa de calor de liquidaciones estimadas</h2><div class="sub">Futuros · <span id="chartSymbol">BTCUSDT</span> · arrastra para mover · pellizca para acercar · doble toque para volver</div></div><span class="tag" id="chartState">CARGANDO</span></div>
 <div class="hctl"><div class="chips" id="exch"><button data-x="all">Todos</button><button data-x="binance">Binance</button><button data-x="bybit">Bybit</button><button data-x="okx">OKX</button></div><span class="sub" id="exState" style="font-size:9px"></span><div class="chips" id="presets"><button data-p="all">Todo</button><button data-p="scalp">Scalping</button><button data-p="day">Day trading</button></div><label class="intens">Intensidad<input id="intensity" type="range" min="0" max="100" value="37"><b id="intensityLabel">37%</b></label><button id="resetView" class="btn" style="padding:7px 10px">Ahora</button></div><div id="exShare" class="exshare" style="display:none"></div>
 <div class="heatbox"><canvas id="chart"></canvas></div><div class="legend"><span>Densidad estimada: baja<span class="grad"></span>alta</span><span><i style="background:#2fbe64"></i>Perfil: SHORT (arriba) · <i style="background:#f0463e"></i>LONG (abajo)</span><span><i style="background:#ef6478"></i>Evento LONG real</span><span><i style="background:#20c997"></i>Evento SHORT real</span><span><i style="background:#d96bff"></i>POC · <i style="background:#4cc9f0"></i>VAH/VAL</span></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="dec" id="decTab"></div><div class="subbox"><canvas id="rsiC"></canvas></div><div class="subbox"><canvas id="obvC"></canvas></div><div class="dec" id="decTab2"></div><div class="dec" id="decTab5"></div>
-<div class="verdict" id="vpBox"></div><div class="vcap">VEREDICTO EN CADA TEMPORALIDAD · independiente del gráfico</div><div class="vmon" id="vStatus"></div><div id="vPlan"></div></section>
+<div class="chpro" id="chochBox"></div><div class="verdict" id="vpBox"></div><div class="vcap">VEREDICTO EN CADA TEMPORALIDAD · independiente del gráfico</div><div class="vmon" id="vStatus"></div><div id="vPlan"></div></section>
 <section class="grid">
  <div class="metric"><label>PRECIO ACTUAL</label><strong id="price">Cargando…</strong><small id="change">--</small></div>
  <div class="metric"><label>INTERÉS ABIERTO</label><strong id="oi">--</strong><small id="oiUnits">Valor nocional aproximado</small></div>
@@ -589,6 +611,85 @@ const m=3e5,C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],tb:+x[9
 for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum;let v=lv.get(c.t);if(v===undefined)v=prev;if(i===N-1&&state.oi&&state.price)v=state.oi*state.price;oiL[i]=v;if(v!=null)prev=v}
 renderDecision(C,cvdL,oiL,'decTab5','5m')}catch{}finally{D5.busy=false}}
 function bindD5(){d5Poll();setInterval(d5Poll,5000)}
+/* ===== CHoCH PRO · Detector de estructura: 5m (señal) + filtros 15m y 1h, velas cerradas ===== */
+const CH={d:{},busy:false,coin:null,t:{'15m':0,'1h':0}},CHL=3,CHMAX=12;
+function chEma(C,p){const k=2/(p+1);let e=C[0].c;const o=[e];for(let i=1;i<C.length;i++){e=C[i].c*k+e*(1-k);o.push(e)}return o}
+function chRsi(C,P=14){const n=C.length,R=new Array(n).fill(null);if(n<=P)return R;let g=0,l=0;for(let i=1;i<=P;i++){const d=C[i].c-C[i-1].c;if(d>=0)g+=d;else l-=d}g/=P;l/=P;R[P]=l===0?100:100-100/(1+g/l);for(let i=P+1;i<n;i++){const d=C[i].c-C[i-1].c;g=(g*(P-1)+(d>0?d:0))/P;l=(l*(P-1)+(d<0?-d:0))/P;R[i]=l===0?100:100-100/(1+g/l)}return R}
+function chObv(C){const o=new Array(C.length).fill(0);for(let i=1;i<C.length;i++)o[i]=o[i-1]+(C[i].c>C[i-1].c?C[i].v:C[i].c<C[i-1].c?-C[i].v:0);return o}
+function chAtr(C,P=14){let s=0,c=0;for(let i=Math.max(1,C.length-P);i<C.length;i++){s+=Math.max(C[i].h-C[i].l,Math.abs(C[i].h-C[i-1].c),Math.abs(C[i].l-C[i-1].c));c++}return c?s/c:0}
+function chScan(C){const n=C.length,L=CHL,P=[],ev=[],wk=[];let trend=0,aH=null,aL=null,lH=null,lL=null;
+for(let i=0;i<n;i++){const j=i-L;
+if(j>=L){let isH=true,isL=true;for(let k=j-L;k<=j+L;k++){if(k===j)continue;if(k<j){if(C[k].h>=C[j].h)isH=false;if(C[k].l<=C[j].l)isL=false}else{if(C[k].h>C[j].h)isH=false;if(C[k].l<C[j].l)isL=false}}
+if(isH){P.push({i:j,p:C[j].h,t:'H',lab:lH?(C[j].h>lH.p?'HH':'LH'):''});lH={p:C[j].h,i:j};aH={p:C[j].h,i:j,done:false}}
+if(isL){P.push({i:j,p:C[j].l,t:'L',lab:lL?(C[j].l>lL.p?'HL':'LL'):''});lL={p:C[j].l,i:j};aL={p:C[j].l,i:j,done:false}}}
+const c=C[i];
+if(aH&&!aH.done&&c.c>aH.p){if(trend!==0)ev.push({k:trend===-1?'CHoCH':'BOS',d:1,i,lvl:aH.p,pi:aH.i});aH.done=true;trend=1}
+else if(aL&&!aL.done&&c.c<aL.p){if(trend!==0)ev.push({k:trend===1?'CHoCH':'BOS',d:-1,i,lvl:aL.p,pi:aL.i});aL.done=true;trend=-1}
+else{if(aH&&!aH.done&&c.h>aH.p)wk.push({d:1,i,lvl:aH.p,pi:aH.i});if(aL&&!aL.done&&c.l<aL.p)wk.push({d:-1,i,lvl:aL.p,pi:aL.i})}}
+return{P,ev,wk,trend}}
+function chTf(C){if(!C||C.length<40)return null;const s=chScan(C),R=chRsi(C),a=chEma(C,9),b=chEma(C,21),n=C.length-1,ema=a[n]>b[n]?1:-1,mom=R[n]>50?1:-1,st=s.trend,v=mom+ema+st;return{s,rsi:R[n],ema,mom,st,conf:v>=2?1:v<=-2?-1:0,main:ema===st?ema:0}}
+function chAn(C){if(!C||C.length<40)return null;const n=C.length,last=n-1,s=chScan(C),R=chRsi(C),O=chObv(C),atr=chAtr(C);
+let e=null;for(let k=s.ev.length-1;k>=0;k--)if(s.ev[k].k==='CHoCH'){e=s.ev[k];break}
+if(e&&last-e.i>CHMAX)e=null;
+const slope=R[last]-R[Math.max(14,last-3)],sw=s.wk.filter(w=>last-w.i<=6),r={last,s,O,rsi:R[last],slope,e:null,wick:null,inv:false,sweep:sw.length?sw[sw.length-1]:null};
+if(e){const bi=e.i,d=e.d,tol=atr*.25;let inv=false,retest=false;
+for(let k=bi+1;k<=last;k++){const c=C[k];if(d>0?c.c<e.lvl:c.c>e.lvl)inv=true;if(d>0?(c.l<=e.lvl+tol&&c.c>e.lvl):(c.h>=e.lvl-tol&&c.c<e.lvl))retest=true}
+let vs=0,vc=0;for(let k=Math.max(0,bi-20);k<bi;k++){vs+=C[k].v;vc++}const volR=vc&&vs?C[bi].v/(vs/vc):0;
+const obvOk=d*(O[last]-O[Math.max(0,bi-3)])>0;
+const pv=s.P.filter(x=>x.t===(d>0?'L':'H')&&x.i<bi);let div=false;
+if(pv.length>=2){const A=pv[pv.length-2],B=pv[pv.length-1];if(R[A.i]!=null&&R[B.i]!=null)div=d>0?(B.p<A.p&&R[B.i]>R[A.i]+1):(B.p>A.p&&R[B.i]<R[A.i]-1)}
+const rsiAcc=div||(d>0?slope>1:slope<-1);
+const E9=chEma(C,9),E21=chEma(C,21),emaOk=d>0?E9[last]>E21[last]:E9[last]<E21[last],rsiOk=d>0?R[last]>=52:R[last]<=48;
+const cb=C[bi];let sb=0,nb=0;for(let k=Math.max(0,bi-14);k<bi;k++){sb+=Math.abs(C[k].c-C[k].o);nb++}const body=Math.abs(cb.c-cb.o),rg=cb.h-cb.l,dispR=nb&&sb?body/(sb/nb):0,disp=(d>0?cb.c>cb.o:cb.c<cb.o)&&dispR>=1.2&&rg>0&&body/rg>=.6;
+Object.assign(r,{emaOk,rsiOk,disp,dispR,ema9:E9[last],ema21:E21[last],e,age:last-bi,inv,retest,volR,volOk:volR>=1.2,obvOk,div,rsiAcc,bos:s.ev.some(x=>x.k==='BOS'&&x.d===d&&x.i>bi),rsiCtx:div?(d>0?'Div. alcista':'Div. bajista'):slope>1?'Sube':slope<-1?'Baja':'Plana'})}
+else{const w=s.wk.filter(w=>last-w.i<=3&&w.d===-s.trend&&!s.ev.some(x=>x.pi===w.pi&&x.d===w.d));if(w.length)r.wick=w[w.length-1]}
+return r}
+const CHDT=[['Rompe LH al alza','Sube','Sube','LONG válido · OBV acompaña','g'],['Rompe LH al alza','Divergencia alcista','Sube','LONG de alta calidad','g'],['Rompe LH al alza','Baja','Baja','Cuidado · OBV no acompaña','o'],['Rompe HL a la baja','Baja','Baja','SHORT válido · OBV acompaña','r'],['Rompe HL a la baja','Divergencia bajista','Baja','SHORT de alta calidad','r'],['Rompe HL a la baja','Sube','Sube','Cuidado · OBV no acompaña','o'],['Solo atraviesa con mecha','Cualquiera','Cualquiera','Falso rompimiento · no entrar','x']];
+const CHVT=[['CHoCH + cierre + RSI + OBV','Alta calidad','g'],['CHoCH + cierre + retesteo','Buena','g'],['CHoCH + solo RSI','Esperar','o'],['CHoCH + solo mecha','No entrar','x'],['CHoCH contra tendencia 15m','Precaución','o'],['CHoCH + BOS posterior','Confirmación adicional','g']];
+const chD=d=>d>0?'Alcista':d<0?'Bajista':'Mixta',chC=d=>d>0?'g':d<0?'r':'o';
+function chRender(){const el=$('chochBox');if(!el)return;
+const a=chAn(CH.d['5m']),t15=chTf(CH.d['15m']),t1=chTf(CH.d['1h']);
+const head=`<h3>CHoCH PRO – Detector de estructura</h3><span class="chb">${state.coin} · 5M · velas cerradas</span>`;
+if(!a||!t15||!t1){const h=head+'<p class="chsub" style="margin-top:10px">Cargando velas de 5m, 15m y 1h…</p>';if(el._h!==h){el.innerHTML=h;el._h=h}return}
+const e=a.e,d=e?e.d:0;let V={c:'ESPERAR',note:'Sin ruptura de estructura reciente en 5M.',ok:false,cau:[],q:''},row=-1,fl=[0,0,0,0,0,0],F=null;
+if(e){if(a.inv){V={c:'INVALIDADO',note:'La estructura recuperó el nivel roto ($'+money(e.lvl)+').',ok:false,cau:[],q:''};row=6}
+else{row=d>0?(!a.obvOk?2:a.div?1:0):(!a.obvOk?5:a.div?4:3);fl=[a.rsiAcc&&a.obvOk,a.retest,a.rsiAcc&&!a.obvOk,0,t15.conf===-d,a.bos];
+const f15=t15.conf===d,f1=t1.main===d,miss=[];if(!a.rsiOk)miss.push('RSI '+(d>0?'≥ 52':'≤ 48'));if(!a.emaOk)miss.push('EMA 9/21');if(!a.obvOk)miss.push('OBV');if(!a.disp)miss.push('Vela con desplazamiento');if(!f15)miss.push('15M');if(!f1)miss.push('1H');F=[1,1,a.rsiOk,a.emaOk,a.obvOk,a.disp,f15&&f1];
+if(miss.length)V={c:'ESPERAR',note:'Faltan filtros obligatorios: '+miss.join(', ')+'.',ok:false,cau:[],q:'',miss:1};
+else V={c:d>0?'LONG':'SHORT',note:'',ok:true,cau:[],q:(a.rsiAcc&&a.obvOk)?'Alta calidad':a.retest?'Buena':'Válida'}}}
+else if(a.wick){V={c:'INVALIDADO',note:'Solo mecha en $'+money(a.wick.lvl)+': barrida de liquidez, no entrar.',ok:false,cau:[],q:''};row=6;fl[3]=1}
+const cards=[['LONG','g','CHoCH alcista','Estructura y confirmaciones favorables'],['SHORT','r','CHoCH bajista','Estructura y confirmaciones favorables'],['ESPERAR','o','Señal incompleta','Faltan confirmaciones'],['INVALIDADO','x','Falso rompimiento','La estructura recuperó su nivel']].map(x=>`<div class="chcard ${x[0]}${V.c===x[0]?' on':''}"><span class="chp ${x[1]}">${x[0]}</span><b>${x[2]}</b><small>${x[3]}</small></div>`).join('');
+const age=e?(a.age===0?'en la última vela cerrada':'hace '+a.age+(a.age===1?' vela':' velas')+' ('+a.age*5+' min)'):'';
+let read='';if(V.c==='LONG'||V.c==='SHORT')read=`CHoCH ${d>0?'alcista':'bajista'} ${age} · nivel roto $${money(e.lvl)} · <b>${V.q}</b>${a.volOk?' · volumen ×'+a.volR.toFixed(1):''}${a.bos?' · BOS posterior':''}${V.cau.length?`<br><span class="w">⚠ ${V.cau.join(' · ')}</span>`:''}`;else read=(e&&!a.inv?'CHoCH '+(d>0?'alcista':'bajista')+' '+age+'. ':'')+V.note;
+const li=(t,v)=>`<li class="chli"><span>${t}</span><b>${v}</b></li>`,labs=a.s.P.filter(x=>x.lab).slice(-4).map(x=>x.lab).join(' · ')||'—',oD=a.O[a.last]-a.O[a.last-4];
+const list=li('Detección automática de HH, HL, LH y LL',labs)+li('CHoCH alcista y bajista',e?(d>0?'Alcista':'Bajista')+' · '+a.age+'v':'—')+li('BOS y confirmación posterior',e?(a.bos?'BOS ✓':'Pendiente'):'—')+li('Detección de barridas de liquidez',a.sweep?(a.sweep.d>0?'↑':'↓')+' hace '+(a.last-a.sweep.i)+'v':'—')+li('RSI 14',a.rsi.toFixed(1)+(e?' · '+a.rsiCtx:''))+li('OBV',e?(a.obvOk?'Acompaña':'No acompaña'):(oD>0?'Sube':'Baja'))+li('EMA 9/21','1H '+(t1.ema>0?'▲':'▼')+' · 15M '+(t15.ema>0?'▲':'▼'))+li('Confirmación de volumen',e?'×'+a.volR.toFixed(1)+(a.volOk?' ✓':' —'):'—')+li('Filtro de tendencia de 15 minutos',chD(t15.conf));
+const sym2=v=>v>0?'▲':v<0?'▼':'•',fb=V.c==='LONG'||V.c==='SHORT'?(V.ok?['SEÑAL VALIDADA','g','var(--green)']:['PRECAUCIÓN','o','var(--gold)']):V.miss?['FILTROS INCOMPLETOS','o','var(--gold)']:V.c==='INVALIDADO'?['INVALIDADO','x','#ff6b4a']:['SIN SEÑAL','m','var(--line)'];
+const flow=`<div class="chflow"><b>Flujo de decisión</b>
+<div class="chstep"><b>1H — Tendencia principal</b><small>EMA 9/21 + estructura</small><div class="live"><span class="chp ${chC(t1.main)}">${chD(t1.main)}</span> <small style="display:inline">EMA ${sym2(t1.ema)} · Estructura ${sym2(t1.st)}</small></div></div><div class="charr">↓</div>
+<div class="chstep"><b>15M — Confirmación</b><small>Momentum + dirección + estructura</small><div class="live"><span class="chp ${chC(t15.conf)}">${t15.conf?chD(t15.conf):'Sin confirmar'}</span> <small style="display:inline">Mom. ${sym2(t15.mom)} · Dir. ${sym2(t15.ema)} · Estr. ${sym2(t15.st)}</small></div></div><div class="charr">↓</div>
+<div class="chstep"><b>5M — Detección CHoCH</b><small>Ruptura de swing con vela cerrada</small><div class="live">${e?`<span class="chp ${chC(d)}">CHoCH ${d>0?'alcista':'bajista'}</span> <small style="display:inline">${age}</small>`:'<span class="chp m">Sin CHoCH reciente</span>'}</div></div><div class="charr">↓</div>
+<div class="chfin" style="border-color:${fb[2]}"><span class="chp ${fb[1]}">${fb[0]}</span><b>${V.c==='LONG'||V.c==='SHORT'?V.c:V.c==='INVALIDADO'?'NO ENTRAR':'ESPERAR'}</b><small>${V.c==='LONG'||V.c==='SHORT'?(V.ok?'Se cumplen los filtros de confirmación':V.cau.join(' · ')):V.note}</small></div></div>`;
+const t4=CHDT.map((r,i)=>`<tr${i===row?' class="on"':''}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="chp ${r[4]}">${r[3]}</span></td></tr>`).join('');
+const t6=CHVT.map((r,i)=>`<tr${fl[i]?' class="on"':''}><td>${fl[i]?'● ':''}${r[0]}</td><td><span class="chp ${r[2]}">${r[1]}</span></td></tr>`).join('');
+const nm=[['Estructura anterior','Bajista','Alcista'],['Ruptura','Último LH','Último HL'],['RSI','≥ 52','≤ 48'],['EMA 9/21','9 > 21','9 < 21'],['OBV','Ascendente','Descendente'],['Vela','Alcista con desplazamiento','Bajista con desplazamiento'],['15M y 1H','Alcistas','Bajistas']];
+const lv=F?['Previa '+(d>0?'bajista':'alcista'),'$'+money(e.lvl),a.rsi.toFixed(1),'9 '+(a.ema9>a.ema21?'>':'<')+' 21',(a.obvOk?d:-d)>0?'Ascendente':'Descendente','Cuerpo ×'+a.dispR.toFixed(1),'15M '+sym2(t15.conf)+' · 1H '+sym2(t1.main)]:[];
+const t7=nm.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>${F?`<td class="${F[i]?'ok':'no'}">${F[i]?'✓':'✗'} ${lv[i]}</td>`:'<td>—</td>'}</tr>`).join('');
+const h=head+`<h4>Indicadores incluidos</h4><ul class="chul">${list}</ul>
+<h4>Veredicto automático</h4><div class="chcards">${cards}</div><div class="chread">${read}</div>
+<h4>1.- Cómo funcionará el detector</h4>${flow}
+<h4>4.- Tabla de decisión: CHoCH + RSI + OBV + precio</h4><p class="chsub">Esta es la combinación que se usa para tomar decisiones de scalping.</p><div class="chtw"><table class="cht"><tr><th>Precio / estructura</th><th>RSI</th><th>OBV</th><th>Lectura</th></tr>${t4}</table></div><div class="chnote">Regla: el precio debe romper la estructura y el OBV debe acompañar. El RSI aporta contexto, no tiene que estar sobrecomprado ni sobrevendido.</div>
+<h4>6.- Tabla de veredicto operativo</h4><p class="chsub">Esta es la clasificación para evitar entrar por cualquier señal:</p><div class="chtw"><table class="cht"><tr><th>Condiciones</th><th>Veredicto</th></tr>${t6}</table></div>
+<h4>4.- Reglas para validar las señales</h4><div class="chtw"><table class="cht"><tr><th>Elemento</th><th>LONG</th><th>SHORT</th><th>Ahora</th></tr>${t7}</table></div><div class="chnote">Todos estos filtros son obligatorios según la configuración predeterminada.</div>`;
+if(el._h!==h){el.innerHTML=h;el._h=h}}
+async function chPoll(){if(CH.busy)return;CH.busy=true;const coin=state.coin;try{
+if(CH.coin!==coin){CH.coin=coin;CH.d={};CH.t={'15m':0,'1h':0};chRender()}
+const now=Date.now(),need=['5m'];for(const iv of['15m','1h'])if(!CH.d[iv]||now-CH.t[iv]>30000)need.push(iv);
+const res=await Promise.all(need.map(iv=>get(`https://fapi.binance.com/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=300`).then(r=>[iv,r]).catch(()=>null)));
+if(coin!==state.coin)return;
+for(const x of res){if(!x)continue;CH.d[x[0]]=x[1].slice(0,-1).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));if(x[0]!=='5m')CH.t[x[0]]=now}
+chRender()}catch{}finally{CH.busy=false}}
+function bindCH(){chPoll();setInterval(chPoll,5000)}
+
 
 async function vMonitor(){const coin=state.coin,iv=state.interval,key=coin+'-'+iv,gen=vGen;if(vBusy[key])return;vBusy[key]=true;
 try{const m=IV[iv],base='https://fapi.binance.com',[kl,oh]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=60`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=${iv}&limit=60`)]);
@@ -722,7 +823,7 @@ function bindV(){const first=()=>{unlockAudio();if('Notification'in window&&Noti
 document.addEventListener('pointerdown',first,{passive:true,once:true});document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wakeSet(true);vMonitor();vAllRun();pollPrice();pollKline();resync()}});window.addEventListener('focus',()=>resync());window.addEventListener('online',()=>resync(true));window.addEventListener('pageshow',()=>resync());
 wakeSet(true);vStart();vAllStart()}
-function init(){const sel=$('coin');sel.innerHTML=COINS.map(c=>`<option value="${c}">${CNAME[c]||c} / USDT</option>`).join('');sel.value=state.coin;sel.addEventListener('change',()=>{state.coin=sel.value;state.events=loadEvents(state.coin);renderEvents();renderHistory();renderBig();start();vStart();vAllStart()});$('intervals').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;state.interval=b.dataset.i;document.querySelectorAll('#intervals button').forEach(x=>x.classList.toggle('active',x===b));vpSyncAuto();start();vStart()});$('distance').value=state.distance;$('minimum').value=state.minimum;updateSettings();$('distance').oninput=e=>{state.distance=+e.target.value;updateSettings();save()};$('minimum').oninput=e=>{state.minimum=+e.target.value;updateSettings();save()};$('toggleAlerts').onclick=()=>{state.enabled=!state.enabled;save();updateSettings()};$('notify').onclick=async()=>{if(!('Notification'in window)){toast('Este navegador no admite notificaciones');return}const p=await Notification.requestPermission();toast(p==='granted'?'Notificaciones permitidas':'Permiso de notificaciones no concedido')};$('clear').onclick=()=>{state.alerts=[];save();renderHistory();toast('Historial local borrado')};$('install').onclick=()=>{if(state.deferred){state.deferred.prompt();state.deferred=null}else toast('Usa el menú de Chrome y selecciona Añadir a pantalla de inicio')};bindHeat();bindEx();bindVP();bindV();bindBig();bindSes();bindOR();bindOL();bindD5();window.addEventListener('resize',drawChart);setInterval(()=>{if(!document.hidden)scheduleDraw()},1000);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.deferred=e;$('install').style.display='inline-block'});state.events=loadEvents(state.coin);for(const a of state.alerts){const k=a.coin+'-'+a.side+'-'+Math.round(a.price*100)/100;state.lastAlert[k]=Math.max(state.lastAlert[k]||0,a.time)}renderEvents();renderHistory();start()}
+function init(){const sel=$('coin');sel.innerHTML=COINS.map(c=>`<option value="${c}">${CNAME[c]||c} / USDT</option>`).join('');sel.value=state.coin;sel.addEventListener('change',()=>{state.coin=sel.value;state.events=loadEvents(state.coin);renderEvents();renderHistory();renderBig();start();vStart();vAllStart()});$('intervals').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;state.interval=b.dataset.i;document.querySelectorAll('#intervals button').forEach(x=>x.classList.toggle('active',x===b));vpSyncAuto();start();vStart()});$('distance').value=state.distance;$('minimum').value=state.minimum;updateSettings();$('distance').oninput=e=>{state.distance=+e.target.value;updateSettings();save()};$('minimum').oninput=e=>{state.minimum=+e.target.value;updateSettings();save()};$('toggleAlerts').onclick=()=>{state.enabled=!state.enabled;save();updateSettings()};$('notify').onclick=async()=>{if(!('Notification'in window)){toast('Este navegador no admite notificaciones');return}const p=await Notification.requestPermission();toast(p==='granted'?'Notificaciones permitidas':'Permiso de notificaciones no concedido')};$('clear').onclick=()=>{state.alerts=[];save();renderHistory();toast('Historial local borrado')};$('install').onclick=()=>{if(state.deferred){state.deferred.prompt();state.deferred=null}else toast('Usa el menú de Chrome y selecciona Añadir a pantalla de inicio')};bindHeat();bindEx();bindVP();bindV();bindBig();bindSes();bindOR();bindOL();bindD5();bindCH();window.addEventListener('resize',drawChart);setInterval(()=>{if(!document.hidden)scheduleDraw()},1000);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.deferred=e;$('install').style.display='inline-block'});state.events=loadEvents(state.coin);for(const a of state.alerts){const k=a.coin+'-'+a.side+'-'+Math.round(a.price*100)/100;state.lastAlert[k]=Math.max(state.lastAlert[k]||0,a.time)}renderEvents();renderHistory();start()}
 function updateSettings(){$('distanceLabel').textContent=state.distance.toFixed(2)+'%';$('minimumLabel').textContent='$'+money(state.minimum,0);$('toggleAlerts').textContent=state.enabled?'Activas':'Pausadas';$('toggleAlerts').classList.toggle('primary',state.enabled)}
 let rsAt=0;function resync(f){const n=Date.now();if(!f&&n-rsAt<5000)return;rsAt=n;loadKlines(true).then(loadOI);pollOI();loadMarket()}
 function start(){closeSockets();state.ex={};state.lastTick=0;state.lastK=0;state.mode='';state.view.offset=0;state.heat=null;state.oiMap=null;state.oiLvl=null;state.clusters=null;state.price=null;state.oi=null;state.mark=null;state.funding=undefined;state.candles=[];state.bids=[];state.asks=[];if(VP.coin!==state.coin){VP.coin=state.coin;vpReset();loadVP()}loadKlines().then(loadOI);loadBybit();loadOkx();connectStreams();pollPrice(true);loadMarket();state.timers.push(setInterval(loadMarket,15000));state.timers.push(setInterval(pollOI,3000));state.timers.push(setInterval(checkAlerts,5000));state.timers.push(setInterval(pollPrice,4000));state.timers.push(setInterval(pollKline,5000));state.timers.push(setInterval(()=>{if(!document.hidden)resync(true)},60000));state.timers.push(setInterval(loadBybit,300000));state.timers.push(setInterval(loadOkx,300000));state.timers.push(setInterval(()=>{calcVP();scheduleDraw()},5000));state.timers.push(setInterval(vpRefresh,30000))}
