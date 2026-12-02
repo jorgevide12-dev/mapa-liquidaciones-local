@@ -237,10 +237,7 @@ if(O===1){if(V===1&&P===1)m=1;else if(V===-1&&P===-1)m=2;else if(V===1&&P===0)m=
 else if(O===-1){if(P===1)m=5;else if(P===-1)m=6}
 const ar=v=>v>0?'▲':v<0?'▼':'↔',R=m?DEC[m-1]:null;
 const res=R?R[2]:O===null?'OI no disponible':O===0?'OI plano · sin señal':'Sin coincidencia con la tabla',rc=R?R[3]:'flat';
-const h=`<div class="dh"><span class="dcap">TABLA DE DECISIÓN · OI + CVD + PRECIO</span><span class="dres ${rc}">${res}</span></div>`
-+`<div class="dread">Últimas ${k} velas (${fmtSpan(k*(IV[iv]||0))}): Precio <b>${ar(P)} ${pctTxt(pc)}</b> · OI <b>${O===null?'--':ar(O)+' '+pctTxt(o)}</b> · CVD <b>${ar(V)} ${pctTxt(cr)}</b></div>`
-+'<table>'+DEC.map(d=>`<tr class="${d[0]===m?'on '+d[3]:''}"><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td></tr>`).join('')+'</table>'
-+'<div class="dnote">Las condiciones 5 y 6 son pistas de reducción de posiciones, no confirmaciones de reversión.</div>';
+const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO</span><span class="dres ${rc}">${res}</span></div>`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
 function drawSubs(start,end,count,colW,left,hr){
 const C=state.candles,N=C.length,oc=$('oiC'),cc=$('cvdC');if(!oc||!cc||N<2)return;
