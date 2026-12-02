@@ -258,22 +258,22 @@ const brkUp=upC&&C[b].c>R,brkDn=dnC&&C[b].c<S;
 // Estructura: último máximo menor / mínimo creciente (pivotes de 2 velas)
 let ph=null,pl=null;for(let i=b-3;i>=Math.max(2,b-40);i--){const c=C[i];if(ph===null&&c.h>C[i-1].h&&c.h>C[i-2].h&&c.h>C[i+1].h&&c.h>C[i+2].h)ph=c.h;if(pl===null&&c.l<C[i-1].l&&c.l<C[i-2].l&&c.l<C[i+1].l&&c.l<C[i+2].l)pl=c.l;if(ph!==null&&pl!==null)break}
 const recUp=ph!==null&&C[b-1].c>ph&&C[b].c>ph,recDn=pl!==null&&C[b-1].c<pl&&C[b].c<pl;
-// Puntuación (-6 a +6): OI+CVD ±2, RSI ±1, OBV ±1, precio ±2
-const sOC=(V===1&&O!==-1)?2:(V===-1&&O!==-1)?-2:0,sR=rsi==null?0:rsi>50?1:rsi<50?-1:0,sO=od>0?1:od<0?-1:0,up=brkUp||recUp,dn=brkDn||recDn,sP=up&&!dn?2:dn&&!up?-2:0;
-const sc=sOC+sR+sO+sP,d=sc>0?1:sc<0?-1:0;
-// ATR(14) para no perseguir rupturas extendidas
+// 3 grupos: G1 posicionamiento (OI+CVD) · G2 impulso y volumen (RSI+OBV) · G3 precio confirma
+const s1=(g1==='DA'||g1==='A')?1:(g1==='DB'||g1==='B')?-1:0,s2=(g2==='DA'||g2==='A')?1:(g2==='DB'||g2==='B')?-1:0;
+const up=brkUp||recUp,dn=brkDn||recDn,s3=up&&!dn?1:dn&&!up?-1:0;
+// G1 y G2 deben coincidir para tener dirección; el precio (G3) solo confirma
+const d=(s1!==0&&s1===s2)?s1:0;
 let atr=0;{let n=0;for(let i=Math.max(1,b-13);i<=b;i++){atr+=Math.max(C[i].h-C[i].l,Math.abs(C[i].h-C[i-1].c),Math.abs(C[i].l-C[i-1].c));n++}atr=n?atr/n:0}
 const ext=d>0?(C[b].c-R>1.2*atr&&brkUp):d<0?(S-C[b].c>1.2*atr&&brkDn):false,hot=rsi!=null&&((d>0&&rsi>=75)||(d<0&&rsi<=25));
-// Veredicto único: el precio manda y OI+CVD debe coincidir con el lado
-const same=x=>d!==0&&Math.sign(x)===d,opp=sP!==0&&Math.sign(sP)!==d;
-const strong=Math.abs(sc)>=4&&same(sP)&&same(sOC),bias=Math.abs(sc)>=2&&same(sOC)&&!opp;
 const side=d>0?'LONG':'SHORT',pot=(g1==='DA'&&g2==='DA'&&recUp)||(g1==='DB'&&g2==='DB'&&recDn);
 let res,cl;
-if(strong&&(ext||hot)){res='Sesgo '+side+' · no persigas, espera retesteo';cl='warn'}
-else if(strong){res=pot?side+' potencial':side;cl=d>0?'up':'down'}
-else if(bias){res='Sesgo '+side+' · esperar confirmación';cl='warn'}
+if(d!==0&&s3===d){if(ext||hot){res='Sesgo '+side+' · no persigas, espera retesteo';cl='warn'}else{res=pot?side+' potencial':side;cl=d>0?'up':'down'}}
+else if(d!==0&&s3===0){res='Sesgo '+side+' · esperar confirmación del precio';cl='warn'}
+else if(d!==0){res='ESPERAR · el precio va en contra';cl='flat'}
+else if(s1!==0&&s1===s3&&s2===0){res='Sesgo '+(s1>0?'LONG':'SHORT')+' débil · falta RSI/OBV';cl='warn'}
 else{res='ESPERAR · no operar';cl='flat'}
-const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + RSI + OBV · ${sc>0?'+':''}${sc}</span><span class="dres ${cl}">${res}</span></div>`;
+const dom=Math.sign(s1+s2+s3),nA=dom?[s1,s2,s3].filter(x=>x===dom).length:0;
+const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + RSI + OBV · ${nA}/3 grupos</span><span class="dres ${cl}">${res}</span></div>`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
 function drawSubs(start,end,count,colW,left,hr){
 const C=state.candles,N=C.length,oc=$('oiC'),cc=$('cvdC');if(!oc||!cc||N<2)return;
