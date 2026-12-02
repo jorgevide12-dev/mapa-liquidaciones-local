@@ -83,7 +83,7 @@
 <div class="vstats" id="jrStats" style="margin-top:10px"></div><div id="jrList"></div>
 <div class="notice">Sirve para ver con datos si ganas o pierdes dinero por operación (expectativa en R), no solo cuántas aciertas. Si tu R promedio es negativo, no importa el % de aciertos: el sistema pierde. Se guarda solo en este dispositivo. Cuida el costo real: spread y comisión de tu broker restan al resultado.</div></section>
 <section class="panel" id="sespanel"><div class="panel-title"><div><h2>Apertura y cierre de bolsas</h2><div class="sub">Cierre y tiempo restante de cada bolsa · aviso 2 minutos antes de abrir Tokio, Londres y Nueva York (sonido + vibración + notificación)</div></div><button id="sesToggle" class="btn primary">Activa</button></div><div class="chips" id="sesChips" style="margin:6px 0"><button data-s="asia">Asia</button><button data-s="lon">Londres</button><button data-s="ny">Nueva York</button></div><div class="vstats" id="sesStats"></div><div class="btnrow"><button id="sesTest" class="btn">Probar alerta</button></div><div class="notice">Usa la apertura de cada bolsa: Tokio 09:00–15:30, Londres 08:00–16:30 y Nueva York 09:30–16:00 (hora local de cada ciudad, con cambio de horario automático). Solo de lunes a viernes; no considera feriados. Requiere MLL abierto en pantalla.</div></section>
-<section class="panel" id="orpanel" hidden style="display:none"><div class="panel-title"><div><h2>Rango de apertura por sesión</h2><div class="sub">Vela de apertura (5m) + rango inicial + ruptura con cierre, volumen y delta · aviso al confirmarse</div></div></div><div class="chips" id="orWin" style="margin:6px 0"><button data-w="15">Rango 15 min</button><button data-w="30">Rango 30 min</button></div><div id="orBody"><p class="vtext">Cargando velas de 5m…</p></div><div class="notice">Referencia estadística, no predicción: en las aperturas hay muchas falsas rupturas. Una ruptura solo cuenta si una vela de 5m <b>cierra</b> fuera del rango. El sesgo combina la vela de apertura, el delta del rango, la ruptura y el veredicto 5m/15m. Usa el mismo interruptor y las mismas sesiones de "Apertura de bolsas". Requiere MLL abierto en pantalla.</div></section>
+<section class="panel" id="orpanel" hidden style="display:none"><div class="panel-title"><div><h2>Rango de apertura por sesión</h2><div class="sub">Vela de apertura (5m) + rango inicial + ruptura con cierre, volumen y delta · aviso al confirmarse</div></div></div><div class="chips" id="orWin" style="margin:6px 0"><button data-w="15">Rango 15 min</button><button data-w="30">Rango 30 min</button></div><div id="orBody"><p class="vtext">Cargando velas de 5m…</p></div><div class="notice">Referencia estadística, no predicción: en las aperturas hay muchas falsas rupturas. Una ruptura solo cuenta si una vela de 5m <b>cierra</b> fuera del rango. La dirección combina la vela de apertura, el delta del rango, la ruptura y el veredicto 5m/15m. Usa el mismo interruptor y las mismas sesiones de "Apertura de bolsas". Requiere MLL abierto en pantalla.</div></section>
 <section class="panel" id="sqpanel"><div class="panel-title"><div><h2>Squeeze de shorts y de longs</h2><div class="sub">Combustible (posiciones apiladas) + chispa (ruptura con volumen) · temporalidad seleccionada</div></div></div>
 <div id="sqBody"><p class="vtext">Calculando…</p></div>
 <small class="vnote" style="margin-top:12px">En futuros de cripto no existe short float ni days to cover: se usan equivalentes (funding, ratio long/short, OI vs su promedio, OI de ese lado estimado / volumen diario, ruptura del rango de 20 velas, volumen relativo y liquidaciones de ese lado recibidas en vivo). Alerta automática con sonido y vibración al subir de etapa, en cualquiera de los dos sentidos. Los umbrales se ajustan en <code>const SQ</code>. No garantiza resultado: usa stop.</small></section>
@@ -210,12 +210,12 @@ if(sh.st==='CORRECCIÓN'&&dir0!==0){res.conf=conf==='Alta'?'Media':'Baja'}
 return res}
 /* Timing de entrada respecto a una dirección (dir=1 long, -1 short) con los datos de la ventana corta */
 function tmg(r,dir){const sh=r.sh,pt=sh.pt;
-if(!dir)return{st:'NEUTRO',q:'',retr:0,tx:'Sin sesgo claro en la ventana principal: no hay entrada que validar.'};
+if(!dir)return{st:'NEUTRO',q:'',retr:0,tx:'Sin dirección clara en la ventana principal: no hay entrada que validar.'};
 const retr=dir===1?sh.rh:sh.rl,sc=(sh.P3+sh.V3)*dir,bad=(sh.P3===-dir)||(sh.V3===-dir);
 const ext=r.pc*dir>2.5*pt&&Math.abs(retr)<pt*.5,nm=dir===1?'LONG':'SHORT';
-if(bad&&sc<=0)return{st:'CORRECCIÓN',q:'',retr,tx:'El flujo de las últimas '+sh.ks+' velas va en contra ('+(dir===1?'cae/vende':'sube/compra')+') mientras el sesgo es '+nm+'. No entres ahora: espera que frene en soporte/resistencia o que el flujo vuelva a favor.'};
+if(bad&&sc<=0)return{st:'CORRECCIÓN',q:'',retr,tx:'El flujo de las últimas '+sh.ks+' velas va en contra ('+(dir===1?'cae/vende':'sube/compra')+') mientras la dirección es '+nm+'. No entres ahora: espera que frene en soporte/resistencia o que el flujo vuelva a favor.'};
 if(sc>=1&&!bad){if(ext)return{st:'EXTENDIDO',q:'',retr,tx:'El flujo corto sigue a favor, pero el precio ya corrió mucho y está pegado al extremo. Entrar aquí es perseguir: mejor esperar un retroceso.'};
- const opt=Math.abs(retr)>=pt*.5;return{st:'ENTRAR',q:opt?'óptima':'normal',retr,tx:opt?'Hubo retroceso y el flujo corto ya reanuda a favor del sesgo '+nm+': es el mejor punto de entrada, con stop corto detrás del retroceso.':'El flujo corto confirma el sesgo '+nm+'. Momento válido para buscar entrada con stop corto.'}}
+ const opt=Math.abs(retr)>=pt*.5;return{st:'ENTRAR',q:opt?'óptima':'normal',retr,tx:opt?'Hubo retroceso y el flujo corto ya reanuda a favor de la dirección '+nm+': es el mejor punto de entrada, con stop corto detrás del retroceso.':'El flujo corto confirma la dirección '+nm+'. Momento válido para buscar entrada con stop corto.'}}
 return{st:'NEUTRO',q:'',retr,tx:'El flujo corto está sin dirección clara. Espera una vela más que confirme.'}}
 function renderVerdict(C,cvdL,oiL){const iv=state.interval,f=state.vFresh;const r=(f&&f.coin===state.coin&&f.iv===iv&&Date.now()-f.t<35000)?f.r:calcVerdict(C,cvdL,oiL,iv);renderVerdictR(r,iv)}
 function renderVerdictR(r,iv){
@@ -224,7 +224,7 @@ const cls=v=>v>0?'up':v<0?'down':'flat';
 const html=`<div class="vhead"><span class="vpill ${s}">${s}</span><div><b>Veredicto OI + CVD · ${iv==='1d'?'1D':iv}</b><small>Ventana: últimas ${k} velas (${fmtSpan(k*(IV[iv]||0))}) · confianza ${conf}</small></div></div>`+
 `<div class="vstats"><span>Precio<b class="${cls(P)}">${pctTxt(pc)}</b></span><span>Open Interest<b class="${cls(O)}">${hasO?pctTxt(o):'--'}</b></span><span>CVD / volumen<b class="${cls(V)}">${pctTxt(cr)}</b></span></div>`+
 (sh?`<div class="vshort ${sh.st}"><div class="vshead"><b>Corto plazo · últimas ${sh.ks} velas (${fmtSpan(sh.ks*(IV[iv]||0))})</b><span class="vspill ${sh.st}">${sh.st}${sh.q=='óptima'?' ★':''}</span></div><div class="vstats"><span>Precio<b class="${cls(sh.P3)}">${pctTxt(sh.pc3)}</b></span><span>OI<b class="${cls(sh.o3==null?0:sh.o3>0?1:-1)}">${sh.o3==null?'--':pctTxt(sh.o3)}</b></span><span>CVD / vol<b class="${cls(sh.V3)}">${pctTxt(sh.cr3)}</b></span>${sh.dir?`<span>Desde ${sh.dir>0?'máx':'mín'}<b class="${sh.retr<0?'down':'flat'}">${pctTxt(sh.retr)}</b></span>`:''}</div><p class="vtext">${sh.tx}</p></div>`:'')+
-`<p class="vtext">${t}${hasO?'':' (OI no disponible: lectura solo con precio y CVD.)'}</p><small class="vnote">Lectura del flujo reciente de Binance Futures; cambia al elegir otra temporalidad. Alerta automática (sonido y vibración) cuando el veredicto cambia. No garantiza resultado: confirma con tu estrategia y usa stop.</small>`;
+`<p class="vtext">${t}${hasO?'':' (OI no disponible: lectura solo con precio y CVD.)'}</p><small class="vnote">Lectura del flujo reciente de Binance Futures; cambia al elegir otra temporalidad.  No garantiza resultado: confirma con tu estrategia y usa stop.</small>`;
 if(el._h!==html){el._h=html;el.innerHTML=html}}
 const DEC=[[1,'OI ▲ + CVD ▲ + Precio ▲','Buscar LONG','up'],[2,'OI ▲ + CVD ▼ + Precio ▼','Buscar SHORT','down'],[3,'OI ▲ + CVD ▲ + Precio lateral','Vigilar absorción vendedora','warn'],[4,'OI ▲ + CVD ▼ + Precio lateral','Vigilar absorción compradora','warn'],[5,'OI ▼ + Precio ▲','Posible cierre de SHORT','warn','▲ SUBIDA','up'],[6,'OI ▼ + Precio ▼','Posible cierre de LONG','warn','▼ BAJADA','down']];
 function renderDecision(C,cvdL,oiL){const el=$('decTab');if(!el)return;const N=C.length,iv=state.interval;if(N<4)return;
@@ -237,6 +237,7 @@ if(O===1){if(V===1&&P===1)m=1;else if(V===-1&&P===-1)m=2;else if(V===1&&P===0)m=
 else if(O===-1){if(P===1)m=5;else if(P===-1)m=6}
 const ar=v=>v>0?'▲':v<0?'▼':'↔',R=m?DEC[m-1]:null;
 const res=R?R[2]:O===null?'OI no disponible':O===0?'OI plano · sin señal':'Sin coincidencia con la tabla',rc=R?R[3]:'flat',lg=R&&R[4]?`<span class="dleg ${R[5]}">${R[4]}</span>`:'';
+decAlert('d1','Decisión OI + CVD + Precio',state.coin,iv,res,res,rc,O===null);
 const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO</span><span class="dres ${rc}">${res}</span>${lg}</div>`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderDecision2(){const el=$('decTab2');if(!el)return;const C=state.candles,N=C.length;if(N<30)return;
@@ -269,10 +270,11 @@ const ext=d>0?(C[b].c-R>1.2*atr&&brkUp):d<0?(S-C[b].c>1.2*atr&&brkDn):false,hot=
 const sR=rsi==null?0:rsi>50?1:rsi<50?-1:0,sO=od>0?1:od<0?-1:0,sc=2*s1+sR+sO+2*s3,sg=Math.sign(sc);
 const sgn=x=>x>0?'+'+x:''+x,side=sg>0?'LONG':'SHORT';
 let res,cl;
-if(Math.abs(sc)>=4&&d!==0&&d===sg&&s3===d){if(ext||hot){res='Sesgo '+side+' · no persigas, espera retesteo';cl='warn'}else{res=side+' fuerte';cl=sg>0?'up':'down'}}
-else if(Math.abs(sc)>=2){res='Sesgo '+side+' · esperar confirmación'+(d!==sg?' (grupos sin coincidir)':'');cl='warn'}
+if(Math.abs(sc)>=4&&d!==0&&d===sg&&s3===d){if(ext||hot){res='Dirección '+side+' · no persigas, espera retesteo';cl='warn'}else{res=side+' fuerte';cl=sg>0?'up':'down'}}
+else if(Math.abs(sc)>=2){res='Dirección '+side+' · esperar confirmación'+(d!==sg?' (grupos sin coincidir)':'');cl='warn'}
 else{res='Neutral · no operar';cl='flat'}
-res+=' · '+sgn(sc);
+const res0=res;res+=' · '+sgn(sc);
+decAlert('d2','Decisión OI + CVD + RSI + OBV',state.coin,iv,res0,res,cl,false);
 const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + RSI + OBV</span><span class="dres ${cl}">${res}</span></div>`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
 function drawSubs(start,end,count,colW,left,hr){
@@ -301,7 +303,7 @@ for(let i=P+1;i<N;i++){const d=C[i].c-C[i-1].c;g=(g*(P-1)+(d>0?d:0))/P;l=(l*(P-1
 const yy=v=>top+(100-v)/100*ph,xs=i=>left+(i-start+.5)*colW;
 x.font='10px system-ui';x.textAlign='left';x.fillStyle='#8f84b8';x.fillText('RSI 14 · niveles 30 / 50 / 68',6,12);
 let lastV=null;for(let i=end-1;i>=start;i--)if(R[i]!=null){lastV=R[i];break}
-if(lastV!=null){const st=lastV>=68?'Sobrecompra':lastV<=30?'Sobreventa':lastV>=50?'Sesgo alcista':'Sesgo bajista';x.textAlign='right';x.fillStyle=lastV>=68?'#ff5a72':lastV<=30?'#2ee6a8':'#c9bff0';x.fillText(st+' · '+lastV.toFixed(1),hr-2,12);x.textAlign='left'}
+if(lastV!=null){const st=lastV>=68?'Sobrecompra':lastV<=30?'Sobreventa':lastV>=50?'Dirección alcista':'Dirección bajista';x.textAlign='right';x.fillStyle=lastV>=68?'#ff5a72':lastV<=30?'#2ee6a8':'#c9bff0';x.fillText(st+' · '+lastV.toFixed(1),hr-2,12);x.textAlign='left'}
 x.fillStyle='rgba(255,90,114,.10)';x.fillRect(left,yy(100),hr-left,yy(68)-yy(100));
 x.fillStyle='rgba(46,230,168,.10)';x.fillRect(left,yy(30),hr-left,yy(0)-yy(30));
 const L=[[68,'#ff5a72'],[50,'#8f84b8'],[30,'#2ee6a8']];x.lineWidth=1;x.setLineDash([4,3]);
@@ -467,7 +469,7 @@ function renderSes(){const t=$('sesToggle');t.textContent=SES.on?'Activa':'Pausa
 function bindSes(){$('sesToggle').onclick=()=>{SES.on=!SES.on;sesSave();renderSes();if(SES.on)unlockAudio()};document.querySelectorAll('#sesChips button').forEach(b=>b.onclick=()=>{SES.s[b.dataset.s]=!SES.s[b.dataset.s];sesSave();renderSes();unlockAudio()});
 $('sesTest').onclick=()=>{unlockAudio();const now=Date.now();let best=null;for(const S of SESD){const t=SES.next[S.id]||sesNext(S,now);if(t&&(!best||t<best.t))best={S,t}}if(best)sesFire(best.S,Math.min(best.t,now+120000),true)};
 renderSes();setInterval(sesTick,1000)}
-/* ===== Rango de apertura (OR) por sesión: vela de apertura 5m + rango 15/30 min + ruptura + sesgo ===== */
+/* ===== Rango de apertura (OR) por sesión: vela de apertura 5m + rango 15/30 min + ruptura + dirección ===== */
 const OR={w:15,c:[],coin:'',res:{},fired:{},busy:false,last:0};
 function sesPrev(S,from){const p=sesParts(from,S.tz);for(let d=0;d>-10;d--){const g=Date.UTC(+p.year,+p.month-1,+p.day+d,S.h,S.m);let t=g-sesOff(g,S.tz);t=g-sesOff(t,S.tz);const wd=sesParts(t,S.tz).weekday;if(t<=from&&wd!=='Sat'&&wd!=='Sun')return t}return null}
 const orF=p=>money(p,p<10?4:2),orP=v=>(v>=0?'+':'')+(v*100).toFixed(0)+'%';
@@ -497,7 +499,7 @@ if(r.done&&act&&Math.abs(sc)>=3&&Math.sign(sc)===act.d){r.s=act.d>0?'LONG':'SHOR
 res[S.id]=r}
 OR.res=res;orAlerts();orRender();scheduleDraw()}
 function orFire(S,r,type){const up=(type==='bk'?r.act.d:r.fail.d)>0;let msg,v;
-if(type==='bk'){const a=r.act;v=a.ok?(a.d>0?'LONG':'SHORT'):'ESPERAR';msg=`Ruptura ${up?'ALCISTA':'BAJISTA'} del rango de apertura de ${S.name} (${OR.w}m) · ${a.ok?'confirmada':'débil, riesgo de falsa ruptura'}${r.s!=='ESPERAR'?' · sesgo '+r.s:''}`}
+if(type==='bk'){const a=r.act;v=a.ok?(a.d>0?'LONG':'SHORT'):'ESPERAR';msg=`Ruptura ${up?'ALCISTA':'BAJISTA'} del rango de apertura de ${S.name} (${OR.w}m) · ${a.ok?'confirmada':'débil, riesgo de falsa ruptura'}${r.s!=='ESPERAR'?' · dirección '+r.s:''}`}
 else{v='ESPERAR';msg=`Ruptura ${up?'alcista':'bajista'} FALLIDA en ${S.name}: el precio volvió al rango de apertura (posible trampa)`}
 toast(msg,12000);vib(v);beep(v);notifyVerdict(msg,'or-'+S.id,v,'Rango de apertura')}
 function orAlerts(){const now=Date.now();for(const id in OR.res){const r=OR.res[id];if(!r||!r.done||!SES.on||!SES.s[id])continue;
@@ -505,7 +507,7 @@ const base=id+'-'+r.t0+'-'+OR.w;
 if(r.act){const k=base+'-bk-'+r.act.c.t;if(!OR.fired[k]){OR.fired[k]=1;if(now-r.act.c.x<6e5)orFire(r.S,r,'bk')}}
 if(r.fail){const k=base+'-fl-'+r.fail.c.t;if(!OR.fired[k]){OR.fired[k]=1;if(now-r.fail.c.x<6e5)orFire(r.S,r,'fl')}}}}
 function orText(r){const dt=r.dir>0?'alcista':r.dir<0?'bajista':'neutra',px=state.coin===OR.coin?state.price:0;let t=`Vela de apertura ${dt}, cuerpo ${r.bodyX.toFixed(1)}× y volumen ${r.volX.toFixed(1)}× vs. las 12 velas previas; Δ ${orP(r.dl)}. `;
-if(!r.done)return t+`Rango en formación (${r.nc}/${r.n} velas), Δ del rango ${orP(r.rdl)}. Sesgo provisional: ${r.lean>0?'alcista':r.lean<0?'bajista':'sin inclinación clara'}. Espera el cierre del rango antes de operar la ruptura.`;
+if(!r.done)return t+`Rango en formación (${r.nc}/${r.n} velas), Δ del rango ${orP(r.rdl)}. Dirección provisional: ${r.lean>0?'alcista':r.lean<0?'bajista':'sin inclinación clara'}. Espera el cierre del rango antes de operar la ruptura.`;
 if(r.act){const a=r.act;t+=`Ruptura ${a.d>0?'ALCISTA':'BAJISTA'} ${a.ok?'confirmada':'débil'}: una vela de 5m cerró ${a.d>0?'sobre el máximo':'bajo el mínimo'} con volumen ${a.volX.toFixed(1)}× y Δ ${orP(a.dl)}.`;if(!a.ok)t+=' Falta volumen o delta a favor: riesgo de falsa ruptura.';if(r.s==='ESPERAR')t+=' El contexto (vela, delta, veredicto 5m/15m) no la respalda lo suficiente.'}
 else if(r.fail)t+=`La ruptura ${r.fail.d>0?'alcista':'bajista'} falló: el precio volvió dentro del rango (posible trampa). No la persigas; espera una nueva ruptura con cierre y volumen.`;
 else{t+=r.sw?`Barrió el ${r.sw.d>0?'máximo':'mínimo'} con mecha y cerró dentro del rango (barrida de liquidez). `:'';t+='Precio dentro del rango, sin ruptura con cierre de 5m todavía.';if(px&&px>r.hi)t+=' El precio ya está sobre el máximo, pero la vela de 5m aún no cierra afuera.';else if(px&&px<r.lo)t+=' El precio ya está bajo el mínimo, pero la vela de 5m aún no cierra afuera.'}
@@ -537,7 +539,21 @@ const VIB={LONG:[200,100,200,100,200],SHORT:[500,150,500,150,500,150,500],ESPERA
 function vib(v){try{if(navigator.vibrate)navigator.vibrate(VIB[v]||VIB.ESPERAR)}catch{}}
 async function notifyVerdict(msg,key,v,title){if(!('Notification'in window)||Notification.permission!=='granted')return;try{const o={body:msg,icon:'mll-192.png',badge:'mll-192.png',tag:key,renotify:true,vibrate:VIB[v]||VIB.ESPERAR,requireInteraction:false};const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification((title||'Veredicto MLL'),o);return}new Notification((title||'Veredicto MLL'),o)}catch{}}
 async function wakeSet(on){try{if(on&&'wakeLock'in navigator){if(wl)return;wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(wl){await wl.release();wl=null}}catch{}}
-function vFire(coin,iv,from,to,conf){const msg=`${coin} ${TFL[iv]}: ${NM[from]} → ${NM[to]} (confianza ${conf})`;toast(msg,9000);vib(to);beep(to);notifyVerdict(msg,'v-'+coin+'-'+iv,to)}
+/* ===== Alertas de cambio en la DECISIÓN (OI+CVD+Precio y OI+CVD+RSI+OBV) ===== */
+const dAl={};
+function decAlert(slot,title,coin,iv,label,shown,cl,skip){if(skip)return;
+const k=coin+'|'+iv,now=Date.now();let o=dAl[slot];if(!o||o.k!==k)o=dAl[slot]={k,last:null,lastTxt:'',pend:null};
+if(label===o.last){o.pend=null;return}
+if(!o.pend||o.pend.l!==label)o.pend={l:label,t:now};
+if(now-o.pend.t<5000)return;
+const first=o.last===null,from=o.lastTxt;o.last=label;o.lastTxt=shown;o.pend=null;if(first)return;
+const v=cl==='up'?'LONG':cl==='down'?'SHORT':'ESPERAR',msg=`${coin} ${TFL[iv]||iv} · ${title}: ${from} → ${shown}`;
+toast(msg,9000);vib(v);beep(v);notifyVerdict(msg,'dec-'+slot+'-'+coin+'-'+iv,v,title)}
+/* con la app en segundo plano el gráfico no se redibuja: se recalcula cada 5 s para no perder cambios */
+function decPoll(){if(!document.hidden)return;try{const C=state.candles,N=C.length;if(N<30)return;const cvdL=new Array(N),oiL=new Array(N).fill(null);let cum=0;for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum}
+if(state.oiLvl){let prev=null;for(let i=0;i<N;i++){let v=state.oiLvl.get(C[i].t);if(v===undefined)v=prev;if(i===N-1&&state.oi&&state.price)v=state.oi*state.price;oiL[i]=v;if(v!=null)prev=v}}
+renderDecision(C,cvdL,oiL);renderDecision2()}catch{}}
+setInterval(decPoll,5000);
 async function vMonitor(){const coin=state.coin,iv=state.interval,key=coin+'-'+iv,gen=vGen;if(vBusy[key])return;vBusy[key]=true;
 try{const m=IV[iv],base='https://fapi.binance.com',[kl,oh]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=60`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=${iv}&limit=60`)]);
 const C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],q:+x[7],tb:+x[9]})),lv=new Map(oh.map(x=>[Math.floor(+x.timestamp/m)*m,+x.sumOpenInterestValue])),N=C.length,cvdL=new Array(N),oiL=new Array(N).fill(null);let cum=0,prev=null;
@@ -548,7 +564,7 @@ state.vFresh={coin,iv,r,t:Date.now()};renderVerdictR(r,iv);sqRun(coin,iv,C,oh,ge
 const last=vLast[key];if(last===undefined){vLast[key]=r.s;return}
 if(r.s===last){delete vPend[key];return}
 const p=vPend[key];if(p&&p.s===r.s)p.n++;else vPend[key]={s:r.s,n:1};
-if(vPend[key].n>=VCONF){vFire(coin,iv,last,r.s,r.conf);vLast[key]=r.s;delete vPend[key]}
+if(vPend[key].n>=VCONF){vLast[key]=r.s;delete vPend[key]}
 }catch{}finally{vBusy[key]=false}}
 
 /* ===== Veredicto en todas las temporalidades (independiente del gráfico) ===== */
@@ -575,7 +591,7 @@ function calcPlan(){const Q=planCfg(),W=Q.W,CF={Alta:1,Media:.75,Baja:.5};let sc
 for(const iv of Q.bias){const r=vAll[iv];if(!r)continue;n++;const d=r.s==='LONG'?1:r.s==='SHORT'?-1:0;sc+=d*W[iv]*(CF[r.conf]||.5);parts.push(TFL[iv]+' '+NM[r.s])}
 const t5=vAll[Q.trig];if(!t5||n<2)return null;
 const LQ=liqBias();if(LQ)sc+=LQ.b*.5;const VQ=vpBias();if(VQ)sc+=VQ.b*.4;const dir=sc>=1?1:sc<=-1?-1:0,nm=dir===1?'LONG':'SHORT',ctx=parts.join(' · ');
-if(!dir)return{k:'SIN SESGO',cls:'flat',dir:0,head:'Sin sesgo claro',txt:Q.bias.map(i=>TFL[i]).join(', ')+' no coinciden ('+ctx+'). Sin dirección dominante: evita entrar o usa solo el '+TFL[Q.trig]+' con stop corto.'+(LQ?' '+LQ.tx:'')+(VQ?' '+VQ.tx:'')};
+if(!dir)return{k:'SIN DIRECCIÓN',cls:'flat',dir:0,head:'Sin dirección clara',txt:Q.bias.map(i=>TFL[i]).join(', ')+' no coinciden ('+ctx+'). Sin dirección dominante: evita entrar o usa solo el '+TFL[Q.trig]+' con stop corto.'+(LQ?' '+LQ.tx:'')+(VQ?' '+VQ.tx:'')};
 let T=tmg(t5,dir);
 const want=dir===1?'LONG':'SHORT',opp=dir===1?'SHORT':'LONG',r15=vAll[Q.conf];
 const ok5=PLAN_5M==='igual'?t5.s===want:NM[t5.s]!==opp,ok15=!!r15&&r15.s===want;
@@ -584,7 +600,7 @@ T={st:'CORRECCIÓN',q:'',retr:T.retr,tx:'El gatillo corto es válido, pero falta
 if(T.st==='ENTRAR'&&LQ&&LQ.b*dir<=-.35)T={st:'CORRECCIÓN',q:'',retr:T.retr,tx:'El gatillo es válido, pero la liquidez pesa en contra (imán hacia el lado opuesto). Espera a que el precio barra ese cluster o a que se equilibre.'};
 if(T.st==='ENTRAR'&&LQ&&LQ.b*dir>=.25&&T.q!=='óptima')T.q='normal+liquidez';
 const tag=TAG[T.st];
-const head=T.st==='ENTRAR'?'ENTRAR '+nm+(T.q==='óptima'?' ★':''):T.st==='CORRECCIÓN'?'ESPERAR · sesgo '+nm:T.st==='EXTENDIDO'?'NO PERSIGAS · sesgo '+nm:'CONFIRMAR · sesgo '+nm;
+const head=T.st==='ENTRAR'?'ENTRAR '+nm+(T.q==='óptima'?' ★':''):T.st==='CORRECCIÓN'?'ESPERAR · dirección '+nm:T.st==='EXTENDIDO'?'NO PERSIGAS · dirección '+nm:'CONFIRMAR · dirección '+nm;
 let lvl='';if(T.st==='ENTRAR'&&t5.sh&&t5.sh.atr>0){const h=t5.sh,e=h.px,ex=dir===1?h.lo:h.hi,
 risk=Math.min(Math.max(Math.abs(e-ex)+.25*h.atr,.8*h.atr),2*h.atr),f=v=>v>=1000?v.toFixed(1):v>=1?v.toFixed(2):v.toFixed(5),
 sl=dir===1?e-risk:e+risk,t1=dir===1?e+risk:e-risk,t2=dir===1?e+2*risk:e-2*risk;
@@ -597,7 +613,7 @@ if(P&&P.dir)planAlert(P);else{vPlanPend=null;if(P)vPlanLast=P.k}}
 function planAlert(P){if(P.k===vPlanLast){vPlanPend=null;return}
 if(!vPlanPend||vPlanPend.k!==P.k)vPlanPend={k:P.k,n:1};else vPlanPend.n++;
 if(vPlanPend.n<VCONF)return;const prev=vPlanLast;vPlanLast=P.k;vPlanPend=null;
-if(prev!==null&&P.st==='ENTRAR'){const v=P.dir===1?'LONG':'SHORT',msg=`${state.coin}: sesgo ${v} (${planCfg().bias.map(i=>TFL[i]).join('/')}) + gatillo ${TFL[planCfg().trig]} a favor → ENTRAR${P.q==='óptima'?' · punto óptimo tras retroceso':''}`;toast(msg,9000);vib(v);beep(v);notifyVerdict(msg,'plan-'+state.coin,v,'Entrada MLL')}}
+if(prev!==null&&P.st==='ENTRAR'){const v=P.dir===1?'LONG':'SHORT',msg=`${state.coin}: dirección ${v} (${planCfg().bias.map(i=>TFL[i]).join('/')}) + gatillo ${TFL[planCfg().trig]} a favor → ENTRAR${P.q==='óptima'?' · punto óptimo tras retroceso':''}`;toast(msg,9000);vib(v);beep(v);notifyVerdict(msg,'plan-'+state.coin,v,'Entrada MLL')}}
 
 async function vAllRun(){if(vAllBusy||document.hidden)return;vAllBusy=true;const coin=state.coin,gen=vAllGen,base='https://fapi.binance.com';
 try{const res=await Promise.all(ALLTF.map(async iv=>{try{const m=IV[iv],[kl,oh]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=60`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=${iv}&limit=60`)]);
