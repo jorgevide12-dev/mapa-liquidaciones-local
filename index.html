@@ -671,15 +671,8 @@ const flow=`<div class="chflow"><b>Flujo de decisión</b>
 <div class="chfin" style="border-color:${fb[2]}"><span class="chp ${fb[1]}">${fb[0]}</span><b>${V.c==='LONG'||V.c==='SHORT'?V.c:V.c==='INVALIDADO'?'NO ENTRAR':'ESPERAR'}</b><small>${V.c==='LONG'||V.c==='SHORT'?(V.ok?'Se cumplen los filtros de confirmación':V.cau.join(' · ')):V.note}</small></div></div>`;
 const t4=CHDT.map((r,i)=>`<tr${i===row?' class="on"':''}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="chp ${r[4]}">${r[3]}</span></td></tr>`).join('');
 const t6=CHVT.map((r,i)=>`<tr${fl[i]?' class="on"':''}><td>${fl[i]?'● ':''}${r[0]}</td><td><span class="chp ${r[2]}">${r[1]}</span></td></tr>`).join('');
-const nm=[['Estructura anterior','Bajista','Alcista'],['Ruptura','Último LH','Último HL'],['RSI','≥ 52','≤ 48'],['EMA 9/21','9 > 21','9 < 21'],['OBV','Ascendente','Descendente'],['Vela','Alcista con desplazamiento','Bajista con desplazamiento'],['15M y 1H','Alcistas','Bajistas']];
-const lv=F?['Previa '+(d>0?'bajista':'alcista'),'$'+money(e.lvl),a.rsi.toFixed(1),'9 '+(a.ema9>a.ema21?'>':'<')+' 21',(a.obvOk?d:-d)>0?'Ascendente':'Descendente','Cuerpo ×'+a.dispR.toFixed(1),'15M '+sym2(t15.conf)+' · 1H '+sym2(t1.main)]:[];
-const t7=nm.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>${F?`<td class="${F[i]?'ok':'no'}">${F[i]?'✓':'✗'} ${lv[i]}</td>`:'<td>—</td>'}</tr>`).join('');
-const h=head+`<h4>Indicadores incluidos</h4><ul class="chul">${list}</ul>
-<h4>Veredicto automático</h4><div class="chcards">${cards}</div><div class="chread">${read}</div>
-<h4>1.- Cómo funcionará el detector</h4>${flow}
-<h4>4.- Tabla de decisión: CHoCH + RSI + OBV + precio</h4><p class="chsub">Esta es la combinación que se usa para tomar decisiones de scalping.</p><div class="chtw"><table class="cht"><tr><th>Precio / estructura</th><th>RSI</th><th>OBV</th><th>Lectura</th></tr>${t4}</table></div><div class="chnote">Regla: el precio debe romper la estructura y el OBV debe acompañar. El RSI aporta contexto, no tiene que estar sobrecomprado ni sobrevendido.</div>
-<h4>6.- Tabla de veredicto operativo</h4><p class="chsub">Esta es la clasificación para evitar entrar por cualquier señal:</p><div class="chtw"><table class="cht"><tr><th>Condiciones</th><th>Veredicto</th></tr>${t6}</table></div>
-<h4>4.- Reglas para validar las señales</h4><div class="chtw"><table class="cht"><tr><th>Elemento</th><th>LONG</th><th>SHORT</th><th>Ahora</th></tr>${t7}</table></div><div class="chnote">Todos estos filtros son obligatorios según la configuración predeterminada.</div>`;
+const big=V.c==='LONG'||V.c==='SHORT'?V.c:V.c==='INVALIDADO'?'NO ENTRAR':'ESPERAR';
+const h=head+`<div class="chfin" style="border-color:${fb[2]};margin-top:10px"><span class="chp ${fb[1]}">${fb[0]}</span><b>${big}</b><small>${read}</small></div>`;
 if(el._h!==h){el.innerHTML=h;el._h=h}}
 async function chPoll(){if(CH.busy)return;CH.busy=true;const coin=state.coin;try{
 if(CH.coin!==coin){CH.coin=coin;CH.d={};CH.t={'15m':0,'1h':0};chRender()}
