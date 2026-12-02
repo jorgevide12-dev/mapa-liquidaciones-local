@@ -60,7 +60,7 @@
 <div class="toolbar"><select id="coin" class="select" aria-label="Criptomoneda"></select><div class="intervals" id="intervals"><button data-i="5m">5m</button><button data-i="15m" class="active">15m</button><button data-i="1h">1h</button><button data-i="4h">4h</button><button data-i="1d">1D</button></div></div>
 <section class="panel heatpanel"><div class="panel-title"><div><h2>Mapa de calor de liquidaciones estimadas</h2><div class="sub">Futuros · <span id="chartSymbol">BTCUSDT</span> · arrastra para mover · pellizca para acercar · doble toque para volver</div></div><span class="tag" id="chartState">CARGANDO</span></div>
 <div class="hctl"><div class="chips" id="exch"><button data-x="all">Todos</button><button data-x="binance">Binance</button><button data-x="bybit">Bybit</button><button data-x="okx">OKX</button></div><span class="sub" id="exState" style="font-size:9px"></span><div class="chips" id="presets"><button data-p="all">Todo</button><button data-p="scalp">Scalping</button><button data-p="day">Day trading</button></div><label class="intens">Intensidad<input id="intensity" type="range" min="0" max="100" value="37"><b id="intensityLabel">37%</b></label><button id="resetView" class="btn" style="padding:7px 10px">Ahora</button></div><div id="exShare" class="exshare" style="display:none"></div>
-<div class="heatbox"><canvas id="chart"></canvas></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="dec" id="decTab"></div><div class="subbox"><canvas id="rsiC"></canvas></div><div class="subbox"><canvas id="obvC"></canvas></div>
+<div class="heatbox"><canvas id="chart"></canvas></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="dec" id="decTab"></div><div class="subbox"><canvas id="rsiC"></canvas></div><div class="subbox"><canvas id="obvC"></canvas></div><div class="dec" id="decTab2"></div>
 <div class="legend"><span>Densidad estimada: baja<span class="grad"></span>alta</span><span><i style="background:#2fbe64"></i>Perfil: SHORT (arriba) · <i style="background:#f0463e"></i>LONG (abajo)</span><span><i style="background:#ef6478"></i>Evento LONG real</span><span><i style="background:#20c997"></i>Evento SHORT real</span><span><i style="background:#d96bff"></i>POC · <i style="background:#4cc9f0"></i>VAH/VAL</span></div>
 <div class="verdict" id="vpBox"></div><div class="vcap">VEREDICTO EN CADA TEMPORALIDAD · independiente del gráfico</div><div class="vmon" id="vStatus"></div><div id="vPlan"></div></section>
 <section class="grid">
@@ -239,6 +239,32 @@ const ar=v=>v>0?'▲':v<0?'▼':'↔',R=m?DEC[m-1]:null;
 const res=R?R[2]:O===null?'OI no disponible':O===0?'OI plano · sin señal':'Sin coincidencia con la tabla',rc=R?R[3]:'flat',lg=R&&R[4]?`<span class="dleg ${R[5]}">${R[4]}</span>`:'';
 const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO</span><span class="dres ${rc}">${res}</span>${lg}</div>`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
+function renderDecision2(){const el=$('decTab2');if(!el)return;const C=state.candles,N=C.length;if(N<30)return;
+const iv=state.interval,k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
+let cvd=0,cA=0,cB=0,vol=0;for(let i=0;i<N;i++){const c=C[i];cvd+=(2*c.tb-c.v)*c.c;if(i===a)cA=cvd;if(i===b)cB=cvd;if(i>a)vol+=c.v*c.c}
+let oA=null,oB=null;if(state.oiLvl){let pv=null;for(let i=0;i<N;i++){let v=state.oiLvl.get(C[i].t);if(v===undefined)v=pv;if(i===N-1&&state.oi&&state.price)v=state.oi*state.price;if(i===a)oA=v;if(i===b)oB=v;if(v!=null)pv=v}}
+const P14=14;let rsi=null;if(N>P14){let g=0,l=0;for(let i=1;i<=P14;i++){const d=C[i].c-C[i-1].c;if(d>=0)g+=d;else l-=d}g/=P14;l/=P14;rsi=l===0?100:100-100/(1+g/l);for(let i=P14+1;i<N;i++){const d=C[i].c-C[i-1].c;g=(g*(P14-1)+(d>0?d:0))/P14;l=(l*(P14-1)+(d<0?-d:0))/P14;rsi=l===0?100:100-100/(1+g/l)}}
+let ob=0,obA=0,obB=0;for(let i=1;i<N;i++){ob+=C[i].c>C[i-1].c?C[i].v:C[i].c<C[i-1].c?-C[i].v:0;if(i===a)obA=ob;if(i===b)obB=ob}
+const pc=C[b].c/C[a].c-1,cr=vol>0?(cB-cA)/vol:0,od=obB-obA;
+const P=pc>pt?1:pc<-pt?-1:0,V=cr>.02?1:cr<-.02?-1:0,O=(oA!=null&&oB!=null&&oA>0)?((oB/oA-1)>ot?1:(oB/oA-1)<-ot?-1:0):0;
+// OI + CVD
+const g1=(P===-1&&V===1)?'DA':(P===1&&V===-1)?'DB':(V===1&&O!==-1)?'A':(V===-1&&O!==-1)?'B':'N';
+// RSI + OBV
+const g2=(pc<-.0005&&od>0)?'DA':(pc>.0005&&od<0)?'DB':(rsi!=null&&rsi>50&&od>0)?'A':(rsi!=null&&rsi<50&&od<0)?'B':'N';
+// Precio: rango de 20 velas anteriores a las últimas 4 cerradas + vela en curso
+let R=-Infinity,S=Infinity;for(let i=Math.max(0,b-24);i<=b-5;i++){if(C[i].h>R)R=C[i].h;if(C[i].l<S)S=C[i].l}
+let upC=false,dnC=false;for(let i=b-4;i<=b-1;i++){if(C[i].c>R)upC=true;if(C[i].c<S)dnC=true}
+const brkUp=upC&&C[b].c>R,brkDn=dnC&&C[b].c<S;
+// Estructura: último máximo menor / mínimo creciente (pivotes de 2 velas)
+let ph=null,pl=null;for(let i=b-3;i>=Math.max(2,b-40);i--){const c=C[i];if(ph===null&&c.h>C[i-1].h&&c.h>C[i-2].h&&c.h>C[i+1].h&&c.h>C[i+2].h)ph=c.h;if(pl===null&&c.l<C[i-1].l&&c.l<C[i-2].l&&c.l<C[i+1].l&&c.l<C[i+2].l)pl=c.l;if(ph!==null&&pl!==null)break}
+const recUp=ph!==null&&C[b-1].c>ph&&C[b].c>ph,recDn=pl!==null&&C[b-1].c<pl&&C[b].c<pl;
+let res='ESPERAR',cl='flat';
+if(g1==='A'&&g2==='A'){if(brkUp){res='LONG';cl='up'}else{res='ESPERAR confirmación';cl='warn'}}
+else if(g1==='B'&&g2==='B'){if(brkDn){res='SHORT';cl='down'}else{res='ESPERAR confirmación';cl='warn'}}
+else if(g1==='DA'&&g2==='DA'){if(recUp){res='LONG potencial';cl='up'}else{res='ESPERAR confirmación';cl='warn'}}
+else if(g1==='DB'&&g2==='DB'){if(recDn){res='SHORT potencial';cl='down'}else{res='ESPERAR confirmación';cl='warn'}}
+const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + RSI + OBV</span><span class="dres ${cl}">${res}</span></div>`;
+if(el._h!==h){el._h=h;el.innerHTML=h}}
 function drawSubs(start,end,count,colW,left,hr){
 const C=state.candles,N=C.length,oc=$('oiC'),cc=$('cvdC');if(!oc||!cc||N<2)return;
 const cvdL=new Array(N),cvdD=new Array(N);let cum=0;for(let i=0;i<N;i++){const c=C[i],d=(2*c.tb-c.v)*c.c;cum+=d;cvdD[i]=d;cvdL[i]=cum}
@@ -391,7 +417,7 @@ if(px>=min&&px<=max){const yy=y(px);ctx.strokeStyle='#f3ad43';ctx.lineWidth=1;ct
 if(end===N){const rem=Math.max(0,Math.floor((C[N-1].t+iv-Date.now())/1000)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,tx=(hh>0?hh+':'+String(mm).padStart(2,'0'):String(mm).padStart(2,'0'))+':'+String(ss).padStart(2,'0');ctx.fillStyle='#263750';ctx.fillRect(hr+1,yy+9,axisW-1,15);ctx.fillStyle='#ffd17d';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(tx,hr+1+(axisW-1)/2,yy+20);ctx.font='10px system-ui';ctx.textAlign='left'}}
 const k=Math.max(1,Math.ceil(72/colW));ctx.textAlign='center';ctx.fillStyle='#8f84b8';
 for(let i=start;i<end;i++){if(Math.round(C[i].t/iv)%k)continue;const x=left+(i-start+.5)*colW,d=new Date(C[i].t);ctx.fillText((d.getHours()===0&&d.getMinutes()===0)?String(d.getDate()):String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),x,H-7)}
-drawSubs(start,end,count,colW,left,hr);drawRSI(start,end,colW,left,hr);drawOBV(start,end,count,colW,left,hr);
+drawSubs(start,end,count,colW,left,hr);drawRSI(start,end,colW,left,hr);drawOBV(start,end,count,colW,left,hr);renderDecision2();
 const lc=C[end-1],chg=(lc.c/lc.o-1)*100,sg=(chg>=0?'+':'')+chg.toFixed(2)+'%';ctx.textAlign='left';ctx.fillStyle='#8f84b8';
 ctx.fillText(W<460?`${state.coin} · ${state.interval}  C ${money(lc.c,1)} (${sg})`:`${state.coin} · ${state.interval}  A ${money(lc.o,1)}  Máx ${money(lc.h,1)}  Mín ${money(lc.l,1)}  C ${money(lc.c,1)} (${sg})`,6,12)}
 function bindHeat(){const cvs=[$('chart'),$('oiC'),$('cvdC'),$('rsiC'),$('obvC')],cv={addEventListener:(t,f,o)=>cvs.forEach(c=>c.addEventListener(t,f,o))},P=new Map();let drag=null,pinch=null;
