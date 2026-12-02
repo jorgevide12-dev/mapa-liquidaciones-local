@@ -265,15 +265,15 @@ const up=brkUp||recUp,dn=brkDn||recDn,s3=up&&!dn?1:dn&&!up?-1:0;
 const d=(s1!==0&&s1===s2)?s1:0;
 let atr=0;{let n=0;for(let i=Math.max(1,b-13);i<=b;i++){atr+=Math.max(C[i].h-C[i].l,Math.abs(C[i].h-C[i-1].c),Math.abs(C[i].l-C[i-1].c));n++}atr=n?atr/n:0}
 const ext=d>0?(C[b].c-R>1.2*atr&&brkUp):d<0?(S-C[b].c>1.2*atr&&brkDn):false,hot=rsi!=null&&((d>0&&rsi>=75)||(d<0&&rsi<=25));
-const side=d>0?'LONG':'SHORT',pot=(g1==='DA'&&g2==='DA'&&recUp)||(g1==='DB'&&g2==='DB'&&recDn);
+// Paso 2: puntuación (-6 a +6): OI+CVD ±2, RSI ±1, OBV ±1, precio confirma ±2
+const sR=rsi==null?0:rsi>50?1:rsi<50?-1:0,sO=od>0?1:od<0?-1:0,sc=2*s1+sR+sO+2*s3,sg=Math.sign(sc);
+const sgn=x=>x>0?'+'+x:''+x,side=sg>0?'LONG':'SHORT';
 let res,cl;
-if(d!==0&&s3===d){if(ext||hot){res='Sesgo '+side+' · no persigas, espera retesteo';cl='warn'}else{res=pot?side+' potencial':side;cl=d>0?'up':'down'}}
-else if(d!==0&&s3===0){res='Sesgo '+side+' · esperar confirmación del precio';cl='warn'}
-else if(d!==0){res='ESPERAR · el precio va en contra';cl='flat'}
-else if(s1!==0&&s1===s3&&s2===0){res='Sesgo '+(s1>0?'LONG':'SHORT')+' débil · falta RSI/OBV';cl='warn'}
-else{res='ESPERAR · no operar';cl='flat'}
-const dom=Math.sign(s1+s2+s3),nA=dom?[s1,s2,s3].filter(x=>x===dom).length:0;
-const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + RSI + OBV · ${nA}/3 grupos</span><span class="dres ${cl}">${res}</span></div>`;
+if(Math.abs(sc)>=4&&d!==0&&d===sg&&s3===d){if(ext||hot){res='Sesgo '+side+' · no persigas, espera retesteo';cl='warn'}else{res=side+' fuerte';cl=sg>0?'up':'down'}}
+else if(Math.abs(sc)>=2){res='Sesgo '+side+' · esperar confirmación'+(d!==sg?' (grupos sin coincidir)':'');cl='warn'}
+else{res='Neutral · no operar';cl='flat'}
+res+=' · '+sgn(sc);
+const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + RSI + OBV</span><span class="dres ${cl}">${res}</span></div>`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
 function drawSubs(start,end,count,colW,left,hr){
 const C=state.candles,N=C.length,oc=$('oiC'),cc=$('cvdC');if(!oc||!cc||N<2)return;
