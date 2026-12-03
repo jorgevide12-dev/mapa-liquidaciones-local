@@ -636,8 +636,8 @@ const m=3e5,C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],tb:+x[9
 for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum;let v=lv.get(c.t);if(v===undefined)v=prev;if(i===N-1&&state.oi&&state.price)v=state.oi*state.price;oiL[i]=v;if(v!=null)prev=v}
 renderDecision(C,cvdL,oiL,'decTab5','5m')}catch{}finally{D5.busy=false}}
 function bindD5(){d5Poll();setInterval(d5Poll,5000)}
-/* ===== CHoCH PRO · Detector de estructura: 5m (señal) + filtros 15m y 1h, velas cerradas ===== */
-const CH={d:{},busy:false,coin:null,t:{'15m':0,'1h':0}},CHL=3,CHMAX=12;
+/* ===== CHoCH PRO · Detector de estructura: 15m (señal) + filtros 1h y 4h, velas cerradas ===== */
+const CHTF=['15m','1h','4h'],CHN=['15M','1H','4H'],CHMIN=15,CH={d:{},busy:false,coin:null,t:{}},CHL=3,CHMAX=8;
 function chEma(C,p){const k=2/(p+1);let e=C[0].c;const o=[e];for(let i=1;i<C.length;i++){e=C[i].c*k+e*(1-k);o.push(e)}return o}
 function chRsi(C,P=14){const n=C.length,R=new Array(n).fill(null);if(n<=P)return R;let g=0,l=0;for(let i=1;i<=P;i++){const d=C[i].c-C[i-1].c;if(d>=0)g+=d;else l-=d}g/=P;l/=P;R[P]=l===0?100:100-100/(1+g/l);for(let i=P+1;i<n;i++){const d=C[i].c-C[i-1].c;g=(g*(P-1)+(d>0?d:0))/P;l=(l*(P-1)+(d<0?-d:0))/P;R[i]=l===0?100:100-100/(1+g/l)}return R}
 function chObv(C){const o=new Array(C.length).fill(0);for(let i=1;i<C.length;i++)o[i]=o[i-1]+(C[i].c>C[i-1].c?C[i].v:C[i].c<C[i-1].c?-C[i].v:0);return o}
@@ -673,26 +673,26 @@ const CHDT=[['Rompe LH al alza','Sube','Sube','LONG válido · OBV acompaña','g
 const CHVT=[['CHoCH + cierre + RSI + OBV','Alta calidad','g'],['CHoCH + cierre + retesteo','Buena','g'],['CHoCH + solo RSI','Esperar','o'],['CHoCH + solo mecha','No entrar','x'],['CHoCH contra tendencia 15m','Precaución','o'],['CHoCH + BOS posterior','Confirmación adicional','g']];
 const chD=d=>d>0?'Alcista':d<0?'Bajista':'Mixta',chC=d=>d>0?'g':d<0?'r':'o';
 function chRender(){const el=$('chochBox');if(!el)return;
-const a=chAn(CH.d['5m']),t15=chTf(CH.d['15m']),t1=chTf(CH.d['1h']);
-const head=`<h3>CHoCH PRO – Detector de estructura</h3><span class="chb">${state.coin} · 5M · velas cerradas</span>`;
-if(!a||!t15||!t1){const h=head+'<p class="chsub" style="margin-top:10px">Cargando velas de 5m, 15m y 1h…</p>';if(el._h!==h){el.innerHTML=h;el._h=h}return}
-const e=a.e,d=e?e.d:0;let V={c:'ESPERAR',note:'Sin ruptura de estructura reciente en 5M.',ok:false,cau:[],q:''},row=-1,fl=[0,0,0,0,0,0],F=null;
+const a=chAn(CH.d[CHTF[0]]),t15=chTf(CH.d[CHTF[1]]),t1=chTf(CH.d[CHTF[2]]);
+const head=`<h3>CHoCH PRO – Detector de estructura</h3><span class="chb">${state.coin} · ${CHN[0]} · velas cerradas</span>`;
+if(!a||!t15||!t1){const h=head+'<p class="chsub" style="margin-top:10px">Cargando velas de '+CHTF.join(', ')+'…</p>';if(el._h!==h){el.innerHTML=h;el._h=h}return}
+const e=a.e,d=e?e.d:0;let V={c:'ESPERAR',note:'Sin ruptura de estructura reciente en '+CHN[0]+'.',ok:false,cau:[],q:''},row=-1,fl=[0,0,0,0,0,0],F=null;
 if(e){if(a.inv){V={c:'INVALIDADO',note:'La estructura recuperó el nivel roto ($'+money(e.lvl)+').',ok:false,cau:[],q:''};row=6}
 else{row=d>0?(!a.obvOk?2:a.div?1:0):(!a.obvOk?5:a.div?4:3);fl=[a.rsiAcc&&a.obvOk,a.retest,a.rsiAcc&&!a.obvOk,0,t15.conf===-d,a.bos];
-const f15=t15.conf===d,f1=t1.main===d,miss=[];if(!a.rsiOk)miss.push('RSI '+(d>0?'≥ 52':'≤ 48'));if(!a.emaOk)miss.push('EMA 9/21');if(!a.obvOk)miss.push('OBV');if(!a.disp)miss.push('Vela con desplazamiento');if(!f15)miss.push('15M');if(!f1)miss.push('1H');F=[1,1,a.rsiOk,a.emaOk,a.obvOk,a.disp,f15&&f1];
+const f15=t15.conf===d,f1=t1.main===d,miss=[];if(!a.rsiOk)miss.push('RSI '+(d>0?'≥ 52':'≤ 48'));if(!a.emaOk)miss.push('EMA 9/21');if(!a.obvOk)miss.push('OBV');if(!a.disp)miss.push('Vela con desplazamiento');if(!f15)miss.push(CHN[1]);if(!f1)miss.push(CHN[2]);F=[1,1,a.rsiOk,a.emaOk,a.obvOk,a.disp,f15&&f1];
 if(miss.length)V={c:'ESPERAR',note:'Faltan filtros obligatorios: '+miss.join(', ')+'.',ok:false,cau:[],q:'',miss:1};
 else V={c:d>0?'LONG':'SHORT',note:'',ok:true,cau:[],q:(a.rsiAcc&&a.obvOk)?'Alta calidad':a.retest?'Buena':'Válida'}}}
 else if(a.wick){V={c:'INVALIDADO',note:'Solo mecha en $'+money(a.wick.lvl)+': barrida de liquidez, no entrar.',ok:false,cau:[],q:''};row=6;fl[3]=1}
 const cards=[['LONG','g','CHoCH alcista','Estructura y confirmaciones favorables'],['SHORT','r','CHoCH bajista','Estructura y confirmaciones favorables'],['ESPERAR','o','Señal incompleta','Faltan confirmaciones'],['INVALIDADO','x','Falso rompimiento','La estructura recuperó su nivel']].map(x=>`<div class="chcard ${x[0]}${V.c===x[0]?' on':''}"><span class="chp ${x[1]}">${x[0]}</span><b>${x[2]}</b><small>${x[3]}</small></div>`).join('');
-const age=e?(a.age===0?'en la última vela cerrada':'hace '+a.age+(a.age===1?' vela':' velas')+' ('+a.age*5+' min)'):'';
+const age=e?(a.age===0?'en la última vela cerrada':'hace '+a.age+(a.age===1?' vela':' velas')+' ('+a.age*CHMIN+' min)'):'';
 let read='';if(V.c==='LONG'||V.c==='SHORT')read=`CHoCH ${d>0?'alcista':'bajista'} ${age} · nivel roto $${money(e.lvl)} · <b>${V.q}</b>${a.volOk?' · volumen ×'+a.volR.toFixed(1):''}${a.bos?' · BOS posterior':''}${V.cau.length?`<br><span class="w">⚠ ${V.cau.join(' · ')}</span>`:''}`;else read=(e&&!a.inv?'CHoCH '+(d>0?'alcista':'bajista')+' '+age+'. ':'')+V.note;
 const li=(t,v)=>`<li class="chli"><span>${t}</span><b>${v}</b></li>`,labs=a.s.P.filter(x=>x.lab).slice(-4).map(x=>x.lab).join(' · ')||'—',oD=a.O[a.last]-a.O[a.last-4];
-const list=li('Detección automática de HH, HL, LH y LL',labs)+li('CHoCH alcista y bajista',e?(d>0?'Alcista':'Bajista')+' · '+a.age+'v':'—')+li('BOS y confirmación posterior',e?(a.bos?'BOS ✓':'Pendiente'):'—')+li('Detección de barridas de liquidez',a.sweep?(a.sweep.d>0?'↑':'↓')+' hace '+(a.last-a.sweep.i)+'v':'—')+li('RSI 14',a.rsi.toFixed(1)+(e?' · '+a.rsiCtx:''))+li('OBV',e?(a.obvOk?'Acompaña':'No acompaña'):(oD>0?'Sube':'Baja'))+li('EMA 9/21','1H '+(t1.ema>0?'▲':'▼')+' · 15M '+(t15.ema>0?'▲':'▼'))+li('Confirmación de volumen',e?'×'+a.volR.toFixed(1)+(a.volOk?' ✓':' —'):'—')+li('Filtro de tendencia de 15 minutos',chD(t15.conf));
+const list=li('Detección automática de HH, HL, LH y LL',labs)+li('CHoCH alcista y bajista',e?(d>0?'Alcista':'Bajista')+' · '+a.age+'v':'—')+li('BOS y confirmación posterior',e?(a.bos?'BOS ✓':'Pendiente'):'—')+li('Detección de barridas de liquidez',a.sweep?(a.sweep.d>0?'↑':'↓')+' hace '+(a.last-a.sweep.i)+'v':'—')+li('RSI 14',a.rsi.toFixed(1)+(e?' · '+a.rsiCtx:''))+li('OBV',e?(a.obvOk?'Acompaña':'No acompaña'):(oD>0?'Sube':'Baja'))+li('EMA 9/21',CHN[2]+' '+(t1.ema>0?'▲':'▼')+' · '+CHN[1]+' '+(t15.ema>0?'▲':'▼'))+li('Confirmación de volumen',e?'×'+a.volR.toFixed(1)+(a.volOk?' ✓':' —'):'—')+li('Filtro de tendencia de 15 minutos',chD(t15.conf));
 const sym2=v=>v>0?'▲':v<0?'▼':'•',fb=V.c==='LONG'||V.c==='SHORT'?(V.ok?['SEÑAL VALIDADA','g','var(--green)']:['PRECAUCIÓN','o','var(--gold)']):V.miss?['FILTROS INCOMPLETOS','o','var(--gold)']:V.c==='INVALIDADO'?['INVALIDADO','x','#ff6b4a']:['SIN SEÑAL','m','var(--line)'];
 const flow=`<div class="chflow"><b>Flujo de decisión</b>
-<div class="chstep"><b>1H — Tendencia principal</b><small>EMA 9/21 + estructura</small><div class="live"><span class="chp ${chC(t1.main)}">${chD(t1.main)}</span> <small style="display:inline">EMA ${sym2(t1.ema)} · Estructura ${sym2(t1.st)}</small></div></div><div class="charr">↓</div>
-<div class="chstep"><b>15M — Confirmación</b><small>Momentum + dirección + estructura</small><div class="live"><span class="chp ${chC(t15.conf)}">${t15.conf?chD(t15.conf):'Sin confirmar'}</span> <small style="display:inline">Mom. ${sym2(t15.mom)} · Dir. ${sym2(t15.ema)} · Estr. ${sym2(t15.st)}</small></div></div><div class="charr">↓</div>
-<div class="chstep"><b>5M — Detección CHoCH</b><small>Ruptura de swing con vela cerrada</small><div class="live">${e?`<span class="chp ${chC(d)}">CHoCH ${d>0?'alcista':'bajista'}</span> <small style="display:inline">${age}</small>`:'<span class="chp m">Sin CHoCH reciente</span>'}</div></div><div class="charr">↓</div>
+<div class="chstep"><b>${CHN[2]} — Tendencia principal</b><small>EMA 9/21 + estructura</small><div class="live"><span class="chp ${chC(t1.main)}">${chD(t1.main)}</span> <small style="display:inline">EMA ${sym2(t1.ema)} · Estructura ${sym2(t1.st)}</small></div></div><div class="charr">↓</div>
+<div class="chstep"><b>${CHN[1]} — Confirmación</b><small>Momentum + dirección + estructura</small><div class="live"><span class="chp ${chC(t15.conf)}">${t15.conf?chD(t15.conf):'Sin confirmar'}</span> <small style="display:inline">Mom. ${sym2(t15.mom)} · Dir. ${sym2(t15.ema)} · Estr. ${sym2(t15.st)}</small></div></div><div class="charr">↓</div>
+<div class="chstep"><b>${CHN[0]} — Detección CHoCH</b><small>Ruptura de swing con vela cerrada</small><div class="live">${e?`<span class="chp ${chC(d)}">CHoCH ${d>0?'alcista':'bajista'}</span> <small style="display:inline">${age}</small>`:'<span class="chp m">Sin CHoCH reciente</span>'}</div></div><div class="charr">↓</div>
 <div class="chfin" style="border-color:${fb[2]}"><span class="chp ${fb[1]}">${fb[0]}</span><b>${V.c==='LONG'||V.c==='SHORT'?V.c:V.c==='INVALIDADO'?'NO ENTRAR':'ESPERAR'}</b><small>${V.c==='LONG'||V.c==='SHORT'?(V.ok?'Se cumplen los filtros de confirmación':V.cau.join(' · ')):V.note}</small></div></div>`;
 const t4=CHDT.map((r,i)=>`<tr${i===row?' class="on"':''}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="chp ${r[4]}">${r[3]}</span></td></tr>`).join('');
 const t6=CHVT.map((r,i)=>`<tr${fl[i]?' class="on"':''}><td>${fl[i]?'● ':''}${r[0]}</td><td><span class="chp ${r[2]}">${r[1]}</span></td></tr>`).join('');
@@ -700,11 +700,11 @@ const big=V.c==='LONG'||V.c==='SHORT'?V.c:V.c==='INVALIDADO'?'NO ENTRAR':'ESPERA
 const h=head+`<div class="chfin" style="border-color:${fb[2]};margin-top:10px"><span class="chp ${fb[1]}">${fb[0]}</span><b>${big}</b><small>${read}</small></div>`;
 if(el._h!==h){el.innerHTML=h;el._h=h}}
 async function chPoll(){if(CH.busy)return;CH.busy=true;const coin=state.coin;try{
-if(CH.coin!==coin){CH.coin=coin;CH.d={};CH.t={'15m':0,'1h':0};chRender()}
-const now=Date.now(),need=['5m'];for(const iv of['15m','1h'])if(!CH.d[iv]||now-CH.t[iv]>30000)need.push(iv);
+if(CH.coin!==coin){CH.coin=coin;CH.d={};CH.t={};chRender()}
+const now=Date.now(),need=[CHTF[0]];for(const iv of CHTF.slice(1))if(!CH.d[iv]||now-CH.t[iv]>30000)need.push(iv);
 const res=await Promise.all(need.map(iv=>get(`https://fapi.binance.com/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=300`).then(r=>[iv,r]).catch(()=>null)));
 if(coin!==state.coin)return;
-for(const x of res){if(!x)continue;CH.d[x[0]]=x[1].slice(0,-1).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));if(x[0]!=='5m')CH.t[x[0]]=now}
+for(const x of res){if(!x)continue;CH.d[x[0]]=x[1].slice(0,-1).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));if(x[0]!==CHTF[0])CH.t[x[0]]=now}
 chRender()}catch{}finally{CH.busy=false}}
 function bindCH(){chPoll();setInterval(chPoll,5000)}
 
