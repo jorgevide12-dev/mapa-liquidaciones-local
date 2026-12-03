@@ -95,7 +95,7 @@
 /* MLL Elliott PRO */
 .ellctl{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.ellctl .select{flex:1;min-width:115px;padding:9px;font-size:11px}.ellchart{height:260px;background:#0a1220;border:1px solid var(--line);border-radius:9px;margin-top:10px;overflow:hidden}.ellchart canvas{width:100%;height:100%;display:block}.ellgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.ellmetric{background:#111d2e;border-radius:8px;padding:9px}.ellmetric small{display:block;color:var(--muted);font-size:9px}.ellmetric b{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}.elltable{width:100%;border-collapse:collapse;font-size:10px;margin-top:10px}.elltable td,.elltable th{padding:8px 5px;border-bottom:1px solid var(--line);text-align:left}.elltable th{color:var(--muted);font-weight:650}.elltag{display:inline-block;padding:4px 7px;border-radius:6px;font-size:9px;font-weight:800;background:#263750;color:#dbe8fa}.elltag.long{background:#12372f;color:#5ee0b8}.elltag.short{background:#3b202b;color:#ff8a9b}.ellmuted{font-size:9px;color:var(--muted);line-height:1.5}.ellstatus{font-size:10px;color:var(--muted);margin-top:8px}.ellactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.ellactions input[type=file]{display:none}.ellrule{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:10px}.ellrule b{font-size:10px}.ellgood{color:var(--green)}.ellbad{color:var(--red)}.ellwarn{color:var(--gold)}
 @media(min-width:700px){.ellchart{height:340px}.ellgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.ellbanner{margin-top:10px;padding:10px 11px;border-radius:8px;font-size:10px;line-height:1.55;border:1px solid #6b2a37;background:#2a1219;color:#ffb3bf}.ellbanner b{display:block;font-size:11px;margin-bottom:3px;color:#ff8a9b}.ellfib{margin-top:12px}.ellfib .sub{margin:8px 0 2px}.ellfib table{width:100%;border-collapse:collapse;font-size:10px}.ellfib td{padding:6px 4px;border-bottom:1px solid var(--line)}.ellfib td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.ellfib .near td{background:#201b13;color:var(--gold)}.ellscen{margin-top:14px}.ellscen h3{font-size:11px;letter-spacing:.8px;margin:0 0 6px;color:var(--gold)}.ellsc{background:#111d2e;border-left:3px solid var(--line);border-radius:6px;padding:9px 10px;margin-top:7px;font-size:10px;line-height:1.55;color:#c3cee0}.ellsc b{display:block;color:var(--text);font-size:10.5px;margin-bottom:3px}.ellsc.main{border-color:var(--blue)}.ellsc.alt{border-color:var(--gold)}.ellsc.ok{border-color:var(--green)}.ellsc.wait{border-color:#71552d}.ellsc.block{border-color:var(--red)}
+.ellbanner{margin-top:10px;padding:10px 11px;border-radius:8px;font-size:10px;line-height:1.55;border:1px solid #6b2a37;background:#2a1219;color:#ffb3bf}.ellbanner b{display:block;font-size:11px;margin-bottom:3px;color:#ff8a9b}.ellfib{margin-top:12px}.ellfib .sub{margin:8px 0 2px}.ellfib table{width:100%;border-collapse:collapse;font-size:10px}.ellfib td{padding:6px 4px;border-bottom:1px solid var(--line)}.ellfib td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.ellfib .near td{background:#201b13;color:var(--gold)}.ellscen{margin-top:14px}.ellscen h3{font-size:11px;letter-spacing:.8px;margin:0 0 6px;color:var(--gold)}.ellsc{background:#111d2e;border-left:3px solid var(--line);border-radius:6px;padding:9px 10px;margin-top:7px;font-size:10px;line-height:1.55;color:#c3cee0}.ellsc b{display:block;color:var(--text);font-size:10.5px;margin-bottom:3px}.ellsc.main{border-color:var(--blue)}.ellsc.alt{border-color:var(--gold)}.ellsc.ok{border-color:var(--green)}.ellsc.wait{border-color:#71552d}.ellsc.block{border-color:var(--red)}.ellpipe{margin-top:14px}.ellpipe h3{font-size:11px;letter-spacing:.8px;margin:0 0 6px;color:var(--gold)}.ellstep{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:10px;color:#c3cee0;line-height:1.5}.ellstep b{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -140,7 +140,7 @@
 </div>
 <div id="viewElliott" hidden><nav class="vnav"><a href="#">‹ Volver al mapa</a></nav><section class="head"><div class="eyebrow">ANÁLISIS</div><h1>Elliott PRO</h1></section>
 <section class="panel" id="elliottPanel">
- <div class="panel-title"><div><h2>ELLIOTT PRO · Detector automático</h2><div class="sub">Conteo selectivo, pivotes confirmados, reglas Elliott y proyecciones Fibonacci</div></div><span class="tag">ENGINE AUTO</span></div>
+ <div class="panel-title"><div><h2>ELLIOTT PRO · Detector automático</h2><div class="sub">Datos → pivotes ZigZag adaptativos → escáner multigrado → detectores → validador → ranking y escenarios</div></div><span class="tag">ENGINE AUTO</span></div>
  <div class="ellctl">
   <select id="ellMarket" class="select" aria-label="Mercado Elliott"><option value="BTCUSDT">BTC/USDT · Binance Futures</option><option value="XAUUSDT">XAU/USDT · Oro · Binance Futures</option><option value="XAUUSD">XAUUSD · Oro spot (Yahoo)</option></select>
   <select id="ellTf" class="select" aria-label="Temporalidad Elliott"><option value="5m">5 minutos</option><option value="15m" selected>15 minutos</option><option value="1h">1 hora</option><option value="4h">4 horas</option><option value="1d">1 día</option></select>
@@ -152,24 +152,26 @@
  <div class="ellgrid">
   <div class="ellmetric"><small>CONTEO PRINCIPAL</small><b id="ellCount">--</b></div>
   <div class="ellmetric"><small>SESGO ESPERADO</small><b id="ellDirection">--</b></div>
-  <div class="ellmetric"><small>CALIDAD DEL CONTEO</small><b id="ellScore">--</b></div>
-  <div class="ellmetric"><small>PRECIO ANALIZADO</small><b id="ellPrice">--</b></div>
+  <div class="ellmetric"><small>CONFIANZA</small><b id="ellScore">--</b></div>
+  <div class="ellmetric"><small>GRADO</small><b id="ellGrade">--</b></div>
  </div>
  <div class="ellgrid">
   <div class="ellmetric"><small>INVALIDACIÓN</small><b id="ellInvalid">--</b></div>
   <div class="ellmetric"><small>CONFIRMACIÓN</small><b id="ellConfirm">--</b></div>
   <div class="ellmetric"><small>FASE ACTUAL</small><b id="ellPhase">--</b></div>
-  <div class="ellmetric"><small>CONTEO ALTERNATIVO</small><b id="ellAlt">--</b></div>
+  <div class="ellmetric"><small>PRECIO ANALIZADO</small><b id="ellPrice">--</b></div>
  </div>
  <div id="ellFib"></div>
  <div id="ellScen"></div>
  <div id="ellRules" style="margin-top:12px"></div>
+ <div id="ellPipe"></div>
+ <div id="ellHist"></div>
  <div class="ellactions"><button class="btn primary" id="ellRefresh">Actualizar análisis</button><button class="btn" id="ellAlert">Alertas: activadas</button><button class="btn" id="ellNotify">Permitir notificaciones</button><button class="btn" id="ellCsvBtn">Importar CSV</button><input id="ellCsv" type="file" accept=".csv,text/csv"></div>
  <div class="notice">BTC/USDT utiliza velas públicas de Binance USDⓈ-M Futures. XAUUSD intenta obtener cotizaciones de oro spot de Yahoo Finance; si el navegador bloquea esa fuente, importa un CSV OHLC exportado desde TradingView. No se sustituye silenciosamente XAUUSD por PAXG o futuros GC. Los pivotes solo se confirman después de cerrar las velas de la derecha (sin repaint, con retraso de confirmación).</div>
- <p class="ellmuted">La puntuación mide cumplimiento estructural y proximidad a relaciones Fibonacci; no es una probabilidad estadística de éxito. Las ondas de Elliott admiten más de un conteo válido. Diagonales: solo cuñas terminales contractivas. El módulo presenta el mejor candidato encontrado, no una certeza de mercado.</p>
+ <p class="ellmuted">La puntuación mide cumplimiento estructural y proximidad a relaciones Fibonacci; no es una probabilidad estadística de éxito. Las ondas de Elliott admiten más de un conteo válido. Diagonales: 4 variantes (inicial/terminal × contractiva/expansiva); inicial o terminal se infiere por la tendencia previa (heurístico, los pivotes no muestran la estructura interna). Triángulos: contractivos (simétrico, ascendente, descendente). El módulo presenta el mejor candidato encontrado, no una certeza de mercado.</p>
 </section>
 </div>
-<footer class="footer"><b>MLL v0.14 Elliott PRO HTML</b> · Datos públicos de Binance Futures · Herramienta informativa, no asesoría financiera.</footer>
+<footer class="footer"><b>MLL v0.15 Elliott PRO HTML</b> · Datos públicos de Binance Futures · Herramienta informativa, no asesoría financiera.</footer>
 </div><div id="toast" class="toast"></div>
 <script>
 (()=>{
@@ -909,116 +911,190 @@ const $=id=>document.getElementById(id);
 const ELL={market:'BTCUSDT',tf:'15m',sensitivity:'selective',candles:[],pivots:[],main:null,alt:null,price:null,source:'',alerts:true,lastAlert:'',prevPrice:null,timer:null,loading:false,ready:false,dead:null,altNote:"",prevMain:null,lastState:""};
 const ellFmt=(n)=>Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<10?4:2}):'--';
 const ellPct=(n)=>Number.isFinite(n)?(n*100).toFixed(1)+'%':'--';
-const ellAtr=(a)=>{let tr=[];for(let i=1;i<a.length;i++)tr.push(Math.max(a[i].h-a[i].l,Math.abs(a[i].h-a[i-1].c),Math.abs(a[i].l-a[i-1].c)));return tr.slice(-14).reduce((x,y)=>x+y,0)/Math.max(1,Math.min(14,tr.length))};
 async function ellFetch(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 function ellAgg(c,ms){const out=[];let k=null,b=null;for(const x of c){const g=Math.floor(x.t/ms);if(g!==k){if(b)out.push(b);k=g;b={t:g*ms,o:x.o,h:x.h,l:x.l,c:x.c,v:x.v};}else{b.h=Math.max(b.h,x.h);b.l=Math.min(b.l,x.l);b.c=x.c;b.v+=x.v;}}if(b)out.push(b);return out}
 async function ellLoad(){if(ELL.loading)return;ELL.loading=true;ellStatus('Descargando velas…');try{let candles=[],source='';if(/USDT$/.test(ELL.market)){const raw=await ellFetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${ELL.market}&interval=${ELL.tf}&limit=500`);candles=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));source='Binance USDⓈ-M Futures';}else{const interval={'1h':'60m','4h':'60m','1d':'1d'}[ELL.tf]||ELL.tf;const range={'5m':'5d','15m':'1mo','1h':'3mo','4h':'1y','1d':'5y'}[ELL.tf]||'3mo';const d=await ellFetch(`https://query1.finance.yahoo.com/v8/finance/chart/XAUUSD=X?range=${range}&interval=${interval}`);const r=d.chart&&d.chart.result&&d.chart.result[0];if(!r)throw Error('Yahoo Finance no devolvió datos spot');const q=r.indicators.quote[0];candles=r.timestamp.map((t,i)=>({t:t*1000,o:+q.open[i],h:+q.high[i],l:+q.low[i],c:+q.close[i],v:+(q.volume?.[i]||0)})).filter(x=>[x.o,x.h,x.l,x.c].every(Number.isFinite));if(ELL.tf==='4h')candles=ellAgg(candles,14400000);candles=candles.slice(-500);source='Yahoo Finance · XAUUSD spot'+(ELL.tf==='4h'?' (4H agrupado desde 1H)':'');}
 if(candles.length<80)throw Error('Histórico insuficiente (se recibieron '+candles.length+' velas)');ELL.candles=candles;ELL.price=candles[candles.length-1].c;ELL.source=source;ellAnalyze();ellStatus(`${source} · ${candles.length} velas · actualizado ${new Date().toLocaleTimeString('es-MX')}`);
 }catch(e){ellStatus(`No se pudo cargar ${ELL.market}: ${e.message}. Puedes importar un CSV OHLC de TradingView.`);$('ellCount').textContent='Sin datos';$('ellDirection').textContent='--';$('ellScore').textContent='--';$('ellPrice').textContent='--';}finally{ELL.loading=false;}}
 function ellStatus(t){const e=$('ellStatus');if(e)e.textContent=t}
-function ellPivots(c){const sens=ELL.sensitivity,lr=sens==='selective'?5:sens==='balanced'?4:3,atr=ellAtr(c),last=c.length-lr-1,raw=[];for(let i=lr;i<=last;i++){let hi=true,lo=true;for(let j=i-lr;j<=i+lr;j++){if(j===i)continue;if(c[j].h>=c[i].h)hi=false;if(c[j].l<=c[i].l)lo=false;}if(hi)raw.push({i,t:c[i].t,p:c[i].h,type:'H'});if(lo)raw.push({i,t:c[i].t,p:c[i].l,type:'L'});}raw.sort((a,b)=>a.i-b.i);const threshold=atr*(sens==='selective'?1.15:sens==='balanced'?.85:.55),out=[];for(const p of raw){const z=out[out.length-1];if(z&&z.type===p.type){if((p.type==='H'&&p.p>z.p)||(p.type==='L'&&p.p<z.p))out[out.length-1]=p;continue;}if(z&&Math.abs(p.p-z.p)<threshold)continue;out.push(p);}return out;}
+/* ==========================================================================
+   ARQUITECTURA DEL MOTOR (flujo de datos de arriba hacia abajo)
+   1 DATOS DE MERCADO  → ellLoad / ellFetch / ellAgg / ellImportCsv (más arriba)
+   2 PIVOT ENGINE      → PIVOT  · ZigZag adaptativo (ATR×m), pivotes confirmados, 3 grados
+   3 SLIDING WINDOW    → SCAN   · búsqueda histórica y multigrado sobre los pivotes
+   4 DETECTORES        → DET    · impulsos · correcciones ABC/WXY · diagonales (4) · triángulos
+   5 VALIDADOR ELLIOTT → VAL    · reglas · Fibonacci · geometría · invalidación
+   6 RANKING           → RANK   · conteo principal · alternativo · confianza · objetivos
+   ========================================================================== */
 const FIBR=[.382,.5,.618],FIBX=[1.272,1.618];
 const ellProx=(r,l,t)=>Math.max(0,1-Math.min(...l.map(x=>Math.abs(r-x)))/t);
 const ellNear=(r,l,t)=>l.some(x=>Math.abs(r-x)<=t);
 const ellSide=b=>b===1?'ALCISTA':'BAJISTA';
 const ellLv=l=>(l.side==='above'?'cierre sobre ':'cierre bajo ')+ellFmt(l.p);
-const ellKey=(f,d,a)=>`${f}${d}-${a[0].t}-${a[a.length-1].t}`;
 const ellExpect=(dir,k)=>(dir===1?['L','H','L','H','L','H','L','H']:['H','L','H','L','H','L','H','L']).slice(0,k);
+const ellKey=(f,k,d,a)=>`${f}${k}${d}-${a[0].t}-${a[a.length-1].t}`;
 function ellRunExt(c,i0,dirCounter){let v=null;for(let j=i0+1;j<c.length;j++){const x=dirCounter===-1?c[j].l:c[j].h;if(v===null||(dirCounter===-1?x<v:x>v))v=x}return v}
-/* A) IMPULSO 1-2-3-4-5 (completo o en progreso) + B) validación de reglas */
-function ellImpulse(ps,st,dir,k){const a=ps.slice(st,st+k);if(st<0||a.length!==k)return null;if(a.some((q,i)=>q.type!==ellExpect(dir,k)[i]))return null;
-const p=a.map(x=>x.p),w1=Math.abs(p[1]-p[0]),w2=Math.abs(p[2]-p[1]),w3=Math.abs(p[3]-p[2]),w4=k>=5?Math.abs(p[4]-p[3]):0,w5=k>=6?Math.abs(p[5]-p[4]):0;
-if(!(w1>0&&w2>0&&w3>0)||(k>=5&&!(w4>0))||(k>=6&&!(w5>0)))return null;
-const retr2=w2/w1,ext3=w3/w1,retr4=k>=5?w4/w3:null;
-if(retr2>=1)return null;                                   /* onda 2 nunca más allá del origen de onda 1 */
-const shortest=k===6?w3<Math.min(w1,w5)-1e-9:w3<w1;if(shortest)return null; /* onda 3 no es la más corta */
-const overlap=k>=5?dir*(p[4]-p[1])<=0:false;if(overlap)return null;         /* onda 4 no solapa onda 1 */
-const ob=dir===1?'below':'above',oa=dir===1?'above':'below',L=Math.abs(p[k-1]-p[0]);let kind,state,bias,inv,conf,fib,labels;
-if(k===4){kind='Impulso 1–5 · onda 4 en curso';state='Ondas 1–2–3 completas; corrección de onda 4 en desarrollo';bias=dir;inv={p:p[1],side:ob,why:'solape con la zona de onda 1'};conf={p:p[3],side:oa,why:'ruptura del extremo de onda 3 (arranque de onda 5)'};const rb=ellRunExt(ELL.candles,a[3].i,-dir);fib={retS:p[2],retE:p[3],extBase:rb===null?p[3]:rb,extDir:dir,extLen:w1,retNote:'Retrocesos de la onda 3 → zona de onda 4',extNote:'Extensiones de la onda 1 desde el extremo actual de la corrección → objetivos de onda 5'};labels=['0','1','2','3'];}
-else if(k===5){kind='Impulso 1–5 · onda 5 en curso';state='Ondas 1–4 completas; onda 5 pendiente';bias=dir;inv={p:p[1],side:ob,why:'solape con la zona de onda 1'};conf={p:p[3],side:oa,why:'ruptura del extremo de onda 3 (onda 5 en marcha)'};fib={retS:p[2],retE:p[3],extBase:p[4],extDir:dir,extLen:w1,retNote:'Retrocesos de la onda 3 (zona que alcanzó la onda 4)',extNote:'Extensiones de la onda 1 desde el final de onda 4 → objetivos de onda 5'};labels=['0','1','2','3','4'];}
-else{kind='Impulso 1–5 · completo';state='Impulso completo; se espera corrección A–B–C';bias=-dir;inv={p:p[5],side:oa,why:'el impulso se extiende (onda 5 extendida)'};conf={p:p[4],side:ob,why:'pérdida del extremo de onda 4: inicia la corrección'};fib={retS:p[0],retE:p[5],extBase:p[5],extDir:-dir,extLen:L,retNote:'Retrocesos del impulso completo → zona de corrección A–B–C',extNote:'Extensión del impulso completo en sentido contrario (1.0 = origen; más allá invalida el conteo previo)'};labels=['0','1','2','3','4','5'];}
-const fs=(r,t,tol)=>ellProx(r,t,tol);let score=45+fs(retr2,[.382,.5,.618],.35)*18+(k>=5?fs(retr4,[.236,.382,.5],.3)*12:6)+Math.min(12,Math.max(0,(ext3-1)*8));if(retr2<.236)score-=5;if(retr4!==null&&retr4>.786)score-=8;if(k===4)score-=6;if(k===5)score-=2;score=Math.max(35,Math.min(94,Math.round(score)));
-const rules=[['Onda 2 no retrocede más allá del origen de onda 1',true],[k===6?'Onda 3 no es la más corta (1–3–5)':'Onda 3 ≥ onda 1 (onda 5 pendiente)',true]];if(k>=5)rules.push(['Onda 4 no solapa la zona de onda 1',true]);rules.push(['Pivotes alternos',true]);
-const ratios=[['Onda 2 / onda 1',retr2],['Onda 3 / onda 1',ext3]];if(retr4!==null)ratios.push(['Onda 4 / onda 3',retr4]);if(k===6)ratios.push(['Onda 5 / onda 1',w5/w1]);
-return{family:'impulse',kind,state,dir,bias,pts:a,labels,score,rules,ratios,invalid:inv,confirm:conf,fib,endIdx:st+k-1,key:ellKey('I'+k,dir,a)};}
-/* A) DIAGONAL terminal (cuña contractiva): onda 4 puede solapar onda 1 */
-function ellDiagonal(ps,st,dir){const k=6,a=ps.slice(st,st+k);if(st<0||a.length!==k)return null;if(a.some((q,i)=>q.type!==ellExpect(dir,k)[i]))return null;
-const p=a.map(x=>x.p),s=dir,w1=Math.abs(p[1]-p[0]),w2=Math.abs(p[2]-p[1]),w3=Math.abs(p[3]-p[2]),w4=Math.abs(p[4]-p[3]),w5=Math.abs(p[5]-p[4]);
-if(!(w1>0&&w2>0&&w3>0&&w4>0&&w5>0))return null;
-if(!(s*(p[2]-p[0])>0&&s*(p[4]-p[2])>0&&s*(p[3]-p[1])>0&&s*(p[5]-p[3])>0))return null;
-if(!(s*(p[4]-p[1])<0))return null;if(!(w3<w1&&w5<w3&&w4<w2))return null;
-const ob=dir===1?'below':'above',oa=dir===1?'above':'below';let score=50+ellProx(w2/w1,[.5,.618,.786],.3)*10+ellProx(w3/w1,[.618,.786],.3)*10+ellProx(w5/w3,[.618,.786],.3)*10;score=Math.max(45,Math.min(80,Math.round(score)));
-return{family:'diag',kind:'Diagonal terminal (cuña contractiva)',state:'Diagonal completa; se espera reversión',dir,bias:-dir,pts:a,labels:['0','1','2','3','4','5'],score,
-rules:[['Onda 2 no supera el origen de onda 1',true],['Onda 4 solapa onda 1 (permitido solo en diagonal)',true],['Contracción: onda 3 < onda 1 y onda 5 < onda 3',true],['Convergencia: onda 4 < onda 2',true]],
-ratios:[['Onda 2 / onda 1',w2/w1],['Onda 3 / onda 1',w3/w1],['Onda 5 / onda 3',w5/w3]],
-invalid:{p:p[5],side:oa,why:'la diagonal se extiende más allá de su extremo'},confirm:{p:p[4],side:ob,why:'pérdida del extremo de onda 4 (línea 2–4)'},
-fib:{retS:p[0],retE:p[5],extBase:p[5],extDir:-dir,extLen:Math.abs(p[5]-p[0]),retNote:'Retrocesos de la diagonal completa (reversión típica hasta su origen)',extNote:'Extensión de la diagonal en sentido contrario (1.0 = origen)'},endIdx:st+k-1,key:ellKey('D',dir,a)};}
-/* A) CORRECCIÓN A–B–C (zigzag / plana / plana expandida), completa o con C en curso. dir=-1 corrección bajista */
-function ellCorrection(ps,st,dir,k){const a=ps.slice(st,st+k);if(st<0||a.length!==k)return null;const ex=(dir===-1?['H','L','H','L']:['L','H','L','H']).slice(0,k);if(a.some((q,i)=>q.type!==ex[i]))return null;
-const p=a.map(x=>x.p),A=Math.abs(p[1]-p[0]),B=Math.abs(p[2]-p[1]),C=k===4?Math.abs(p[3]-p[2]):0;if(!(A>0&&B>0))return null;
-const br=B/A,cr=k===4?C/A:null;if(br<.3||br>1.382)return null;if(k===4&&(cr<.55||cr>1.8))return null;
-const typ=br>1?'plana expandida':br>=.9?'plana':'zigzag',beyondA=k===4?dir*(p[3]-p[1])>0:null;
-let score=52+ellProx(br,[.382,.5,.618,.786,.9,1,1.236],.12)*16+(k===4?ellProx(cr,[.618,1,1.272,1.618],.2)*16+((beyondA||typ!=='zigzag')?0:-8):8-5);score=Math.max(40,Math.min(88,Math.round(score)));
-const rules=[[br>1?'B supera el origen de A (solo válido en plana expandida)':'B no supera el origen de A',true],['B/A cerca de un nivel Fibonacci',ellNear(br,[.382,.5,.618,.786,.9,1,1.236,1.382],.06)]];if(k===4){rules.push(['C supera el extremo de A',beyondA]);rules.push(['C/A cerca de un nivel Fibonacci',ellNear(cr,[.618,.786,1,1.272,1.618],.1)]);}
-const ratios=[['B / A',br]];if(k===4)ratios.push(['C / A',cr]);
-let kind,state,bias,inv,conf,fib;
-if(k===3){kind=`Corrección A–B–C (${typ}) · onda C en curso`;state='Ondas A–B completas; onda C en desarrollo';bias=dir;inv={p:dir===-1?Math.max(p[0],p[2]):Math.min(p[0],p[2]),side:dir===-1?'above':'below',why:'B supera el origen de A / extremo de B'};conf={p:p[1],side:dir===-1?'below':'above',why:'C rompe el extremo de A'};fib={retS:p[0],retE:p[1],extBase:p[2],extDir:dir,extLen:A,retNote:'Retrocesos de la onda A (zona de onda B)',extNote:'Extensiones de la onda A desde el final de B → objetivos de onda C'};}
-else{kind=`Corrección A–B–C (${typ}) · completa`;state='A–B–C completa; se espera reanudar la tendencia previa';bias=-dir;inv={p:p[3],side:dir===-1?'below':'above',why:'C se extiende a un nuevo extremo'};conf={p:p[2],side:dir===-1?'above':'below',why:'ruptura del extremo de B: se reanuda la tendencia previa'};fib={retS:p[0],retE:p[3],extBase:p[3],extDir:-dir,extLen:Math.abs(p[0]-p[3]),retNote:'Retrocesos de la corrección completa → zona de reanudación',extNote:'Extensión de la corrección completa (1.0 = origen de la corrección)'};}
-return{family:'abc',kind,state,dir,bias,pts:a,labels:['0','A','B','C'].slice(0,k),score,rules,ratios,invalid:inv,confirm:conf,fib,endIdx:st+k-1,key:ellKey('C'+k,dir,a)};}
-/* A) CORRECCIÓN COMPLEJA W–X–Y (doble zigzag) */
-function ellWXY(ps,st,dir){const k=8,a=ps.slice(st,st+k);if(st<0||a.length!==k)return null;if(a.some((q,i)=>q.type!==ellExpect(dir===-1?1:-1,k)[i]))return null;
-const p=a.map(x=>x.p),d=i=>Math.abs(p[i+1]-p[i]),A1=d(0),B1=d(1),C1=d(2),X=d(3),A2=d(4),B2=d(5),C2=d(6);if(![A1,B1,C1,X,A2,B2,C2].every(v=>v>0))return null;
-if(dir*(p[3]-p[0])<=0||dir*(p[7]-p[4])<=0)return null;const W=Math.abs(p[3]-p[0]),Y=Math.abs(p[7]-p[4]),xr=X/W,yr=Y/W,b1=B1/A1,c1=C1/A1,b2=B2/A2,c2=C2/A2;
-if(xr<.3||xr>.95||yr<.5||yr>2||b1<.3||b1>1||c1<.55||c1>1.8||b2<.3||b2>1||c2<.55||c2>1.8)return null;
-let score=50+ellProx(xr,[.382,.5,.618,.786],.2)*14+ellProx(yr,[.618,1,1.272,1.618],.3)*16+ellProx(b1,[.382,.5,.618,.786],.2)*3+ellProx(b2,[.382,.5,.618,.786],.2)*3;score=Math.max(40,Math.min(86,Math.round(score)));
-return{family:'wxy',kind:'Corrección compleja W–X–Y (doble zigzag)',state:'W–X–Y completa; se espera reanudar la tendencia previa',dir,bias:-dir,pts:a,labels:['0','a','b','W','X','a','b','Y'],score,
-rules:[['X no supera el origen de W (retroceso < 100%)',true],['X/W cerca de 0.382–0.786',ellNear(xr,[.382,.5,.618,.786],.08)],['Y/W cerca de un nivel Fibonacci',ellNear(yr,[.618,1,1.272,1.618],.12)],['W e Y cumplen estructura A–B–C',true]],
-ratios:[['X / W',xr],['Y / W',yr]],invalid:{p:p[7],side:dir===-1?'below':'above',why:'Y se extiende a un nuevo extremo'},confirm:{p:p[4],side:dir===-1?'above':'below',why:'ruptura del extremo de X: se reanuda la tendencia previa'},
-fib:{retS:p[0],retE:p[7],extBase:p[7],extDir:-dir,extLen:Math.abs(p[0]-p[7]),retNote:'Retrocesos de la corrección compleja → zona de reanudación',extNote:'Extensión de la corrección completa (1.0 = origen)'},endIdx:st+k-1,key:ellKey('W',dir,a)};}
-/* D) Niveles Fibonacci calculados sobre la onda identificada (no fijos) */
-function ellFib(m){const f=m.fib;return{ret:FIBR.map(r=>({lab:'Retroceso '+r.toFixed(3),r,p:f.retE-(f.retE-f.retS)*r})),ext:FIBX.map(x=>({lab:'Extensión '+x.toFixed(3),x,p:f.extBase+f.extDir*f.extLen*x})),retNote:f.retNote,extNote:f.extNote};}
-/* C) Invalidación: algún cierre posterior al último pivote rompe el nivel de invalidación */
-function ellBreached(x,c){const li=x.pts[x.pts.length-1].i,inv=x.invalid;for(let j=li+1;j<c.length;j++){if(inv.side==='above'?c[j].c>inv.p:c[j].c<inv.p)return true}return false}
+
+/* ============ 2 · PIVOT ENGINE — ZigZag adaptativo · pivotes confirmados ============ */
+const PIVOT={
+ mult:{selective:3,balanced:2.2,sensitive:1.6},
+ degrees(){const m=this.mult[ELL.sensitivity]||3;return[{name:'Menor',m},{name:'Intermedio',m:m*2},{name:'Mayor',m:m*4}]},
+ atr(c,n=14){const a=[];let s=0;for(let i=0;i<c.length;i++){const tr=i?Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i-1].c),Math.abs(c[i].l-c[i-1].c)):c[i].h-c[i].l;s=i<n?(s*i+tr)/(i+1):(s*(n-1)+tr)/n;a.push(s)}return a},
+ /* Un pivote solo se emite cuando el precio ya revirtió ≥ m×ATR desde el extremo (sin repaint). */
+ zigzag(c,atr,m){const out=[],P=(i,type)=>({i,t:c[i].t,p:type==='H'?c[i].h:c[i].l,type});let trend=0,hi=0,lo=0,ext=0;
+  for(let i=1;i<c.length;i++){const thr=m*atr[i];
+   if(trend===0){if(c[i].h>c[hi].h)hi=i;if(c[i].l<c[lo].l)lo=i;
+    if(lo<i&&c[i].h-c[lo].l>=thr){out.push({...P(lo,'L'),ci:i});trend=1;ext=i}
+    else if(hi<i&&c[hi].h-c[i].l>=thr){out.push({...P(hi,'H'),ci:i});trend=-1;ext=i}}
+   else if(trend===1){if(c[i].h>c[ext].h)ext=i;else if(c[ext].h-c[i].l>=thr){out.push({...P(ext,'H'),ci:i});trend=-1;ext=i}}
+   else{if(c[i].l<c[ext].l)ext=i;else if(c[i].h-c[ext].l>=thr){out.push({...P(ext,'L'),ci:i});trend=1;ext=i}}}
+  return out}
+};
+
+/* ============ 3 · SLIDING WINDOW SCANNER — histórico y multigrado ============ */
+const SCAN={
+ sizes:{impulse:[4,5,6],correction:[3,4,8],diagonal:[6],triangle:[6]},
+ run(ps,deg,S){const n=ps.length,raws=[];
+  for(const fam in this.sizes)for(const k of this.sizes[fam])for(let st=0;st+k<=n;st++){S.windows++;
+   const a=ps.slice(st,st+k),dir=a[0].type==='L'?1:-1; /* dir = sentido de la primera onda */
+   if(a.some((q,i)=>q.type!==ellExpect(dir,k)[i]))continue;
+   const r=DET[fam](a,dir,k,ps,st);if(r)raws.push({...r,fam,k,dir,st,pts:a,deg:deg.name,endIdx:st+k-1,age:n-1-(st+k-1)});}
+  return raws}
+};
+
+/* ============ 4 · DETECTORES — proponen la forma; el validador decide ============ */
+const DET={
+ impulse(a,dir,k){return{variant:k===6?'completo':k===5?'onda 5 en curso':'onda 4 en curso'}},
+ correction(a,dir,k){return{variant:k===8?'W–X–Y':k===4?'A–B–C completa':'A–B–C con C en curso'}},
+ /* 4 variantes: inicial/terminal × contractiva/expansiva */
+ diagonal(a,dir,k,ps,st){const p=a.map(x=>x.p),s=dir,w=[1,2,3,4,5].map(i=>Math.abs(p[i]-p[i-1]));if(!w.every(v=>v>0))return null;
+  if(!(s*(p[2]-p[0])>0&&s*(p[4]-p[2])>0&&s*(p[3]-p[1])>0&&s*(p[5]-p[3])>0&&s*(p[4]-p[1])<0))return null;
+  const shape=(w[2]<w[0]&&w[4]<w[2]&&w[3]<w[1])?'contractiva':(w[2]>w[0]&&w[4]>w[2]&&w[3]>w[1])?'expansiva':null;if(!shape)return null;
+  const ctx=st>=3,pos=ctx&&s*(ps[st-1].p-ps[st-3].p)<=0?'inicial':'terminal'; /* tendencia previa en la misma dirección → terminal */
+  return{variant:`${pos} ${shape}`,shape,pos,ctx}},
+ triangle(a,dir){const p=a.map(x=>x.p),l=[0,1,2,3,4].map(i=>Math.abs(p[i+1]-p[i]));if(!l.every(v=>v>0))return null;
+  const tol=.12*l[0],U=dir===1?[p[1],p[3],p[5]]:[p[0],p[2],p[4]],W=dir===1?[p[0],p[2],p[4]]:[p[1],p[3],p[5]];
+  if(!(U[1]<=U[0]+tol&&U[2]<=U[1]+tol&&W[1]>=W[0]-tol&&W[2]>=W[1]-tol))return null;
+  const fu=Math.abs(U[2]-U[0])<=tol,fl=Math.abs(W[2]-W[0])<=tol;if(fu&&fl)return null;if(!(U[2]<U[0]||W[2]>W[0]))return null;
+  return{variant:fu?'ascendente':fl?'descendente':'simétrico',U,W}}
+};
+
+/* ============ 5 · VALIDADOR ELLIOTT — reglas · Fibonacci · geometría · invalidación ============ */
+const VAL={
+ rej(S,why){S.rej[why]=(S.rej[why]||0)+1;return null},
+ run(r,c,S){const v=VAL[r.fam](r,S);if(!v)return null;Object.assign(v,{fam:r.fam,degree:r.deg,age:r.age,st:r.st,endIdx:r.endIdx,key:ellKey(r.fam[0],r.k,r.dir,r.pts)});v.dead=VAL.breached(v,c);return v},
+ /* Invalidación: algún cierre posterior al último pivote rompe el nivel que mata el escenario */
+ breached(x,c){const li=x.pts[x.pts.length-1].i,inv=x.invalid;for(let j=li+1;j<c.length;j++){if(inv.side==='above'?c[j].c>inv.p:c[j].c<inv.p)return true}return false},
+ /* Geometría: canal aproximadamente paralelo entre las líneas 0-2-4 y 1-3-5 */
+ channel(a){const m1=(a[4].p-a[0].p)/(a[4].i-a[0].i||1),m2=(a[5].p-a[1].p)/(a[5].i-a[1].i||1),q=m2/(m1||1e-9);return m1*m2>0&&q>.4&&q<2.5},
+ impulse(r,S){const a=r.pts,k=r.k,dir=r.dir,p=a.map(x=>x.p),w1=Math.abs(p[1]-p[0]),w2=Math.abs(p[2]-p[1]),w3=Math.abs(p[3]-p[2]),w4=k>=5?Math.abs(p[4]-p[3]):0,w5=k>=6?Math.abs(p[5]-p[4]):0;
+  if(!(w1>0&&w2>0&&w3>0)||(k>=5&&!(w4>0))||(k>=6&&!(w5>0)))return VAL.rej(S,'ondas de longitud cero');
+  const retr2=w2/w1,ext3=w3/w1,retr4=k>=5?w4/w3:null;
+  if(retr2>=1)return VAL.rej(S,'onda 2 retrocede ≥100% de onda 1');
+  if(k===6?w3<Math.min(w1,w5)-1e-9:w3<w1)return VAL.rej(S,'onda 3 es la más corta');
+  if(k>=5&&dir*(p[4]-p[1])<=0)return VAL.rej(S,'onda 4 solapa onda 1');
+  const ob=dir===1?'below':'above',oa=dir===1?'above':'below',L=Math.abs(p[k-1]-p[0]);let kind,state,bias,inv,conf,fib,labels;
+  if(k===4){kind='Impulso 1–5 · onda 4 en curso';state='Ondas 1–2–3 completas; corrección de onda 4 en desarrollo';bias=dir;inv={p:p[1],side:ob,why:'solape con la zona de onda 1'};conf={p:p[3],side:oa,why:'ruptura del extremo de onda 3 (arranque de onda 5)'};const rb=ellRunExt(ELL.candles,a[3].i,-dir);fib={retS:p[2],retE:p[3],extBase:rb===null?p[3]:rb,extDir:dir,extLen:w1,retNote:'Retrocesos de la onda 3 → zona de onda 4',extNote:'Extensiones de la onda 1 desde el extremo actual de la corrección → objetivos de onda 5'};labels=['0','1','2','3'];}
+  else if(k===5){kind='Impulso 1–5 · onda 5 en curso';state='Ondas 1–4 completas; onda 5 pendiente';bias=dir;inv={p:p[1],side:ob,why:'solape con la zona de onda 1'};conf={p:p[3],side:oa,why:'ruptura del extremo de onda 3 (onda 5 en marcha)'};fib={retS:p[2],retE:p[3],extBase:p[4],extDir:dir,extLen:w1,retNote:'Retrocesos de la onda 3 (zona que alcanzó la onda 4)',extNote:'Extensiones de la onda 1 desde el final de onda 4 → objetivos de onda 5'};labels=['0','1','2','3','4'];}
+  else{kind='Impulso 1–5 · completo';state='Impulso completo; se espera corrección A–B–C';bias=-dir;inv={p:p[5],side:oa,why:'el impulso se extiende (onda 5 extendida)'};conf={p:p[4],side:ob,why:'pérdida del extremo de onda 4: inicia la corrección'};fib={retS:p[0],retE:p[5],extBase:p[5],extDir:-dir,extLen:L,retNote:'Retrocesos del impulso completo → zona de corrección A–B–C',extNote:'Extensión del impulso completo en sentido contrario (1.0 = origen; más allá invalida el conteo previo)'};labels=['0','1','2','3','4','5'];}
+  const altn=k>=5?Math.abs(retr2-retr4)>.12:null,ch=k===6?VAL.channel(a):null;
+  let score=45+ellProx(retr2,[.382,.5,.618],.35)*18+(k>=5?ellProx(retr4,[.236,.382,.5],.3)*12:6)+Math.min(12,Math.max(0,(ext3-1)*8));if(retr2<.236)score-=5;if(retr4!==null&&retr4>.786)score-=8;if(k===4)score-=6;if(k===5)score-=2;if(altn)score+=3;if(ch)score+=3;score=Math.max(35,Math.min(94,Math.round(score)));
+  const rules=[['Onda 2 no retrocede más allá del origen de onda 1',true],[k===6?'Onda 3 no es la más corta (1–3–5)':'Onda 3 ≥ onda 1 (onda 5 pendiente)',true]];if(k>=5)rules.push(['Onda 4 no solapa la zona de onda 1',true]);
+  rules.push(['Onda 2 cerca de un nivel Fibonacci (0.382–0.786)',ellNear(retr2,[.382,.5,.618,.786],.07)]);if(k>=5){rules.push(['Onda 4 cerca de un nivel Fibonacci (0.236–0.5)',ellNear(retr4,[.236,.382,.5],.06)]);rules.push(['Geometría: alternancia onda 2 / onda 4',altn]);}if(k===6)rules.push(['Geometría: canal 0–2–4 / 1–3–5 paralelo',ch]);
+  const ratios=[['Onda 2 / onda 1',retr2],['Onda 3 / onda 1',ext3]];if(retr4!==null)ratios.push(['Onda 4 / onda 3',retr4]);if(k===6)ratios.push(['Onda 5 / onda 1',w5/w1]);
+  return{family:'impulse',kind,state,dir,bias,pts:a,labels,score,rules,ratios,invalid:inv,confirm:conf,fib}},
+ diagonal(r,S){const a=r.pts,dir=r.dir,p=a.map(x=>x.p),w=[1,2,3,4,5].map(i=>Math.abs(p[i]-p[i-1])),ob=dir===1?'below':'above',oa=dir===1?'above':'below',con=r.shape==='contractiva',ini=r.pos==='inicial';
+  if(w[1]/w[0]>=1)return VAL.rej(S,'onda 2 retrocede ≥100% de onda 1');if(w[2]<Math.min(w[0],w[4]))return VAL.rej(S,'onda 3 es la más corta');
+  let score=50+ellProx(w[1]/w[0],[.5,.618,.786],.3)*10+ellProx(w[2]/w[0],con?[.618,.786]:[1.272,1.618],.3)*10+ellProx(w[4]/w[2],con?[.618,.786]:[1.272,1.618],.3)*10;score=Math.max(45,Math.min(con?80:74,Math.round(score)));
+  return{family:'diag',kind:`Diagonal ${r.variant}`,state:ini?'Diagonal inicial completa; se espera retroceso profundo y luego continuación':'Diagonal terminal completa; se espera reversión',dir,bias:-dir,pts:a,labels:['0','1','2','3','4','5'],score,
+  rules:[['Onda 2 no supera el origen de onda 1',true],['Onda 4 solapa onda 1 (permitido solo en diagonal)',true],['Onda 3 no es la más corta',true],[con?'Contracción: onda 3 < onda 1, onda 5 < onda 3, onda 4 < onda 2':'Expansión: onda 3 > onda 1, onda 5 > onda 3, onda 4 > onda 2',true],['Geometría: líneas 1–3–5 y 2–4 '+(con?'convergentes':'divergentes'),true],['Posición '+r.pos+' inferida por la tendencia previa (heurística)',r.ctx]],
+  ratios:[['Onda 2 / onda 1',w[1]/w[0]],['Onda 3 / onda 1',w[2]/w[0]],['Onda 5 / onda 3',w[4]/w[2]]],
+  invalid:{p:p[5],side:oa,why:'la diagonal se extiende más allá de su extremo'},confirm:{p:p[4],side:ob,why:'pérdida del extremo de onda 4 (línea 2–4)'},
+  fib:{retS:p[0],retE:p[5],extBase:p[5],extDir:-dir,extLen:Math.abs(p[5]-p[0]),retNote:ini?'Retrocesos de la diagonal inicial (retroceso típico 0.5–0.786 antes de continuar)':'Retrocesos de la diagonal terminal (reversión típica hasta su origen)',extNote:'Extensión de la diagonal en sentido contrario (1.0 = origen)'}}},
+ triangle(r,S){const a=r.pts,dir=r.dir,p=a.map(x=>x.p),l=[0,1,2,3,4].map(i=>Math.abs(p[i+1]-p[i])),q=[1,2,3,4].map(i=>l[i]/l[i-1]);
+  if(q.some(v=>v<.4||v>.98))return VAL.rej(S,'onda del triángulo fuera de 40–98% de la anterior');
+  const U=r.U,W=r.W,iu=dir===1?[1,3,5]:[0,2,4],iw=dir===1?[0,2,4]:[1,3,5],sU=(U[2]-U[0])/((a[iu[2]].i-a[iu[0]].i)||1),sW=(W[2]-W[0])/((a[iw[2]].i-a[iw[0]].i)||1);
+  let apex=null;if(Math.abs(sU-sW)>1e-12){apex=(W[0]-U[0]+sU*a[iu[0]].i-sW*a[iw[0]].i)/(sU-sW)}const ahead=apex!==null&&apex>a[5].i;
+  let score=50+q.reduce((s,v)=>s+ellProx(v,[.618,.786],.25),0)/4*26+(ahead?4:0);score=Math.max(45,Math.min(84,Math.round(score)));
+  return{family:'tri',kind:`Triángulo ${r.variant} A–B–C–D–E`,state:'Triángulo completo; se espera empuje (thrust) contrario a la onda A',dir,bias:-dir,pts:a,labels:['0','A','B','C','D','E'],score,
+  rules:[['Cada onda retrocede entre 40% y 98% de la anterior',true],['Líneas convergentes (subtipo '+r.variant+')',true],['Geometría: vértice proyectado hacia adelante',ahead],['Ondas A–E alternan',true]],ratios:[['B / A',q[0]],['C / B',q[1]],['D / C',q[2]],['E / D',q[3]]],
+  invalid:{p:p[1],side:dir===1?'above':'below',why:'precio supera el extremo de la onda A'},confirm:{p:p[4],side:dir===1?'below':'above',why:'ruptura del extremo de la onda D (empuje)'},
+  fib:{retS:p[0],retE:p[1],extBase:p[5],extDir:-dir,extLen:l[0],retNote:'Retrocesos de la onda A (zonas internas del triángulo)',extNote:'Empuje desde el final de E con la amplitud de A (1.0 = empuje clásico)'}}},
+ correction(r,S){return r.k===8?VAL.wxy(r,S):VAL.abc(r,S)},
+ abc(r,S){const a=r.pts,k=r.k,dir=r.dir,p=a.map(x=>x.p),A=Math.abs(p[1]-p[0]),B=Math.abs(p[2]-p[1]),C=k===4?Math.abs(p[3]-p[2]):0;if(!(A>0&&B>0))return VAL.rej(S,'ondas de longitud cero');
+  const br=B/A,cr=k===4?C/A:null;if(br<.3||br>1.382)return VAL.rej(S,'B/A fuera de 30%–138%');if(k===4&&(cr<.55||cr>1.8))return VAL.rej(S,'C/A fuera de 55%–180%');
+  const typ=br>1?'plana expandida':br>=.9?'plana':'zigzag',beyondA=k===4?dir*(p[3]-p[1])>0:null,tr=k===4?(a[3].i-a[2].i)/((a[1].i-a[0].i)||1):null,tOk=k===4?tr>.3&&tr<3:null;
+  let score=52+ellProx(br,[.382,.5,.618,.786,.9,1,1.236],.12)*16+(k===4?ellProx(cr,[.618,1,1.272,1.618],.2)*16+((beyondA||typ!=='zigzag')?0:-8)+(tOk?2:0):3);score=Math.max(40,Math.min(88,Math.round(score)));
+  const rules=[[br>1?'B supera el origen de A (solo válido en plana expandida)':'B no supera el origen de A',true],['B/A cerca de un nivel Fibonacci',ellNear(br,[.382,.5,.618,.786,.9,1,1.236,1.382],.06)]];if(k===4){rules.push(['C supera el extremo de A',beyondA]);rules.push(['C/A cerca de un nivel Fibonacci',ellNear(cr,[.618,.786,1,1.272,1.618],.1)]);rules.push(['Geometría: duración de C entre 0.3× y 3× la de A',tOk]);}
+  const ratios=[['B / A',br]];if(k===4)ratios.push(['C / A',cr]);let kind,state,bias,inv,conf,fib;
+  if(k===3){kind=`Corrección A–B–C (${typ}) · onda C en curso`;state='Ondas A–B completas; onda C en desarrollo';bias=dir;inv={p:dir===-1?Math.max(p[0],p[2]):Math.min(p[0],p[2]),side:dir===-1?'above':'below',why:'B supera el origen de A / extremo de B'};conf={p:p[1],side:dir===-1?'below':'above',why:'C rompe el extremo de A'};fib={retS:p[0],retE:p[1],extBase:p[2],extDir:dir,extLen:A,retNote:'Retrocesos de la onda A (zona de onda B)',extNote:'Extensiones de la onda A desde el final de B → objetivos de onda C'};}
+  else{kind=`Corrección A–B–C (${typ}) · completa`;state='A–B–C completa; se espera reanudar la tendencia previa';bias=-dir;inv={p:p[3],side:dir===-1?'below':'above',why:'C se extiende a un nuevo extremo'};conf={p:p[2],side:dir===-1?'above':'below',why:'ruptura del extremo de B: se reanuda la tendencia previa'};fib={retS:p[0],retE:p[3],extBase:p[3],extDir:-dir,extLen:Math.abs(p[0]-p[3]),retNote:'Retrocesos de la corrección completa → zona de reanudación',extNote:'Extensión de la corrección completa (1.0 = origen de la corrección)'};}
+  return{family:'abc',kind,state,dir,bias,pts:a,labels:['0','A','B','C'].slice(0,k),score,rules,ratios,invalid:inv,confirm:conf,fib}},
+ wxy(r,S){const a=r.pts,dir=r.dir,p=a.map(x=>x.p),d=i=>Math.abs(p[i+1]-p[i]),A1=d(0),B1=d(1),C1=d(2),X=d(3),A2=d(4),B2=d(5),C2=d(6);if(![A1,B1,C1,X,A2,B2,C2].every(v=>v>0))return VAL.rej(S,'ondas de longitud cero');
+  if(dir*(p[3]-p[0])<=0||dir*(p[7]-p[4])<=0)return VAL.rej(S,'W o Y no avanzan en el sentido de la corrección');
+  const W=Math.abs(p[3]-p[0]),Y=Math.abs(p[7]-p[4]),xr=X/W,yr=Y/W,b1=B1/A1,c1=C1/A1,b2=B2/A2,c2=C2/A2;
+  if(xr<.3||xr>.95)return VAL.rej(S,'X/W fuera de 30%–95%');if(yr<.5||yr>2)return VAL.rej(S,'Y/W fuera de 50%–200%');if(b1<.3||b1>1||c1<.55||c1>1.8||b2<.3||b2>1||c2<.55||c2>1.8)return VAL.rej(S,'W o Y no cumplen estructura A–B–C');
+  let score=50+ellProx(xr,[.382,.5,.618,.786],.2)*14+ellProx(yr,[.618,1,1.272,1.618],.3)*16+ellProx(b1,[.382,.5,.618,.786],.2)*3+ellProx(b2,[.382,.5,.618,.786],.2)*3;score=Math.max(40,Math.min(86,Math.round(score)));
+  return{family:'wxy',kind:'Corrección compleja W–X–Y (doble zigzag)',state:'W–X–Y completa; se espera reanudar la tendencia previa',dir,bias:-dir,pts:a,labels:['0','a','b','W','X','a','b','Y'],score,
+  rules:[['X no supera el origen de W (retroceso < 100%)',true],['X/W cerca de 0.382–0.786',ellNear(xr,[.382,.5,.618,.786],.08)],['Y/W cerca de un nivel Fibonacci',ellNear(yr,[.618,1,1.272,1.618],.12)],['W e Y cumplen estructura A–B–C',true]],
+  ratios:[['X / W',xr],['Y / W',yr]],invalid:{p:p[7],side:dir===-1?'below':'above',why:'Y se extiende a un nuevo extremo'},confirm:{p:p[4],side:dir===-1?'above':'below',why:'ruptura del extremo de X: se reanuda la tendencia previa'},
+  fib:{retS:p[0],retE:p[7],extBase:p[7],extDir:-dir,extLen:Math.abs(p[0]-p[7]),retNote:'Retrocesos de la corrección compleja → zona de reanudación',extNote:'Extensión de la corrección completa (1.0 = origen)'}}}
+};
+/* Fibonacci calculado sobre la onda identificada (no hay objetivos fijos) */
+function ellFib(m){const f=m.fib;return{ret:FIBR.map(r=>({lab:'Retroceso '+r.toFixed(3),r,p:f.retE-(f.retE-f.retS)*r})),ext:FIBX.map(x=>({lab:'Extensión '+x.toFixed(3),x,p:f.extBase+f.extDir*f.extLen*x})),retNote:f.retNote,extNote:f.extNote}}
+
+/* ============ 6 · RANKING Y ESCENARIOS — principal · alternativo · confianza · objetivos ============ */
 function ellEntry(m){if(!m)return{code:'NONE',cls:'block',t:'SIN ENTRADA · no hay un conteo válido con niveles de validación definidos.'};const ok=l=>l&&Number.isFinite(l.p);if(!ok(m.invalid)||!ok(m.confirm))return{code:'NOLV',cls:'block',t:'SIN ENTRADA · los escenarios no tienen niveles de validación definidos.'};
-const cl=ELL.candles,cc=(cl[cl.length-2]||cl[cl.length-1]).c,hit=l=>l.side==='above'?cc>l.p:cc<l.p;
-if(hit(m.invalid))return{code:'DEAD',cls:'block',t:'SIN ENTRADA · el escenario principal cerró más allá de su nivel de invalidación.'};
-if(hit(m.confirm)&&m.score>=60)return{code:'OK',cls:'ok',t:`CONFIRMADO ${ellSide(m.bias)} · la última vela cerrada superó ${ellFmt(m.confirm.p)}. Invalidación de referencia: ${ellLv(m.invalid)}. Es una referencia de estructura, no una orden.`};
-return{code:'WAIT',cls:'wait',t:`SIN ENTRADA · falta ${ellLv(m.confirm)}${hit(m.confirm)?' (calidad < 60/100)':''} con la estructura vigente. Invalidación: ${ellLv(m.invalid)}.`};}
-function ellAltLevels(m,alt){if(alt)return{inv:alt.invalid,conf:alt.confirm,own:true};return{conf:{p:m.invalid.p,side:m.invalid.side},inv:{p:m.confirm.p,side:m.confirm.side},own:false};}
-function ellAltText(m,alt){let q;if(m.family==='abc'||m.family==='wxy')q=`Evaluar si ${m.dir===-1?'la caída':'la subida'} representa continuación impulsiva y no una simple corrección`;else if(m.bias===m.dir)q=`Evaluar si el ${m.dir===1?'avance':'descenso'} es solo una corrección (A–B–C / W–X–Y) y no un impulso`;else q='Evaluar si el impulso se extiende (onda 5 extendida) en lugar de completarse';
-const L=ellAltLevels(m,alt);return `${q}. Se activa con ${ellLv(L.conf)} y se anula con ${ellLv(L.inv)}.`+(alt?` Conteo alternativo detectado: ${alt.kind} (${ellSide(alt.bias)}, ${alt.score}/100).`:' No hay un segundo conteo con reglas válidas; los niveles son el espejo del principal.');}
-/* Motor principal: detecta, valida, invalida y elige conteo vigente */
-function ellAnalyze(){const c=ELL.candles,ps=ellPivots(c),n=ps.length,all=[];ELL.pivots=ps;
-for(const d of [1,-1]){for(const k of [4,5,6])for(let s=Math.max(0,n-k-1);s<=n-k;s++){const x=ellImpulse(ps,s,d,k);if(x)all.push(x)}
-for(let s=Math.max(0,n-7);s<=n-6;s++){const x=ellDiagonal(ps,s,d);if(x)all.push(x)}
-for(const k of [3,4])for(let s=Math.max(0,n-k-1);s<=n-k;s++){const x=ellCorrection(ps,s,d,k);if(x)all.push(x)}
-for(let s=Math.max(0,n-9);s<=n-8;s++){const x=ellWXY(ps,s,d);if(x)all.push(x)}}
-for(const x of all){if(x.endIdx===n-1)x.score=Math.min(95,x.score+3);x.dead=ellBreached(x,c)}
-const valid=all.filter(x=>!x.dead&&x.score>=50).sort((a,b)=>b.score-a.score),dead=all.filter(x=>x.dead&&x.score>=55).sort((a,b)=>b.score-a.score);
-const prev=ELL.prevMain;ELL.main=valid[0]||null;ELL.alt=valid.find(x=>x.key!==ELL.main?.key&&x.bias!==ELL.main?.bias)||valid.find(x=>x.key!==ELL.main?.key)||null;
-const d0=dead[0];ELL.dead=d0&&!valid.some(x=>x.bias===d0.bias&&x.score>=d0.score-5)?d0:null;
-if(ELL.dead){const nb=ELL.main&&ELL.main.bias!==ELL.dead.bias;ELL.altNote=nb?`Conteo alternativo ${ellSide(ELL.main.bias)} activo: ${ELL.main.kind}. Objetivos Fibonacci recalculados sobre esa onda; la señal ${ellSide(ELL.dead.bias).toLowerCase()} anterior queda descartada.`:`No hay conteo alternativo ${ellSide(-ELL.dead.bias).toLowerCase()} con reglas válidas: sin señal hasta que se confirmen nuevos pivotes.`;}
-const ent=ellEntry(ELL.main),key=ELL.main?.key||'';
-if(ELL.ready&&ELL.alerts){if(prev&&ELL.dead&&ELL.dead.key===prev.key)ellNotify(`INVALIDACIÓN Elliott: escenario ${ellSide(prev.bias).toLowerCase()} invalidado · nivel ${ellFmt(prev.invalid.p)}`,'inv-'+prev.key);
-else if(key&&key!==ELL.lastAlert&&ELL.main.score>=75)ellNotify(`Nuevo conteo ${ELL.main.kind} · sesgo ${ellSide(ELL.main.bias).toLowerCase()} · calidad ${ELL.main.score}/100`,key);
-if(ent.code==='OK'&&ELL.lastState!=='OK:'+key)ellNotify(`Elliott CONFIRMADO ${ellSide(ELL.main.bias).toLowerCase()} · ${ELL.main.kind}`,'ok-'+key);}
-ELL.lastState=ent.code==='OK'?'OK:'+key:ent.code;ELL.lastAlert=key;ELL.prevMain=ELL.main;ELL.prevPrice=ELL.price;ELL.ready=true;ellRender();}
+ const cl=ELL.candles,cc=(cl[cl.length-2]||cl[cl.length-1]).c,hit=l=>l.side==='above'?cc>l.p:cc<l.p;
+ if(hit(m.invalid))return{code:'DEAD',cls:'block',t:'SIN ENTRADA · el escenario principal cerró más allá de su nivel de invalidación.'};
+ if(hit(m.confirm)&&m.score>=60)return{code:'OK',cls:'ok',t:`CONFIRMADO ${ellSide(m.bias)} · la última vela cerrada superó ${ellFmt(m.confirm.p)}. Invalidación de referencia: ${ellLv(m.invalid)}. Es una referencia de estructura, no una orden.`};
+ return{code:'WAIT',cls:'wait',t:`SIN ENTRADA · falta ${ellLv(m.confirm)}${hit(m.confirm)?' (confianza < 60/100)':''} con la estructura vigente. Invalidación: ${ellLv(m.invalid)}.`}}
+function ellAltLevels(m,alt){if(alt)return{inv:alt.invalid,conf:alt.confirm,own:true};return{conf:{p:m.invalid.p,side:m.invalid.side},inv:{p:m.confirm.p,side:m.confirm.side},own:false}}
+function ellAltText(m,alt){let q;if(m.family==='abc'||m.family==='wxy')q=`Evaluar si ${m.dir===-1?'la caída':'la subida'} representa continuación impulsiva y no una simple corrección`;else if(m.family==='tri')q='Evaluar si la ruptura del triángulo falla (falso quiebre) o si el empuje no ocurre';else if(m.bias===m.dir)q=`Evaluar si el ${m.dir===1?'avance':'descenso'} es solo una corrección (A–B–C / W–X–Y) y no un impulso`;else q='Evaluar si el impulso se extiende (onda 5 extendida) en lugar de completarse';
+ const L=ellAltLevels(m,alt);return `${q}. Se activa con ${ellLv(L.conf)} y se anula con ${ellLv(L.inv)}.`+(alt?` Conteo alternativo detectado: ${alt.kind} (${ellSide(alt.bias)}, ${alt.score}/100).`:' No hay un segundo conteo con reglas válidas; los niveles son el espejo del principal.')}
+const RANK={
+ run(all){const by=new Map();for(const x of all){const o=by.get(x.key);if(!o){x.degrees=[x.degree];by.set(x.key,x)}else{o.degrees.push(x.degree);if(x.score>o.score){x.degrees=o.degrees;by.set(x.key,x)}}}
+  const L=[...by.values()];for(const x of L){if(x.degrees.length>1)x.score=Math.min(95,x.score+3);if(x.age===0)x.score=Math.min(95,x.score+3);x.conf=x.score>=75?'Alta':x.score>=60?'Media':'Baja'}
+  const act=L.filter(x=>x.age<=1),valid=act.filter(x=>!x.dead&&x.score>=50).sort((a,b)=>b.score-a.score),dead=act.filter(x=>x.dead&&x.score>=55).sort((a,b)=>b.score-a.score);
+  const top=valid[0],big=top&&valid.find(w=>w.family==='wxy'&&w!==top&&w.pts[w.pts.length-1].t===top.pts[top.pts.length-1].t&&w.bias===top.bias&&w.score>=top.score-12);if(big){valid.splice(valid.indexOf(big),1);valid.unshift(big)} /* estructura mayor que contiene al A–B–C */
+  const prev=ELL.prevMain;ELL.main=valid[0]||null;ELL.alt=valid.find(x=>x.key!==ELL.main?.key&&x.bias!==ELL.main?.bias)||valid.find(x=>x.key!==ELL.main?.key)||null;
+  const d0=dead[0];ELL.dead=d0&&!valid.some(x=>x.bias===d0.bias&&x.score>=d0.score-5)?d0:null;ELL.stats.dead=dead.length;
+  ELL.hist=L.filter(x=>x.age>1).sort((a,b)=>b.score-a.score).slice(0,6);
+  if(ELL.dead){const nb=ELL.main&&ELL.main.bias!==ELL.dead.bias;ELL.altNote=nb?`Conteo alternativo ${ellSide(ELL.main.bias)} activo: ${ELL.main.kind}. Objetivos Fibonacci recalculados sobre esa onda; la señal ${ellSide(ELL.dead.bias).toLowerCase()} anterior queda descartada.`:`No hay conteo alternativo ${ellSide(-ELL.dead.bias).toLowerCase()} con reglas válidas: sin señal hasta que se confirmen nuevos pivotes.`}
+  return prev}
+};
+/* Orquestador: datos → pivotes → scanner → detectores → validador → ranking */
+function ellAnalyze(){const c=ELL.candles,S={windows:0,raw:{},ok:{},rej:{},deg:[],dead:0},all=[],atr=PIVOT.atr(c);
+ for(const g of PIVOT.degrees()){const ps=PIVOT.zigzag(c,atr,g.m);S.deg.push({name:g.name,m:g.m,n:ps.length});if(g.name==='Menor')ELL.pivots=ps;
+  for(const r of SCAN.run(ps,g,S)){S.raw[r.fam]=(S.raw[r.fam]||0)+1;const v=VAL.run(r,c,S);if(v){S.ok[v.fam]=(S.ok[v.fam]||0)+1;all.push(v)}}}
+ ELL.stats=S;const prev=RANK.run(all),key=ELL.main?.key||'',ent=ellEntry(ELL.main);
+ if(ELL.ready&&ELL.alerts){if(prev&&ELL.dead&&ELL.dead.key===prev.key)ellNotify(`INVALIDACIÓN Elliott: escenario ${ellSide(prev.bias).toLowerCase()} invalidado · nivel ${ellFmt(prev.invalid.p)}`,'inv-'+prev.key);
+  else if(key&&key!==ELL.lastAlert&&ELL.main.score>=75)ellNotify(`Nuevo conteo ${ELL.main.kind} · sesgo ${ellSide(ELL.main.bias).toLowerCase()} · confianza ${ELL.main.score}/100`,key);
+  if(ent.code==='OK'&&ELL.lastState!=='OK:'+key)ellNotify(`Elliott CONFIRMADO ${ellSide(ELL.main.bias).toLowerCase()} · ${ELL.main.kind}`,'ok-'+key)}
+ ELL.lastState=ent.code==='OK'?'OK:'+key:ent.code;ELL.lastAlert=key;ELL.prevMain=ELL.main;ELL.prevPrice=ELL.price;ELL.ready=true;ellRender()}
 function ellRender(){const m=ELL.main,fmt=ellFmt,P=ELL.price,$s=(id,v)=>{const e=$(id);if(e)e.textContent=v};
-const bn=$('ellBanner');if(ELL.dead){const d=ELL.dead;bn.hidden=false;bn.innerHTML=`<b>ESCENARIO ${ellSide(d.bias)} INVALIDADO</b>${d.kind}: el precio cerró más allá de ${fmt(d.invalid.p)} (${d.invalid.why}).<br>${ELL.altNote}`;}else{bn.hidden=true;bn.innerHTML=''}
-$s('ellPrice',fmt(P));$s('ellCount',m?m.kind:'Sin conteo válido');$s('ellDirection',m?ellSide(m.bias):'Indeterminado');$('ellDirection').className=m?(m.bias===1?'up':'down'):'';$s('ellScore',m?m.score+'/100':'--');
-$s('ellInvalid',m?ellLv(m.invalid):'--');$s('ellConfirm',m?ellLv(m.confirm):'--');$s('ellPhase',m?m.state:'--');$s('ellAlt',ELL.alt?`${ELL.alt.kind} · ${ellSide(ELL.alt.bias).toLowerCase()} · ${ELL.alt.score}/100`:'Espejo del principal');
-const fb=$('ellFib');if(m){const f=ellFib(m),all=f.ret.concat(f.ext),near=all.reduce((b,x)=>Math.abs(x.p-P)<Math.abs(b.p-P)?x:b,all[0]),row=x=>`<tr class="${x===near?'near':''}"><td>${x.lab}</td><td>${fmt(x.p)}</td></tr>`;fb.className='ellfib';fb.innerHTML=`<div class="sub">NIVELES FIBONACCI · calculados sobre la onda identificada</div><div class="sub">${f.retNote}</div><table>${f.ret.map(row).join('')}</table><div class="sub">${f.extNote}</div><table>${f.ext.map(row).join('')}</table>`;}else{fb.innerHTML=''}
-const sc=$('ellScen');if(m){const ent=ellEntry(m);sc.className='ellscen';sc.innerHTML=`<h3>ANÁLISIS MULTIESCENARIO</h3><div class="ellsc main"><b>Escenario principal · ${ellSide(m.bias)}</b>${m.kind}. Requiere confirmación de estructura y recuperación de niveles relevantes: ${ellLv(m.confirm)} (${m.confirm.why}). Se invalida con ${ellLv(m.invalid)} (${m.invalid.why}).</div><div class="ellsc alt"><b>Escenario alternativo</b>${ellAltText(m,ELL.alt)}</div><div class="ellsc ${ent.cls}"><b>Estado de confirmación</b>${ent.t}</div>`;}else{sc.className='ellscen';sc.innerHTML=`<h3>ANÁLISIS MULTIESCENARIO</h3><div class="ellsc block"><b>Estado de confirmación</b>${ellEntry(null).t}</div>`;}
-const rules=m?m.rules:[['Datos suficientes para un conteo',false]];$('ellRules').innerHTML='<div class="sub" style="margin-bottom:6px">VALIDACIÓN DE ESTRUCTURA</div>'+rules.map(([n,ok])=>`<div class="ellrule"><span>${n}</span><b class="${ok?'ellgood':'ellbad'}">${ok?'CUMPLE':'NO CUMPLE'}</b></div>`).join('')+(m?m.ratios.map(([n,v])=>`<div class="ellrule"><span>${n}</span><b>${ellPct(v)}</b></div>`).join(''):'');ellDraw();}
+ const bn=$('ellBanner');if(ELL.dead){const d=ELL.dead;bn.hidden=false;bn.innerHTML=`<b>ESCENARIO ${ellSide(d.bias)} INVALIDADO</b>${d.kind}: el precio cerró más allá de ${fmt(d.invalid.p)} (${d.invalid.why}).<br>${ELL.altNote}`}else{bn.hidden=true;bn.innerHTML=''}
+ $s('ellPrice',fmt(P));$s('ellCount',m?m.kind:'Sin conteo válido');$s('ellDirection',m?ellSide(m.bias):'Indeterminado');$('ellDirection').className=m?(m.bias===1?'up':'down'):'';
+ $s('ellScore',m?`${m.conf} · ${m.score}/100`:'--');$s('ellGrade',m?m.degree+(m.degrees.length>1?` (+${m.degrees.length-1} confluencia)`:''):'--');
+ $s('ellInvalid',m?ellLv(m.invalid):'--');$s('ellConfirm',m?ellLv(m.confirm):'--');$s('ellPhase',m?m.state:'--');
+ const fb=$('ellFib');if(m){const f=ellFib(m),all=f.ret.concat(f.ext),near=all.reduce((b,x)=>Math.abs(x.p-P)<Math.abs(b.p-P)?x:b,all[0]),row=x=>`<tr class="${x===near?'near':''}"><td>${x.lab}</td><td>${fmt(x.p)}</td></tr>`;fb.className='ellfib';fb.innerHTML=`<div class="sub">NIVELES FIBONACCI · calculados sobre la onda identificada</div><div class="sub">${f.retNote}</div><table>${f.ret.map(row).join('')}</table><div class="sub">${f.extNote}</div><table>${f.ext.map(row).join('')}</table>`}else{fb.innerHTML=''}
+ const sc=$('ellScen');sc.className='ellscen';if(m){const ent=ellEntry(m);sc.innerHTML=`<h3>ANÁLISIS MULTIESCENARIO</h3><div class="ellsc main"><b>Escenario principal · ${ellSide(m.bias)}</b>${m.kind}. Requiere confirmación de estructura y recuperación de niveles relevantes: ${ellLv(m.confirm)} (${m.confirm.why}). Se invalida con ${ellLv(m.invalid)} (${m.invalid.why}).</div><div class="ellsc alt"><b>Escenario alternativo</b>${ellAltText(m,ELL.alt)}</div><div class="ellsc ${ent.cls}"><b>Estado de confirmación</b>${ent.t}</div>`}else{sc.innerHTML=`<h3>ANÁLISIS MULTIESCENARIO</h3><div class="ellsc block"><b>Estado de confirmación</b>${ellEntry(null).t}</div>`}
+ const rules=m?m.rules:[['Datos suficientes para un conteo',false]];$('ellRules').innerHTML='<div class="sub" style="margin-bottom:6px">VALIDADOR · REGLAS, FIBONACCI Y GEOMETRÍA</div>'+rules.map(([n,ok])=>`<div class="ellrule"><span>${n}</span><b class="${ok?'ellgood':'ellbad'}">${ok?'CUMPLE':'NO CUMPLE'}</b></div>`).join('')+(m?m.ratios.map(([n,v])=>`<div class="ellrule"><span>${n}</span><b>${ellPct(v)}</b></div>`).join(''):'');
+ const S=ELL.stats,pe=$('ellPipe');if(S){const F={impulse:'Impulsos',correction:'Correcciones',diagonal:'Diagonales',triangle:'Triángulos'},rj=Object.entries(S.rej).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${k} (${v})`).join('; '),nr=Object.values(S.raw).reduce((a,b)=>a+b,0),nv=Object.values(S.ok).reduce((a,b)=>a+b,0);
+  const st=[['1 · DATOS',`${ELL.source||'—'} · ${ELL.candles.length} velas`],['2 · PIVOTES',`ZigZag adaptativo (ATR×m) · ${S.deg.map(d=>`${d.name} ×${d.m.toFixed(1)}: ${d.n}`).join(' · ')}`],['3 · SCANNER',`${S.windows} ventanas históricas evaluadas en 3 grados`],
+  ['4 · DETECTORES',Object.keys(F).map(k=>`${F[k]} ${S.raw[k]||0}`).join(' · ')+` = ${nr} propuestas`],['5 · VALIDADOR',`${nv} válidas · ${nr-nv} descartadas${rj?' · '+rj:''}`],['6 · RANKING',m?`Principal: ${m.kind} (${m.conf}, ${m.score}/100)${ELL.alt?' · Alternativo: '+ELL.alt.kind:''}`:'Sin conteo vigente']];
+  pe.className='ellpipe';pe.innerHTML='<h3>MOTOR · ETAPAS</h3>'+st.map(([a,b])=>`<div class="ellstep"><b>${a}</b><span>${b}</span></div>`).join('')}
+ const hs=$('ellHist');if(ELL.hist&&ELL.hist.length){hs.className='ellpipe';hs.innerHTML='<h3>CONTEOS HISTÓRICOS (búsqueda multigrado)</h3><table class="elltable"><tr><th>Estructura</th><th>Grado</th><th>Conf.</th><th>Estado</th></tr>'+ELL.hist.map(x=>`<tr><td>${x.kind}</td><td>${x.degree}</td><td>${x.score}</td><td>${x.dead?'invalidado':'histórico'}</td></tr>`).join('')+'</table>'}else{hs.innerHTML=''}
+ ellDraw()}
 function ellDraw(){const cv=$('ellCanvas');if(!cv)return;const w=cv.clientWidth||320,h=cv.clientHeight||260,dpr=Math.min(2,window.devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#0a1220';x.fillRect(0,0,w,h);const c=ELL.candles.slice(-500);if(c.length<5)return;const off=ELL.candles.length-c.length,m=ELL.main;
-let lo=Math.min(...c.map(z=>z.l)),hi=Math.max(...c.map(z=>z.h));if(m)[m.invalid.p,m.confirm.p].forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});const pad=20,py=v=>h-pad-(v-lo)/(hi-lo||1)*(h-pad*2),px=i=>pad+i/(c.length-1)*(w-pad*2);
-x.strokeStyle='#24344b';x.lineWidth=1;for(let k=0;k<4;k++){let y=pad+k*(h-pad*2)/3;x.beginPath();x.moveTo(pad,y);x.lineTo(w-pad,y);x.stroke();}
-x.strokeStyle='#8295ad';x.lineWidth=1.2;x.beginPath();c.forEach((z,i)=>{const xx=px(i),yy=py(z.c);i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.stroke();
-const line=(v,col,txt,dash)=>{if(v<lo||v>hi)return;x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1;x.setLineDash(dash);x.beginPath();x.moveTo(pad,py(v));x.lineTo(w-pad,py(v));x.stroke();x.restore();x.fillStyle=col;x.font='9px system-ui';x.textAlign='right';x.fillText(txt+' '+ellFmt(v),w-pad-2,py(v)-3);};
-if(m){const f=ellFib(m);f.ret.concat(f.ext).forEach(l=>line(l.p,'#6f5a33',l.lab.replace('Retroceso ','R ').replace('Extensión ','E '),[2,4]));line(m.invalid.p,'#ef6478','INVALIDA',[6,4]);line(m.confirm.p,'#20c997','CONFIRMA',[6,4]);}
-const pts=m?m.pts:ELL.pivots.slice(-6);if(pts.length){x.strokeStyle=m?(m.dir===-1?'#ef6478':'#20c997'):'#8295ad';x.lineWidth=2;x.beginPath();let first=true;pts.forEach(p=>{const i=p.i-off;if(i<0)return;const xx=px(i),yy=py(p.p);first?x.moveTo(xx,yy):x.lineTo(xx,yy);first=false;});x.stroke();
-pts.forEach((p,i)=>{const idx=p.i-off;if(idx<0)return;const xx=px(idx),yy=py(p.p);x.fillStyle='#f3ad43';x.beginPath();x.arc(xx,yy,3.5,0,Math.PI*2);x.fill();const lb=m?m.labels[i]:'';if(lb){x.fillStyle='#e8eef8';x.font='10px system-ui';x.textAlign='center';x.fillText(lb,xx,yy+(p.type==='H'?-8:15));}});}
-x.fillStyle='#8493aa';x.font='9px system-ui';x.textAlign='left';x.fillText(`${ELL.market} · ${ELL.tf} · pivotes confirmados`,8,13);}
+ let lo=Math.min(...c.map(z=>z.l)),hi=Math.max(...c.map(z=>z.h));if(m)[m.invalid.p,m.confirm.p].forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});const pad=20,py=v=>h-pad-(v-lo)/(hi-lo||1)*(h-pad*2),px=i=>pad+i/(c.length-1)*(w-pad*2);
+ x.strokeStyle='#24344b';x.lineWidth=1;for(let k=0;k<4;k++){let y=pad+k*(h-pad*2)/3;x.beginPath();x.moveTo(pad,y);x.lineTo(w-pad,y);x.stroke()}
+ x.strokeStyle='#8295ad';x.lineWidth=1.2;x.beginPath();c.forEach((z,i)=>{const xx=px(i),yy=py(z.c);i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.stroke();
+ const line=(v,col,txt,dash)=>{if(v<lo||v>hi)return;x.save();x.strokeStyle=col;x.lineWidth=1;x.setLineDash(dash);x.beginPath();x.moveTo(pad,py(v));x.lineTo(w-pad,py(v));x.stroke();x.restore();x.fillStyle=col;x.font='9px system-ui';x.textAlign='right';x.fillText(txt+' '+ellFmt(v),w-pad-2,py(v)-3)};
+ if(m){const f=ellFib(m);f.ret.concat(f.ext).forEach(l=>line(l.p,'#6f5a33',l.lab.replace('Retroceso ','R ').replace('Extensión ','E '),[2,4]));line(m.invalid.p,'#ef6478','INVALIDA',[6,4]);line(m.confirm.p,'#20c997','CONFIRMA',[6,4])}
+ const pts=m?m.pts:(ELL.pivots||[]).slice(-6);if(pts.length){x.strokeStyle=m?(m.dir===-1?'#ef6478':'#20c997'):'#8295ad';x.lineWidth=2;x.beginPath();let first=true;pts.forEach(p=>{const i=p.i-off;if(i<0)return;const xx=px(i),yy=py(p.p);first?x.moveTo(xx,yy):x.lineTo(xx,yy);first=false});x.stroke();
+  pts.forEach((p,i)=>{const idx=p.i-off;if(idx<0)return;const xx=px(idx),yy=py(p.p);x.fillStyle='#f3ad43';x.beginPath();x.arc(xx,yy,3.5,0,Math.PI*2);x.fill();const lb=m?m.labels[i]:'';if(lb){x.fillStyle='#e8eef8';x.font='10px system-ui';x.textAlign='center';x.fillText(lb,xx,yy+(p.type==='H'?-8:15))}})}
+ x.fillStyle='#8493aa';x.font='9px system-ui';x.textAlign='left';x.fillText(`${ELL.market} · ${ELL.tf} · pivotes confirmados`+(m?` · grado ${m.degree}`:''),8,13)}
 function ellNotify(msg,key){try{if('vibrate'in navigator)navigator.vibrate([120,60,120]);if('Notification'in window&&Notification.permission==='granted')new Notification('MLL Elliott PRO',{body:msg,tag:key});if(window.AudioContext){const ac=new AudioContext(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=740;g.gain.value=.06;o.start();o.stop(ac.currentTime+.16);}}catch{}ellStatus(msg);}
 function ellBind(){ $('ellMarket').addEventListener('change',e=>{ELL.market=e.target.value;ellLoad()});$('ellTf').addEventListener('change',e=>{ELL.tf=e.target.value;ellLoad()});$('ellSensitivity').addEventListener('change',e=>{ELL.sensitivity=e.target.value;ellAnalyze()});$('ellRefresh').onclick=ellLoad;$('ellAlert').onclick=()=>{ELL.alerts=!ELL.alerts;$('ellAlert').textContent='Alertas: '+(ELL.alerts?'activadas':'pausadas')};$('ellNotify').onclick=async()=>{if(!('Notification'in window)){ellStatus('Este navegador no admite notificaciones');return;}const p=await Notification.requestPermission();ellStatus(p==='granted'?'Notificaciones permitidas':'Permiso de notificaciones no concedido');};$('ellCsvBtn').onclick=()=>$('ellCsv').click();$('ellCsv').onchange=ellImportCsv;window.addEventListener('resize',ellDraw);}
 function ellImportCsv(e){const f=e.target.files?.[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const lines=String(rd.result).trim().split(/\r?\n/),head=lines.shift().toLowerCase().replaceAll('"','').split(',');const find=(names)=>head.findIndex(x=>names.includes(x.trim()));let ti=find(['time','timestamp','date','datetime']),oi=find(['open']),hi=find(['high']),li=find(['low']),ci=find(['close']),vi=find(['volume','vol']);if([oi,hi,li,ci].some(i=>i<0))throw Error('El CSV debe incluir columnas Open, High, Low y Close.');const out=[];for(const line of lines){const a=line.split(',').map(x=>x.replaceAll('"','').trim());const num=i=>Number(a[i]);let t=ti>=0?(Number(a[ti])?Number(a[ti])*(String(a[ti]).length<=10?1000:1):Date.parse(a[ti])):out.length*300000;if([num(oi),num(hi),num(li),num(ci)].every(Number.isFinite)&&Number.isFinite(t))out.push({t,o:num(oi),h:num(hi),l:num(li),c:num(ci),v:vi>=0?num(vi):0});}if(out.length<80)throw Error('Se requieren al menos 80 velas válidas.');ELL.candles=out;ELL.price=out[out.length-1].c;ELL.source='CSV importado · '+f.name;ellAnalyze();ellStatus(`${ELL.source} · ${out.length} velas`);}catch(err){ellStatus('Error CSV: '+err.message);}e.target.value='';};rd.readAsText(f);}
