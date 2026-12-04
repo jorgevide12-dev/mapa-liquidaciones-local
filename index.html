@@ -348,16 +348,18 @@ if(O===1){if(V===1&&P===1)m=1;else if(V===-1&&P===-1)m=2;else if(V===1&&P===0)m=
 else if(O===-1){if(P===1)m=5;else if(P===-1)m=6}
 const ar=v=>v>0?'▲':v<0?'▼':'↔',R=m?DEC[m-1]:null;
 let res=R?R[2]:O===null?'OI no disponible':O===0?'OI plano · sin señal':'Sin coincidencia con la tabla',rc=R?R[3]:'flat',lg=R&&R[4]?`<span class="dleg ${R[5]}">${R[4]}</span>`:'';
+if(!ivF&&(m===1||m===2)){const d=m===1?1:-1,ks=Math.min(SWIN[iv]||3,N-1),c3=C[b].c/C[b-ks].c-1;if(c3*d<-pt){res=(d<0?'Rebote alcista':'Corrección bajista')+' en curso · esperar antes de '+(d>0?'comprar':'vender');rc='warn';lg=''}}
 let hl='';if(ivF==='5m'&&typeof D5!=='undefined'&&D5.hi!=null){const px=C[b].c,pf=px>=100?2:4;const rg=D5.hi-D5.lo,pos=rg>0?Math.max(0,Math.min(100,(px-D5.lo)/rg*100)):50;hl=`<div class="d5hl"><span class="hi">Máx 1D<b>${money(D5.hi,pf)}</b><i>${pctTxt(D5.hi/px-1)}</i></span><span class="now">Actual<b>${money(px,pf)}</b><i>${pos.toFixed(0)}% del rango</i></span><span class="lo">Mín 1D<b>${money(D5.lo,pf)}</b><i>${pctTxt(D5.lo/px-1)}</i></span></div>`}
-let tfh='';if(ivF==='5m'&&typeof D5!=='undefined'&&D5.tf){const row=v=>{const t=D5.tf[v];if(!t)return'';const dr=t.pw>t.pt?1:t.pw<-t.pt?-1:0,cl=dr>0?'up':dr<0?'down':'flat',lab=dr>0?'ALCISTA':dr<0?'BAJISTA':'LATERAL',nm=v==='1d'?'1D':v;return`<div class="r"><b>${nm}</b><span class="p ${cl}">${lab}</span><small>Viene de ${dr>0?'un movimiento alcista':dr<0?'un movimiento bajista':'un rango lateral'} · últimas ${t.k} velas ${pctTxt(t.pw)} · vela anterior <em class="${t.pl>=0?'up':'down'}">${pctTxt(t.pl)}</em></small></div>`};tfh=`<div class="d5tf">${row('1d')+row('4h')+row('1h')}</div>`}
+let tfh='';if(ivF==='5m'&&typeof D5!=='undefined'&&D5.tf){const pxl=C[b].c,row=v=>{const t=D5.tf[v];if(!t)return'';const dr=t.pw>t.pt?1:t.pw<-t.pt?-1:0,cl=dr>0?'up':dr<0?'down':'flat',lab=dr>0?'ALCISTA':dr<0?'BAJISTA':'LATERAL',nm=v==='1d'?'1D':v,pn=t.co>0?pxl/t.co-1:0,nd=pn>0?1:pn<0?-1:0;return`<div class="r"><b>${nm}</b><span class="p ${cl}">${lab}</span><small>Viene de ${dr>0?'un movimiento alcista':dr<0?'un movimiento bajista':'un rango lateral'} · últimas ${t.k} velas ${pctTxt(t.pw)}<br>Vela anterior <em class="${t.pl>=0?'up':'down'}">${pctTxt(t.pl)}</em> · Ahora <em class="${nd>0?'up':nd<0?'down':''}">${pctTxt(pn)} ${nd>0?'▲ sube':nd<0?'▼ baja':''}</em></small></div>`};tfh=`<div class="d5tf">${row('1d')+row('4h')+row('1h')}</div>`}
 let ex='';
-if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F=d5Filters(C,d),pf=F.px>=100?2:4,chip=(ok,t)=>`<span class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}</span>`;
+if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F=d5Filters(C,d),c3=C[b].c/C[Math.max(0,b-3)].c-1,reb=c3*d<-pt,pf=F.px>=100?2:4,chip=(ok,t)=>`<span class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}</span>`;
  const e15=(typeof D5!=='undefined'&&D5.e15!=null)?D5.e15:null,f15=e15==null?null:(d>0?F.px>e15:F.px<e15);
  if(F.f1&&f15!==false&&F.f2&&F.f3){res=nm+' confirmado';rc=d>0?'up':'down'}
  else if(!F.f1){res='Flujo '+nm+' contra EMA 200 · no operar';rc='flat'}
  else if(f15===false){res='Flujo '+nm+' contra EMA 200 de 15m · no operar';rc='flat'}
+ else if(reb){res='Rebote '+(d<0?'alcista':'bajista')+' en curso · flujo '+nm+' sin rechazo aún';rc='warn'}
  else{res='Flujo '+nm+' · esperar EMA 20 + RSI';rc='warn'}
- ex=`<div class="d5f">${chip(F.f1,'EMA 200 5m '+(d>0?'precio encima':'precio debajo'))}${f15==null?'<span class="no">– EMA 200 15m sin datos</span>':chip(f15,'EMA 200 15m '+(d>0?'precio encima':'precio debajo'))}${chip(F.f2,'Retroceso a EMA 20 tras impulso')}${chip(F.f3,'RSI '+(F.rsi==null?'--':F.rsi.toFixed(0))+(F.rOk?' sale de '+(d>0?'sobreventa':'sobrecompra'):' sin salida')+' + rechazo '+(F.rej?'sí':'no'))}</div><div class="d5sl">Stop Loss (1.5×ATR): <b>${money(F.sl,pf)}</b> · ${(F.slp*100).toFixed(2)}% del precio</div>`}
+ ex=`<div class="d5f"><span class="${c3>0?'up':c3<0?'down':''}">Últimas 3 velas ${pctTxt(c3)} ${c3>0?'▲ sube':c3<0?'▼ baja':''}</span>${chip(F.f1,'EMA 200 5m '+(d>0?'precio encima':'precio debajo'))}${f15==null?'<span class="no">– EMA 200 15m sin datos</span>':chip(f15,'EMA 200 15m '+(d>0?'precio encima':'precio debajo'))}${chip(F.f2,'Retroceso a EMA 20 tras impulso')}${chip(F.f3,'RSI '+(F.rsi==null?'--':F.rsi.toFixed(0))+(F.rOk?' sale de '+(d>0?'sobreventa':'sobrecompra'):' sin salida')+' + rechazo '+(F.rej?'sí':'no'))}</div><div class="d5sl">Stop Loss (1.5×ATR): <b>${money(F.sl,pf)}</b> · ${(F.slp*100).toFixed(2)}% del precio</div>`}
 decAlert('d1','Decisión OI + CVD + Precio',state.coin,iv,res,res,rc,O===null||!!ivF);
 const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI + ATR':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${hl}${tfh}${ex}`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
@@ -707,7 +709,7 @@ const D5={busy:false,e15:null,hi:null,lo:null,tf:null,tfT:0,tfCoin:null};
 async function d5Tf(coin){const base='https://fapi.binance.com',out={};
 await Promise.all([['1d',7],['4h',10],['1h',12]].map(async([iv,k])=>{try{const kl=await get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=${k+3}`);
 const c=kl.slice(0,-1).map(x=>({o:+x[1],c:+x[4]})),b=c.length-1,a=Math.max(0,b-k);if(b<1)return;
-out[iv]={k:b-a,pw:c[b].c/c[a].c-1,pl:c[b].c/c[b].o-1,pt:(THR[iv]||THR['15m'])[0]}}catch{}}));return out}
+out[iv]={k:b-a,pw:c[b].c/c[a].c-1,pl:c[b].c/c[b].o-1,co:+kl[kl.length-1][1],pt:(THR[iv]||THR['15m'])[0]}}catch{}}));return out}
 async function d5Poll(){if(D5.busy)return;D5.busy=true;const coin=state.coin;try{const base='https://fapi.binance.com',[kl,oh,k15]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=5m&limit=500`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=5m&limit=100`).catch(()=>[]),get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=15m&limit=500`).catch(()=>null)]);if(coin!==state.coin)return;
 D5.e15=(k15&&k15.length>=210)?d5Ema(k15.map(x=>({c:+x[4]})),200).pop():null;
 if(D5.tfCoin!==coin){D5.tf=null;D5.tfCoin=coin;D5.tfT=0}
