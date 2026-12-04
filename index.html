@@ -96,6 +96,7 @@
 .ellctl{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.ellctl .select{flex:1;min-width:115px;padding:9px;font-size:11px}.ellchart{height:260px;background:#0a1220;border:1px solid var(--line);border-radius:9px;margin-top:10px;overflow:hidden}.ellchart canvas{width:100%;height:100%;display:block}.ellgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.ellmetric{background:#111d2e;border-radius:8px;padding:9px}.ellmetric small{display:block;color:var(--muted);font-size:9px}.ellmetric b{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}.elltable{width:100%;border-collapse:collapse;font-size:10px;margin-top:10px}.elltable td,.elltable th{padding:8px 5px;border-bottom:1px solid var(--line);text-align:left}.elltable th{color:var(--muted);font-weight:650}.elltag{display:inline-block;padding:4px 7px;border-radius:6px;font-size:9px;font-weight:800;background:#263750;color:#dbe8fa}.elltag.long{background:#12372f;color:#5ee0b8}.elltag.short{background:#3b202b;color:#ff8a9b}.ellmuted{font-size:9px;color:var(--muted);line-height:1.5}.ellstatus{font-size:10px;color:var(--muted);margin-top:8px}.ellactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.ellactions input[type=file]{display:none}.ellrule{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:10px}.ellrule b{font-size:10px}.ellgood{color:var(--green)}.ellbad{color:var(--red)}.ellwarn{color:var(--gold)}
 @media(min-width:700px){.ellchart{height:340px}.ellgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ellbanner{margin-top:10px;padding:10px 11px;border-radius:8px;font-size:10px;line-height:1.55;border:1px solid #6b2a37;background:#2a1219;color:#ffb3bf}.ellbanner b{display:block;font-size:11px;margin-bottom:3px;color:#ff8a9b}.ellfib{margin-top:12px}.ellfib .sub{margin:8px 0 2px}.ellfib table{width:100%;border-collapse:collapse;font-size:10px}.ellfib td{padding:6px 4px;border-bottom:1px solid var(--line)}.ellfib td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.ellfib .near td{background:#201b13;color:var(--gold)}.ellscen{margin-top:14px}.ellscen h3{font-size:11px;letter-spacing:.8px;margin:0 0 6px;color:var(--gold)}.ellsc{background:#111d2e;border-left:3px solid var(--line);border-radius:6px;padding:9px 10px;margin-top:7px;font-size:10px;line-height:1.55;color:#c3cee0}.ellsc b{display:block;color:var(--text);font-size:10.5px;margin-bottom:3px}.ellsc.main{border-color:var(--blue)}.ellsc.alt{border-color:var(--gold)}.ellsc.ok{border-color:var(--green)}.ellsc.wait{border-color:#71552d}.ellsc.block{border-color:var(--red)}.ellpipe{margin-top:14px}.ellpipe h3{font-size:11px;letter-spacing:.8px;margin:0 0 6px;color:var(--gold)}.ellstep{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:10px;color:#c3cee0;line-height:1.5}.ellstep b{color:var(--gold)}
+.d5f{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.d5f span{font-size:10px;font-weight:700;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:#111d2e}.d5f .ok{color:var(--green);border-color:#20c99766}.d5f .no{color:var(--muted)}.d5sl{margin-top:7px;font-size:11px;color:var(--muted)}.d5sl b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -313,6 +314,27 @@ const html=`<div class="vhead"><span class="vpill ${s}">${s}</span><div><b>Vered
 `<p class="vtext">${t}${hasO?'':' (OI no disponible: lectura solo con precio y CVD.)'}</p><small class="vnote">Lectura del flujo reciente de Binance Futures; cambia al elegir otra temporalidad.  No garantiza resultado: confirma con tu estrategia y usa stop.</small>`;
 if(el._h!==html){el._h=html;el.innerHTML=html}}
 const DEC=[[1,'OI ▲ + CVD ▲ + Precio ▲','Buscar LONG','up'],[2,'OI ▲ + CVD ▼ + Precio ▼','Buscar SHORT','down'],[3,'OI ▲ + CVD ▲ + Precio lateral','Vigilar absorción vendedora','warn'],[4,'OI ▲ + CVD ▼ + Precio lateral','Vigilar absorción compradora','warn'],[5,'OI ▼ + Precio ▲','Posible cierre de SHORT','warn','▲ SUBIDA','up'],[6,'OI ▼ + Precio ▼','Posible cierre de LONG','warn','▼ BAJADA','down']];
+function d5Ema(C,p){const k=2/(p+1);let e=C[0].c;const o=[e];for(let i=1;i<C.length;i++){e=C[i].c*k+e*(1-k);o.push(e)}return o}
+function d5Rsi(C,P){const n=C.length,R=new Array(n).fill(null);if(n<=P)return R;let g=0,l=0;for(let i=1;i<=P;i++){const d=C[i].c-C[i-1].c;if(d>=0)g+=d;else l-=d}g/=P;l/=P;R[P]=l===0?100:100-100/(1+g/l);for(let i=P+1;i<n;i++){const d=C[i].c-C[i-1].c;g=(g*(P-1)+(d>0?d:0))/P;l=(l*(P-1)+(d<0?-d:0))/P;R[i]=l===0?100:100-100/(1+g/l)}return R}
+/* Filtros del scalping 5m sobre una señal OI+CVD+Precio (d=1 LONG, d=-1 SHORT) */
+function d5Filters(C,d){const N=C.length,b=N-1;
+const E20=d5Ema(C,20),E200=d5Ema(C,200),RS=d5Rsi(C,14);
+let at=0,n=0;for(let i=Math.max(1,b-13);i<=b;i++){at+=Math.max(C[i].h-C[i].l,Math.abs(C[i].h-C[i-1].c),Math.abs(C[i].l-C[i-1].c));n++}at=n?at/n:0;
+const px=C[b].c,tol=.3*at;
+/* 1 · Tendencia macro: EMA 200 */
+const f1=d>0?px>E200[b]:px<E200[b];
+/* 2 · Zona de valor: retroceso a la EMA 20 tras un impulso fuerte (>=1.5 ATR de separación) */
+let touch=-1;for(let i=b;i>=b-3;i--){if(d>0?(C[i].l<=E20[i]+tol&&C[i].c>=E20[i]-.5*at):(C[i].h>=E20[i]-tol&&C[i].c<=E20[i]+.5*at)){touch=i;break}}
+let imp=0;if(touch>=0){for(let i=Math.max(0,touch-30);i<touch;i++){const dist=d>0?C[i].h-E20[i]:E20[i]-C[i].l;if(dist>imp)imp=dist}}
+const f2=touch>=0&&at>0&&imp>=1.5*at;
+/* 3 · Impulso: RSI(14) sale de sobreventa (compras: estuvo <=40 y ahora >30 y sube) o de sobrecompra (ventas: estuvo >=60 y ahora <70 y baja) + vela de rechazo en la EMA 20 */
+let rmin=100,rmax=0;for(let i=Math.max(0,b-6);i<=b;i++){if(RS[i]!=null){if(RS[i]<rmin)rmin=RS[i];if(RS[i]>rmax)rmax=RS[i]}}
+const rn=RS[b],rp=RS[b-1];
+const rOk=rn!=null&&rp!=null&&(d>0?(rmin<=40&&rn>30&&rn>rp):(rmax>=60&&rn<70&&rn<rp));
+let rej=false;for(let i=b;i>=b-1;i--){const c=C[i],rg=c.h-c.l,body=Math.abs(c.c-c.o);if(rg<=0)continue;const lw=Math.min(c.o,c.c)-c.l,uw=c.h-Math.max(c.o,c.c);if(d>0?(c.l<=E20[i]+tol&&c.c>E20[i]&&lw>=.5*rg&&lw>=body):(c.h>=E20[i]-tol&&c.c<E20[i]&&uw>=.5*rg&&uw>=body)){rej=true;break}}
+/* 4 · Stop Loss dinámico: 1.5 × ATR(14) */
+const sl=d>0?px-1.5*at:px+1.5*at;
+return{f1,f2,f3:rOk&&rej,rOk,rej,rsi:rn,sl,slp:at?1.5*at/px:0,px,e20:E20[b],e200:E200[b]}}
 function renderDecision(C,cvdL,oiL,elId,ivF){const el=$(elId||'decTab');if(!el)return;const N=C.length,iv=ivF||state.interval;if(N<4)return;
 const k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
 const pc=C[b].c/C[a].c-1;let vol=0;for(let i=a+1;i<=b;i++)vol+=C[i].v*C[i].c;
@@ -322,9 +344,15 @@ let m=0;
 if(O===1){if(V===1&&P===1)m=1;else if(V===-1&&P===-1)m=2;else if(V===1&&P===0)m=3;else if(V===-1&&P===0)m=4}
 else if(O===-1){if(P===1)m=5;else if(P===-1)m=6}
 const ar=v=>v>0?'▲':v<0?'▼':'↔',R=m?DEC[m-1]:null;
-const res=R?R[2]:O===null?'OI no disponible':O===0?'OI plano · sin señal':'Sin coincidencia con la tabla',rc=R?R[3]:'flat',lg=R&&R[4]?`<span class="dleg ${R[5]}">${R[4]}</span>`:'';
+let res=R?R[2]:O===null?'OI no disponible':O===0?'OI plano · sin señal':'Sin coincidencia con la tabla',rc=R?R[3]:'flat',lg=R&&R[4]?`<span class="dleg ${R[5]}">${R[4]}</span>`:'';
+let ex='';
+if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F=d5Filters(C,d),pf=F.px>=100?2:4,chip=(ok,t)=>`<span class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}</span>`;
+ if(F.f1&&F.f2&&F.f3){res=nm+' confirmado';rc=d>0?'up':'down'}
+ else if(!F.f1){res='Flujo '+nm+' contra EMA 200 · no operar';rc='flat'}
+ else{res='Flujo '+nm+' · esperar EMA 20 + RSI';rc='warn'}
+ ex=`<div class="d5f">${chip(F.f1,'EMA 200 '+(d>0?'precio encima':'precio debajo'))}${chip(F.f2,'Retroceso a EMA 20 tras impulso')}${chip(F.f3,'RSI '+(F.rsi==null?'--':F.rsi.toFixed(0))+(F.rOk?' sale de '+(d>0?'sobreventa':'sobrecompra'):' sin salida')+' + rechazo '+(F.rej?'sí':'no'))}</div><div class="d5sl">Stop Loss (1.5×ATR): <b>${money(F.sl,pf)}</b> · ${(F.slp*100).toFixed(2)}% del precio</div>`}
 decAlert('d1','Decisión OI + CVD + Precio',state.coin,iv,res,res,rc,O===null||!!ivF);
-const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>`;
+const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI + ATR':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${ex}`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderDecision2(){const el=$('decTab2');if(!el)return;const C=state.candles,N=C.length;if(N<30)return;
 const iv=state.interval,k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
@@ -669,7 +697,7 @@ renderDecision(C,cvdL,oiL);renderDecision2()}catch{}}
 setInterval(decPoll,5000);
 /* ===== Decisión OI + CVD + Precio fija en 5 minutos (no cambia con la temporalidad del gráfico) ===== */
 const D5={busy:false};
-async function d5Poll(){if(D5.busy)return;D5.busy=true;const coin=state.coin;try{const base='https://fapi.binance.com',[kl,oh]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=5m&limit=100`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=5m&limit=100`).catch(()=>[])]);if(coin!==state.coin)return;
+async function d5Poll(){if(D5.busy)return;D5.busy=true;const coin=state.coin;try{const base='https://fapi.binance.com',[kl,oh]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=5m&limit=500`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=5m&limit=100`).catch(()=>[])]);if(coin!==state.coin)return;
 const m=3e5,C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],tb:+x[9]})),lv=new Map(oh.map(x=>[Math.floor(+x.timestamp/m)*m,+x.sumOpenInterestValue])),N=C.length,cvdL=new Array(N),oiL=new Array(N).fill(null);let cum=0,prev=null;
 for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum;let v=lv.get(c.t);if(v===undefined)v=prev;if(i===N-1&&state.oi&&state.price)v=state.oi*state.price;oiL[i]=v;if(v!=null)prev=v}
 renderDecision(C,cvdL,oiL,'decTab5','5m')}catch{}finally{D5.busy=false}}
