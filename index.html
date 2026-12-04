@@ -322,22 +322,22 @@ function d5Rsi(C,P){const n=C.length,R=new Array(n).fill(null);if(n<=P)return R;
 /* Filtros del scalping 5m sobre una señal OI+CVD+Precio (d=1 LONG, d=-1 SHORT) */
 function d5Filters(C,d){const N=C.length,b=N-1;
 const E20=d5Ema(C,20),E200=d5Ema(C,200),RS=d5Rsi(C,14);
-let at=0,n=0;for(let i=Math.max(1,b-13);i<=b;i++){at+=Math.max(C[i].h-C[i].l,Math.abs(C[i].h-C[i-1].c),Math.abs(C[i].l-C[i-1].c));n++}at=n?at/n:0;
-const px=C[b].c,tol=.3*at;
+const px=C[b].c;
 /* 1 · Tendencia macro: EMA 200 */
 const f1=d>0?px>E200[b]:px<E200[b];
-/* 2 · Zona de valor: retroceso a la EMA 20 tras un impulso fuerte (>=1.5 ATR de separación) */
-let touch=-1;for(let i=b;i>=b-3;i--){if(d>0?(C[i].l<=E20[i]+tol&&C[i].c>=E20[i]-.5*at):(C[i].h>=E20[i]-tol&&C[i].c<=E20[i]+.5*at)){touch=i;break}}
-let imp=0;if(touch>=0){for(let i=Math.max(0,touch-30);i<touch;i++){const dist=d>0?C[i].h-E20[i]:E20[i]-C[i].l;if(dist>imp)imp=dist}}
-const f2=touch>=0&&at>0&&imp>=1.5*at;
+/* 2 · Zona de valor: retroceso a la EMA 20 (a menos de 0.05%) tras un impulso (separación de al menos 0.10% de la EMA 20 en las 30 velas previas) */
+const tl=i=>E20[i]*.0005,br=i=>E20[i]*.001;
+let touch=-1;for(let i=b;i>=b-3;i--){if(d>0?(C[i].l<=E20[i]+tl(i)&&C[i].c>=E20[i]-br(i)):(C[i].h>=E20[i]-tl(i)&&C[i].c<=E20[i]+br(i))){touch=i;break}}
+let imp=0;if(touch>=0){for(let i=Math.max(0,touch-30);i<touch;i++){const dist=(d>0?C[i].h-E20[i]:E20[i]-C[i].l)/E20[i];if(dist>imp)imp=dist}}
+const f2=touch>=0&&imp>=.001;
 /* 3 · Impulso: RSI(14) sale de sobreventa (compras: estuvo <=40 y ahora >30 y sube) o de sobrecompra (ventas: estuvo >=60 y ahora <70 y baja) + vela de rechazo en la EMA 20 */
 let rmin=100,rmax=0;for(let i=Math.max(0,b-6);i<=b;i++){if(RS[i]!=null){if(RS[i]<rmin)rmin=RS[i];if(RS[i]>rmax)rmax=RS[i]}}
 const rn=RS[b],rp=RS[b-1];
 const rOk=rn!=null&&rp!=null&&(d>0?(rmin<=40&&rn>30&&rn>rp):(rmax>=60&&rn<70&&rn<rp));
-let rej=false;for(let i=b;i>=b-1;i--){const c=C[i],rg=c.h-c.l,body=Math.abs(c.c-c.o);if(rg<=0)continue;const lw=Math.min(c.o,c.c)-c.l,uw=c.h-Math.max(c.o,c.c);if(d>0?(c.l<=E20[i]+tol&&c.c>E20[i]&&lw>=.5*rg&&lw>=body):(c.h>=E20[i]-tol&&c.c<E20[i]&&uw>=.5*rg&&uw>=body)){rej=true;break}}
-/* 4 · Stop Loss dinámico: 1.5 × ATR(14) */
-const sl=d>0?px-1.5*at:px+1.5*at;
-return{f1,f2,f3:rOk&&rej,rOk,rej,rsi:rn,sl,slp:at?1.5*at/px:0,px,e20:E20[b],e200:E200[b]}}
+let rej=false;for(let i=b;i>=b-1;i--){const c=C[i],rg=c.h-c.l,body=Math.abs(c.c-c.o);if(rg<=0)continue;const lw=Math.min(c.o,c.c)-c.l,uw=c.h-Math.max(c.o,c.c);if(d>0?(c.l<=E20[i]+tl(i)&&c.c>E20[i]&&lw>=.5*rg&&lw>=body):(c.h>=E20[i]-tl(i)&&c.c<E20[i]&&uw>=.5*rg&&uw>=body)){rej=true;break}}
+/* 4 · Stop Loss: mínimo (compras) o máximo (ventas) de las últimas 8 velas */
+let sl=d>0?Infinity:-Infinity;for(let i=Math.max(0,b-7);i<=b;i++){if(d>0){if(C[i].l<sl)sl=C[i].l}else if(C[i].h>sl)sl=C[i].h}
+return{f1,f2,f3:rOk&&rej,rOk,rej,rsi:rn,sl,slp:Math.abs(px-sl)/px,px,e20:E20[b],e200:E200[b]}}
 function renderDecision(C,cvdL,oiL,elId,ivF){const el=$(elId||'decTab');if(!el)return;const N=C.length,iv=ivF||state.interval;if(N<4)return;
 const k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
 const pc=C[b].c/C[a].c-1;let vol=0;for(let i=a+1;i<=b;i++)vol+=C[i].v*C[i].c;
@@ -358,9 +358,9 @@ if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F
  else if(f15===false){res='Flujo '+nm+' contra EMA 200 de 15m · no operar';rc='flat'}
  else if(reb){res='Rebote '+(d<0?'alcista':'bajista')+' en curso · flujo '+nm+' sin rechazo aún';rc='warn'}
  else{res='Flujo '+nm+' · esperar EMA 20 + RSI';rc='warn'}
- ex=`<div class="d5f"><span class="${c3>0?'up':c3<0?'down':''}">Últimas 3 velas ${pctTxt(c3)} ${c3>0?'▲ sube':c3<0?'▼ baja':''}</span>${chip(F.f1,'EMA 200 5m '+(d>0?'precio encima':'precio debajo'))}${f15==null?'<span class="no">– EMA 200 15m sin datos</span>':chip(f15,'EMA 200 15m '+(d>0?'precio encima':'precio debajo'))}${chip(F.f2,'Retroceso a EMA 20 tras impulso')}${chip(F.f3,'RSI '+(F.rsi==null?'--':F.rsi.toFixed(0))+(F.rOk?' sale de '+(d>0?'sobreventa':'sobrecompra'):' sin salida')+' + rechazo '+(F.rej?'sí':'no'))}</div><div class="d5sl">Stop Loss (1.5×ATR): <b>${money(F.sl,pf)}</b> · ${(F.slp*100).toFixed(2)}% del precio</div>`}
+ ex=`<div class="d5f"><span class="${c3>0?'up':c3<0?'down':''}">Últimas 3 velas ${pctTxt(c3)} ${c3>0?'▲ sube':c3<0?'▼ baja':''}</span>${chip(F.f1,'EMA 200 5m '+(d>0?'precio encima':'precio debajo'))}${f15==null?'<span class="no">– EMA 200 15m sin datos</span>':chip(f15,'EMA 200 15m '+(d>0?'precio encima':'precio debajo'))}${chip(F.f2,'Retroceso a EMA 20 tras impulso')}${chip(F.f3,'RSI '+(F.rsi==null?'--':F.rsi.toFixed(0))+(F.rOk?' sale de '+(d>0?'sobreventa':'sobrecompra'):' sin salida')+' + rechazo '+(F.rej?'sí':'no'))}</div><div class="d5sl">Stop Loss (${d>0?'mínimo':'máximo'} de las últimas 8 velas): <b>${money(F.sl,pf)}</b> · ${(F.slp*100).toFixed(2)}% del precio</div>`}
 decAlert('d1','Decisión OI + CVD + Precio',state.coin,iv,res,res,rc,O===null||!!ivF);
-const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI + ATR':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${hl}${tfh}${ex}`;
+const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${hl}${tfh}${ex}`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderDecision2(){const el=$('decTab2');if(!el)return;const C=state.candles,N=C.length;if(N<30)return;
 const iv=state.interval,k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
