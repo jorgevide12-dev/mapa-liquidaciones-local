@@ -97,6 +97,7 @@
 @media(min-width:700px){.ellchart{height:340px}.ellgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ellbanner{margin-top:10px;padding:10px 11px;border-radius:8px;font-size:10px;line-height:1.55;border:1px solid #6b2a37;background:#2a1219;color:#ffb3bf}.ellbanner b{display:block;font-size:11px;margin-bottom:3px;color:#ff8a9b}.ellfib{margin-top:12px}.ellfib .sub{margin:8px 0 2px}.ellfib table{width:100%;border-collapse:collapse;font-size:10px}.ellfib td{padding:6px 4px;border-bottom:1px solid var(--line)}.ellfib td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.ellfib .near td{background:#201b13;color:var(--gold)}.ellscen{margin-top:14px}.ellscen h3{font-size:11px;letter-spacing:.8px;margin:0 0 6px;color:var(--gold)}.ellsc{background:#111d2e;border-left:3px solid var(--line);border-radius:6px;padding:9px 10px;margin-top:7px;font-size:10px;line-height:1.55;color:#c3cee0}.ellsc b{display:block;color:var(--text);font-size:10.5px;margin-bottom:3px}.ellsc.main{border-color:var(--blue)}.ellsc.alt{border-color:var(--gold)}.ellsc.ok{border-color:var(--green)}.ellsc.wait{border-color:#71552d}.ellsc.block{border-color:var(--red)}.ellpipe{margin-top:14px}.ellpipe h3{font-size:11px;letter-spacing:.8px;margin:0 0 6px;color:var(--gold)}.ellstep{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:10px;color:#c3cee0;line-height:1.5}.ellstep b{color:var(--gold)}
 .d5f{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.d5f span{font-size:10px;font-weight:700;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:#111d2e}.d5f .ok{color:var(--green);border-color:#20c99766}.d5f .no{color:var(--muted)}.d5sl{margin-top:7px;font-size:11px;color:var(--muted)}.d5sl b{color:var(--text)}
+.d5hl{display:flex;gap:6px;margin-top:9px}.d5hl span{flex:1;background:#111d2e;border-radius:8px;padding:7px 8px;font-size:10px;color:var(--muted)}.d5hl b{display:block;font-size:13px;margin-top:2px;color:var(--text)}.d5hl i{display:block;font-style:normal;font-size:10px;margin-top:1px}
 </style>
 </head>
 <body>
@@ -345,6 +346,7 @@ if(O===1){if(V===1&&P===1)m=1;else if(V===-1&&P===-1)m=2;else if(V===1&&P===0)m=
 else if(O===-1){if(P===1)m=5;else if(P===-1)m=6}
 const ar=v=>v>0?'▲':v<0?'▼':'↔',R=m?DEC[m-1]:null;
 let res=R?R[2]:O===null?'OI no disponible':O===0?'OI plano · sin señal':'Sin coincidencia con la tabla',rc=R?R[3]:'flat',lg=R&&R[4]?`<span class="dleg ${R[5]}">${R[4]}</span>`:'';
+let hl='';if(ivF==='5m'&&typeof D5!=='undefined'&&D5.hi!=null){const px=C[b].c,pf=px>=100?2:4;hl=`<div class="d5hl"><span>Máx 1D<b>${money(D5.hi,pf)}</b><i>${pctTxt(D5.hi/px-1)}</i></span><span>Mín 1D<b>${money(D5.lo,pf)}</b><i>${pctTxt(D5.lo/px-1)}</i></span></div>`}
 let ex='';
 if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F=d5Filters(C,d),pf=F.px>=100?2:4,chip=(ok,t)=>`<span class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}</span>`;
  const e15=(typeof D5!=='undefined'&&D5.e15!=null)?D5.e15:null,f15=e15==null?null:(d>0?F.px>e15:F.px<e15);
@@ -354,7 +356,7 @@ if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F
  else{res='Flujo '+nm+' · esperar EMA 20 + RSI';rc='warn'}
  ex=`<div class="d5f">${chip(F.f1,'EMA 200 5m '+(d>0?'precio encima':'precio debajo'))}${f15==null?'<span class="no">– EMA 200 15m sin datos</span>':chip(f15,'EMA 200 15m '+(d>0?'precio encima':'precio debajo'))}${chip(F.f2,'Retroceso a EMA 20 tras impulso')}${chip(F.f3,'RSI '+(F.rsi==null?'--':F.rsi.toFixed(0))+(F.rOk?' sale de '+(d>0?'sobreventa':'sobrecompra'):' sin salida')+' + rechazo '+(F.rej?'sí':'no'))}</div><div class="d5sl">Stop Loss (1.5×ATR): <b>${money(F.sl,pf)}</b> · ${(F.slp*100).toFixed(2)}% del precio</div>`}
 decAlert('d1','Decisión OI + CVD + Precio',state.coin,iv,res,res,rc,O===null||!!ivF);
-const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI + ATR':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${ex}`;
+const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI + ATR':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${hl}${ex}`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderDecision2(){const el=$('decTab2');if(!el)return;const C=state.candles,N=C.length;if(N<30)return;
 const iv=state.interval,k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
@@ -698,11 +700,12 @@ if(state.oiLvl){let prev=null;for(let i=0;i<N;i++){let v=state.oiLvl.get(C[i].t)
 renderDecision(C,cvdL,oiL);renderDecision2()}catch{}}
 setInterval(decPoll,5000);
 /* ===== Decisión OI + CVD + Precio fija en 5 minutos (no cambia con la temporalidad del gráfico) ===== */
-const D5={busy:false,e15:null};
+const D5={busy:false,e15:null,hi:null,lo:null};
 async function d5Poll(){if(D5.busy)return;D5.busy=true;const coin=state.coin;try{const base='https://fapi.binance.com',[kl,oh,k15]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=5m&limit=500`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=5m&limit=100`).catch(()=>[]),get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=15m&limit=500`).catch(()=>null)]);if(coin!==state.coin)return;
 D5.e15=(k15&&k15.length>=210)?d5Ema(k15.map(x=>({c:+x[4]})),200).pop():null;
 const m=3e5,C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],tb:+x[9]})),lv=new Map(oh.map(x=>[Math.floor(+x.timestamp/m)*m,+x.sumOpenInterestValue])),N=C.length,cvdL=new Array(N),oiL=new Array(N).fill(null);let cum=0,prev=null;
 for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum;let v=lv.get(c.t);if(v===undefined)v=prev;if(i===N-1&&state.oi&&state.price)v=state.oi*state.price;oiL[i]=v;if(v!=null)prev=v}
+{const w=C.slice(-288);D5.hi=Math.max(...w.map(x=>x.h));D5.lo=Math.min(...w.map(x=>x.l))}
 renderDecision(C,cvdL,oiL,'decTab5','5m')}catch{}finally{D5.busy=false}}
 function bindD5(){d5Poll();setInterval(d5Poll,5000)}
 /* ===== CHoCH PRO · Detector de estructura: 30m (señal) + filtros 1h y 4h, velas cerradas ===== */
