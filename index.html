@@ -99,6 +99,7 @@
 .d5f{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.d5f span{font-size:10px;font-weight:700;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:#111d2e}.d5f .ok{color:var(--green);border-color:#20c99766}.d5f .no{color:var(--muted)}.d5sl{margin-top:7px;font-size:11px;color:var(--muted)}.d5sl b{color:var(--text)}
 .d5hl{display:flex;gap:6px;margin-top:9px}.d5hl span{flex:1;background:#111d2e;border-radius:8px;padding:7px 8px;font-size:10px;color:var(--muted)}.d5hl b{display:block;font-size:13px;margin-top:2px;color:var(--text)}.d5hl i{display:block;font-style:normal;font-size:10px;margin-top:1px}
 .d5hl span.hi{background:#20c99722;border:1px solid var(--green);color:var(--green)}.d5hl span.lo{background:#ef647822;border:1px solid var(--red);color:var(--red)}.d5hl span.now{border:1px solid var(--line);text-align:center}.d5hl span.hi,.d5hl span.lo{text-align:center}
+.d5tf{display:grid;gap:6px;margin-top:9px}.d5tf .r{display:grid;grid-template-columns:30px 74px 1fr;align-items:center;gap:8px;background:#111d2e;border-radius:8px;padding:7px 8px;font-size:10px;color:var(--muted)}.d5tf .r b{color:var(--text);font-size:12px}.d5tf .p{text-align:center;font-weight:850;font-size:10px;padding:4px 0;border-radius:6px;border:1px solid var(--line)}.d5tf .p.up{background:#20c99722;border-color:#20c99766}.d5tf .p.down{background:#ef647822;border-color:#ef647866}.d5tf small{font-size:10px;line-height:1.4}.d5tf em{font-style:normal;font-weight:700}
 </style>
 </head>
 <body>
@@ -348,6 +349,7 @@ else if(O===-1){if(P===1)m=5;else if(P===-1)m=6}
 const ar=v=>v>0?'▲':v<0?'▼':'↔',R=m?DEC[m-1]:null;
 let res=R?R[2]:O===null?'OI no disponible':O===0?'OI plano · sin señal':'Sin coincidencia con la tabla',rc=R?R[3]:'flat',lg=R&&R[4]?`<span class="dleg ${R[5]}">${R[4]}</span>`:'';
 let hl='';if(ivF==='5m'&&typeof D5!=='undefined'&&D5.hi!=null){const px=C[b].c,pf=px>=100?2:4;const rg=D5.hi-D5.lo,pos=rg>0?Math.max(0,Math.min(100,(px-D5.lo)/rg*100)):50;hl=`<div class="d5hl"><span class="hi">Máx 1D<b>${money(D5.hi,pf)}</b><i>${pctTxt(D5.hi/px-1)}</i></span><span class="now">Actual<b>${money(px,pf)}</b><i>${pos.toFixed(0)}% del rango</i></span><span class="lo">Mín 1D<b>${money(D5.lo,pf)}</b><i>${pctTxt(D5.lo/px-1)}</i></span></div>`}
+let tfh='';if(ivF==='5m'&&typeof D5!=='undefined'&&D5.tf){const row=v=>{const t=D5.tf[v];if(!t)return'';const dr=t.pw>t.pt?1:t.pw<-t.pt?-1:0,cl=dr>0?'up':dr<0?'down':'flat',lab=dr>0?'ALCISTA':dr<0?'BAJISTA':'LATERAL',nm=v==='1d'?'1D':v;return`<div class="r"><b>${nm}</b><span class="p ${cl}">${lab}</span><small>Viene de ${dr>0?'un movimiento alcista':dr<0?'un movimiento bajista':'un rango lateral'} · últimas ${t.k} velas ${pctTxt(t.pw)} · vela anterior <em class="${t.pl>=0?'up':'down'}">${pctTxt(t.pl)}</em></small></div>`};tfh=`<div class="d5tf">${row('1d')+row('4h')+row('1h')}</div>`}
 let ex='';
 if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F=d5Filters(C,d),pf=F.px>=100?2:4,chip=(ok,t)=>`<span class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}</span>`;
  const e15=(typeof D5!=='undefined'&&D5.e15!=null)?D5.e15:null,f15=e15==null?null:(d>0?F.px>e15:F.px<e15);
@@ -357,7 +359,7 @@ if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F
  else{res='Flujo '+nm+' · esperar EMA 20 + RSI';rc='warn'}
  ex=`<div class="d5f">${chip(F.f1,'EMA 200 5m '+(d>0?'precio encima':'precio debajo'))}${f15==null?'<span class="no">– EMA 200 15m sin datos</span>':chip(f15,'EMA 200 15m '+(d>0?'precio encima':'precio debajo'))}${chip(F.f2,'Retroceso a EMA 20 tras impulso')}${chip(F.f3,'RSI '+(F.rsi==null?'--':F.rsi.toFixed(0))+(F.rOk?' sale de '+(d>0?'sobreventa':'sobrecompra'):' sin salida')+' + rechazo '+(F.rej?'sí':'no'))}</div><div class="d5sl">Stop Loss (1.5×ATR): <b>${money(F.sl,pf)}</b> · ${(F.slp*100).toFixed(2)}% del precio</div>`}
 decAlert('d1','Decisión OI + CVD + Precio',state.coin,iv,res,res,rc,O===null||!!ivF);
-const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI + ATR':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${hl}${ex}`;
+const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI + ATR':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${hl}${tfh}${ex}`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
 function renderDecision2(){const el=$('decTab2');if(!el)return;const C=state.candles,N=C.length;if(N<30)return;
 const iv=state.interval,k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
@@ -701,9 +703,15 @@ if(state.oiLvl){let prev=null;for(let i=0;i<N;i++){let v=state.oiLvl.get(C[i].t)
 renderDecision(C,cvdL,oiL);renderDecision2()}catch{}}
 setInterval(decPoll,5000);
 /* ===== Decisión OI + CVD + Precio fija en 5 minutos (no cambia con la temporalidad del gráfico) ===== */
-const D5={busy:false,e15:null,hi:null,lo:null};
+const D5={busy:false,e15:null,hi:null,lo:null,tf:null,tfT:0,tfCoin:null};
+async function d5Tf(coin){const base='https://fapi.binance.com',out={};
+await Promise.all([['1d',7],['4h',10],['1h',12]].map(async([iv,k])=>{try{const kl=await get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=${k+3}`);
+const c=kl.slice(0,-1).map(x=>({o:+x[1],c:+x[4]})),b=c.length-1,a=Math.max(0,b-k);if(b<1)return;
+out[iv]={k:b-a,pw:c[b].c/c[a].c-1,pl:c[b].c/c[b].o-1,pt:(THR[iv]||THR['15m'])[0]}}catch{}}));return out}
 async function d5Poll(){if(D5.busy)return;D5.busy=true;const coin=state.coin;try{const base='https://fapi.binance.com',[kl,oh,k15]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=5m&limit=500`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=5m&limit=100`).catch(()=>[]),get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=15m&limit=500`).catch(()=>null)]);if(coin!==state.coin)return;
 D5.e15=(k15&&k15.length>=210)?d5Ema(k15.map(x=>({c:+x[4]})),200).pop():null;
+if(D5.tfCoin!==coin){D5.tf=null;D5.tfCoin=coin;D5.tfT=0}
+if(Date.now()-D5.tfT>6e4){D5.tfT=Date.now();const t=await d5Tf(coin);if(coin!==state.coin)return;if(Object.keys(t).length)D5.tf=t}
 const m=3e5,C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],tb:+x[9]})),lv=new Map(oh.map(x=>[Math.floor(+x.timestamp/m)*m,+x.sumOpenInterestValue])),N=C.length,cvdL=new Array(N),oiL=new Array(N).fill(null);let cum=0,prev=null;
 for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum;let v=lv.get(c.t);if(v===undefined)v=prev;if(i===N-1&&state.oi&&state.price)v=state.oi*state.price;oiL[i]=v;if(v!=null)prev=v}
 {const w=C.slice(-288);D5.hi=Math.max(...w.map(x=>x.h));D5.lo=Math.min(...w.map(x=>x.l))}
