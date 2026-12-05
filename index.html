@@ -707,7 +707,7 @@ const act=raw.filter(z=>{for(let j=z.from+1;j<N;j++){if(z.d>0?C[j].c<z.lo:C[j].c
 return znPick(act,ZN.max)}
 async function znPoll(){if(ZN.busy)return;ZN.busy=true;ZN.last=Date.now();const coin=state.coin;try{const u=i=>`https://fapi.binance.com/fapi/v1/klines?symbol=${bs(coin)}&interval=${i}&limit=1000`;const[a,b]=await Promise.all([get(u('1m')),get(u('3m'))]);if(coin!==state.coin)return;const now=Date.now(),cv=(r,iv)=>r.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).filter(c=>c.t+iv<=now);ZN.z=[...znOB(cv(a,6e4)),...znSD(cv(b,18e4))];ZN.coin=coin;scheduleDraw()}catch(e){}finally{ZN.busy=false}}
 function drawZN(ctx,a){if(ZN.coin!==state.coin||!ZN.z.length||(!ZN.ob&&!ZN.m3))return;const{left,hr,top,plotH,min,max,y,t0,iv,colW,tEnd}=a;
-ctx.save();ctx.beginPath();ctx.rect(left,top,hr-left,plotH);ctx.clip();ctx.font='bold 11px system-ui';ctx.textAlign='center';
+ctx.save();ctx.beginPath();ctx.rect(left,top,hr-left,plotH);ctx.clip();ctx.font='bold 9px system-ui';ctx.textAlign='center';
 for(const z of ZN.z){if(!(z.k==='ob'?ZN.ob:ZN.m3)||z.t>=tEnd||z.hi<min||z.lo>max)continue;
 const x0=(left+hr)/2;
 const y1=y(z.hi),y2=y(z.lo),yt=Math.min(y1,y2),h=Math.max(3,Math.abs(y2-y1));
@@ -715,7 +715,7 @@ const sell=z.d<0,m3=z.k==='m3',rgb=sell?'255,70,90':(m3?'32,201,151':'70,120,255
 ctx.fillStyle=`rgba(${rgb},.17)`;ctx.fillRect(x0,yt,hr-x0,h);
 ctx.strokeStyle=`rgba(${rgb},.65)`;ctx.lineWidth=1;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x0,yt+.5);ctx.lineTo(hr,yt+.5);ctx.moveTo(x0,yt+h-.5);ctx.lineTo(hr,yt+h-.5);ctx.stroke();
 if(m3){ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(x0,yt+h/2);ctx.lineTo(hr,yt+h/2);ctx.stroke();ctx.setLineDash([])}
-const ly=h>=14?yt+h/2+4:yt-4,lx=(x0+hr)/2,tw=ctx.measureText(lab).width+10;ctx.fillStyle='rgba(8,5,25,.72)';ctx.fillRect(lx-tw/2,ly-11,tw,15);ctx.fillStyle=txt;ctx.fillText(lab,lx,ly)}
+const ly=h>=12?yt+h/2+3:yt-3,lx=(x0+hr)/2,tw=ctx.measureText(lab).width+8;ctx.fillStyle='rgba(8,5,25,.72)';ctx.fillRect(lx-tw/2,ly-9,tw,12);ctx.fillStyle=txt;ctx.fillText(lab,lx,ly)}
 ctx.restore();ctx.font='10px system-ui';ctx.textAlign='left'}
 function bindZN(){const b=document.querySelectorAll('#znSel button'),mark=()=>b.forEach(x=>x.classList.toggle('active',!!ZN[x.dataset.z]));b.forEach(x=>x.onclick=()=>{ZN[x.dataset.z]=!ZN[x.dataset.z];localStorage.setItem('mll-html-zn'+x.dataset.z,String(ZN[x.dataset.z]));mark();scheduleDraw()});mark();znPoll();setInterval(()=>{if(document.hidden)return;if(ZN.coin!==state.coin||Date.now()-ZN.last>20000)znPoll()},3000)}
 
