@@ -507,9 +507,9 @@ let mx=0;for(let k=0;k<R;k++)mx=Math.max(mx,bu[k]+se[k]);if(!(mx>0))return;
 const L=Math.min(150,heatW*.3),rh=Math.max(1.5,sd/(max-min)*plotH-.6),pk=Math.floor((r.poc-min)/sd);
 for(let k=0;k<R;k++){const t=bu[k]+se[k];if(!(t>0))continue;const len=Math.max(1,t/mx*L),ls=se[k]/t*len,yy=y(min+(k+1)*sd);ctx.fillStyle='rgba(239,100,120,.55)';ctx.fillRect(left,yy,ls,rh);ctx.fillStyle='rgba(32,201,151,.55)';ctx.fillRect(left+ls,yy,len-ls,rh);if(k===pk){ctx.strokeStyle='rgba(217,107,255,.95)';ctx.lineWidth=1.2;ctx.strokeRect(left+.5,yy-.5,len,rh+1)}}
 return}
-const line=(p,col,dash,w,lbl)=>{if(p>max){ctx.font='bold 9.5px system-ui';ctx.textAlign='left';ctx.fillStyle=col;ctx.fillText('▲ '+lbl,left+5,top+22);return}if(p<min){ctx.font='bold 9.5px system-ui';ctx.textAlign='left';ctx.fillStyle=col;ctx.fillText('▼ '+lbl,left+5,top+plotH-16);return}
+const line=(p,col,dash,w,lbl)=>{if(p>max){ctx.font='bold 9.5px system-ui';ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText('▲ '+lbl,(left+hr)/2,top+22);return}if(p<min){ctx.font='bold 9.5px system-ui';ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText('▼ '+lbl,(left+hr)/2,top+plotH-16);return}
 const yy=y(p);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(hr,yy);ctx.stroke();ctx.restore();
-ctx.font='bold 9.5px system-ui';ctx.textAlign='left';const tw=ctx.measureText(lbl).width+6;ctx.fillStyle='rgba(8,5,25,.8)';ctx.fillRect(left+2,yy-11,tw,11);ctx.fillStyle=col;ctx.fillText(lbl,left+5,yy-2.5)};
+ctx.font='bold 9.5px system-ui';ctx.textAlign='center';const tw=ctx.measureText(lbl).width+6,cx=(left+hr)/2;ctx.fillStyle='rgba(8,5,25,.8)';ctx.fillRect(cx-tw/2,yy-11,tw,11);ctx.fillStyle=col;ctx.fillText(lbl,cx,yy-2.5)};
 for(const p of r.lvn)if(p>=min&&p<=max)line(p,'rgba(255,160,70,.75)',[2,4],1,'LVN');
 for(const p of r.hvn)if(p>=min&&p<=max)line(p,'rgba(190,200,230,.7)',[2,4],1,'HVN');
 line(r.vah,'#4cc9f0',[5,4],1,'VAH $'+vpF(r.vah));line(r.val,'#4cc9f0',[5,4],1,'VAL $'+vpF(r.val));
@@ -709,7 +709,7 @@ async function znPoll(){if(ZN.busy)return;ZN.busy=true;ZN.last=Date.now();const 
 function drawZN(ctx,a){if(ZN.coin!==state.coin||!ZN.z.length||(!ZN.ob&&!ZN.m3))return;const{left,hr,top,plotH,min,max,y,t0,iv,colW,tEnd}=a;
 ctx.save();ctx.beginPath();ctx.rect(left,top,hr-left,plotH);ctx.clip();ctx.font='bold 11px system-ui';ctx.textAlign='center';
 for(const z of ZN.z){if(!(z.k==='ob'?ZN.ob:ZN.m3)||z.t>=tEnd||z.hi<min||z.lo>max)continue;
-const x0=left;
+const x0=(left+hr)/2;
 const y1=y(z.hi),y2=y(z.lo),yt=Math.min(y1,y2),h=Math.max(3,Math.abs(y2-y1));
 const sell=z.d<0,m3=z.k==='m3',rgb=sell?'255,70,90':(m3?'32,201,151':'70,120,255'),txt=sell?'#ff6b7d':(m3?'#3ee0b0':'#7da6ff'),lab=m3?(sell?'M3 SELL':'M3 BUY'):'OB M1';
 ctx.fillStyle=`rgba(${rgb},.17)`;ctx.fillRect(x0,yt,hr-x0,h);
