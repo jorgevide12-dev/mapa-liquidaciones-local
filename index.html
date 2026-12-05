@@ -101,6 +101,7 @@
 .d5hl{display:flex;gap:6px;margin-top:9px}.d5hl span{flex:1;background:#111d2e;border-radius:8px;padding:7px 8px;font-size:10px;color:var(--muted)}.d5hl b{display:block;font-size:13px;margin-top:2px;color:var(--text)}.d5hl i{display:block;font-style:normal;font-size:10px;margin-top:1px}
 .d5hl span.hi{background:#20c99722;border:1px solid var(--green);color:var(--green)}.d5hl span.lo{background:#ef647822;border:1px solid var(--red);color:var(--red)}.d5hl span.now{border:1px solid var(--line);text-align:center}.d5hl span.hi,.d5hl span.lo{text-align:center}
 .d5tf{display:grid;gap:6px;margin-top:9px}.d5tf .r{display:grid;grid-template-columns:30px 74px 1fr;align-items:center;gap:8px;background:#111d2e;border-radius:8px;padding:7px 8px;font-size:10px;color:var(--muted)}.d5tf .r b{color:var(--text);font-size:12px}.d5tf .p{text-align:center;font-weight:850;font-size:10px;padding:4px 0;border-radius:6px;border:1px solid var(--line)}.d5tf .p.up{background:#20c99722;border-color:#20c99766}.d5tf .p.down{background:#ef647822;border-color:#ef647866}.d5tf small{font-size:10px;line-height:1.4}.d5tf em{font-style:normal;font-weight:700}
+.heatbox.cur canvas{touch-action:none;cursor:crosshair}#curBtn.on{background:#d9912d;color:#151b25;border-color:#d9912d}
 </style>
 </head>
 <body>
@@ -110,8 +111,8 @@
 <nav class="vnav"><a href="#herramientas">Herramientas, alertas y bitácora ›</a> <a href="#elliott">Elliott PRO ›</a></nav>
 <section class="head"><div class="eyebrow">TERMINAL DE MERCADO · HTML5</div><h1>Mapa de liquidaciones</h1><p>Precio, derivados, liquidez visible y eventos de liquidación observados en Binance Futures.</p></section>
 <div class="toolbar"><select id="coin" class="select" aria-label="Criptomoneda"></select><div class="intervals" id="intervals"><button data-i="5m">5m</button><button data-i="15m" class="active">15m</button><button data-i="1h">1h</button><button data-i="4h">4h</button><button data-i="1d">1D</button></div></div>
-<section class="panel heatpanel"><div class="panel-title"><div><h2>Mapa de calor de liquidaciones estimadas</h2><div class="sub">Futuros · <span id="chartSymbol">BTCUSDT</span> · arrastra para mover · pellizca para acercar · doble toque para volver</div></div><span class="tag" id="chartState">CARGANDO</span></div>
-<div class="hctl"><div class="chips" id="exch"><button data-x="all">Todos</button><button data-x="binance">Binance</button><button data-x="bybit">Bybit</button><button data-x="okx">OKX</button></div><div class="chips" id="presets"><button data-p="all">Todo</button><button data-p="scalp">Scalping</button><button data-p="day">Day trading</button></div><div class="chips" id="znSel"><button data-z="ob">OB M1</button><button data-z="m3">M3</button></div><label class="intens">Intensidad<input id="intensity" type="range" min="0" max="100" value="37"><b id="intensityLabel">37%</b></label><button id="resetView" class="btn" style="padding:7px 10px">Ahora</button></div><div id="exShare" class="exshare" style="display:none"></div>
+<section class="panel heatpanel"><div class="panel-title"><div><h2>Mapa de calor de liquidaciones estimadas</h2><div class="sub">Futuros · <span id="chartSymbol">BTCUSDT</span> · arrastra para mover · pellizca para acercar · doble toque para volver · 🎯 Cursor: toca = precio de un punto, arrastra = área</div></div><span class="tag" id="chartState">CARGANDO</span></div>
+<div class="hctl"><div class="chips" id="exch"><button data-x="all">Todos</button><button data-x="binance">Binance</button><button data-x="bybit">Bybit</button><button data-x="okx">OKX</button></div><div class="chips" id="presets"><button data-p="all">Todo</button><button data-p="scalp">Scalping</button><button data-p="day">Day trading</button></div><div class="chips" id="znSel"><button data-z="ob">OB M1</button><button data-z="m3">M3</button></div><label class="intens">Intensidad<input id="intensity" type="range" min="0" max="100" value="37"><b id="intensityLabel">37%</b></label><button id="curBtn" class="btn" style="padding:7px 10px">🎯 Cursor</button><button id="curClr" class="btn" style="padding:7px 10px;display:none">✕</button><button id="resetView" class="btn" style="padding:7px 10px">Ahora</button></div><div id="exShare" class="exshare" style="display:none"></div>
 <div class="heatbox"><canvas id="chart"></canvas></div><div class="legend"><span>Densidad estimada: baja<span class="grad"></span>alta</span><span><i style="background:#2fbe64"></i>Perfil: SHORT (arriba) · <i style="background:#f0463e"></i>LONG (abajo)</span><span><i style="background:#7dff6b"></i>▲ impulso alcista · <i style="background:#ff9a3c"></i>▼ impulso bajista</span><span><i style="background:#ff465a"></i>OB M1 venta / M3 SELL · <i style="background:#4678ff"></i>OB M1 compra · <i style="background:#20c997"></i>M3 BUY</span><span><i style="background:#d96bff"></i>POC · <i style="background:#4cc9f0"></i>VAH/VAL</span></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="subbox"><canvas id="rsiC"></canvas></div><div class="subbox"><canvas id="obvC"></canvas></div><div class="vcap">VEREDICTO EN CADA TEMPORALIDAD · independiente del gráfico</div><div class="vmon" id="vStatus"></div><div id="vPlan"></div><div class="dec" id="decTab"></div><div class="dec" id="decTab2"></div><div class="dec" id="decTab5"></div>
 <div class="chpro" id="chochBox"></div><section class="panel"><div class="panel-title"><div><h2>Perfil de liquidez visible</h2><div class="sub">Órdenes límite del libro agrupadas por distancia</div></div><span class="tag">ORDER BOOK</span></div><div id="obSig" class="sigs"></div><div id="book" class="rows"><div class="empty">Cargando profundidad del libro…</div></div><p class="fine"><span id="bookNote"></span> Las órdenes visibles pueden cancelarse o cambiar. No son posiciones apalancadas ni niveles confirmados de liquidación.</p></section><div class="verdict" id="vpBox"></div></section>
 <section class="grid">
@@ -548,6 +549,53 @@ const z=rng*A.closePct;let d=0;if(c.c>c.o&&c.c>=c.h-z)d=1;else if(c.c<c.o&&c.c<=
 if(A.useBB){let m=0;for(let k=0;k<A.bbP;k++)m+=C[i-k].c;m/=A.bbP;let v=0;for(let k=0;k<A.bbP;k++)v+=(C[i-k].c-m)**2;const sd=Math.sqrt(v/A.bbP);if(d>0&&!(c.c>m+A.bbDev*sd))continue;if(d<0&&!(c.c<m-A.bbDev*sd))continue}
 F[i]=d}return F}
 function checkImpulse(){if(!state.enabled)return;const C=state.candles,N=C.length;if(N<30)return;const d=impFlags(C)[N-1];if(!d)return;const key=state.coin+'-'+state.interval+'-'+C[N-1].t+'-'+d;if(state.lastImp===key)return;state.lastImp=key;const msg=`${state.coin} ${state.interval}: IMPULSO ${d>0?'ALCISTA ▲':'BAJISTA ▼'}`;toast(msg,5000);notifyLocal(msg,key)}
+
+/* ===== Cursor / selección de precio en el mapa ===== */
+const CUR={mode:false,pin:false,drag:false,id:null,a:null,b:null};
+function curXY(t,p){const L=state.layout;return{x:L.left+((t-L.t0)/L.iv+.5)*L.colW,y:L.top+(L.max-p)/(L.max-L.min)*L.plotH}}
+function curPt(cx,cy){const L=state.layout;if(!L||!L.plotH)return null;const x=Math.min(Math.max(cx,L.left),L.left+L.heatW),y=Math.min(Math.max(cy,L.top),L.top+L.plotH);return{t:L.t0+((x-L.left)/L.colW-.5)*L.iv,p:L.max-(y-L.top)/L.plotH*(L.max-L.min)}}
+function curRel(e){const r=e.currentTarget.getBoundingClientRect();return curPt(e.clientX-r.left,e.clientY-r.top)}
+function curDown(e){if(!CUR.mode||e.currentTarget.id!=='chart')return false;const pt=curRel(e);if(!pt)return true;CUR.a=pt;CUR.b=null;CUR.pin=true;CUR.drag=true;CUR.id=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}$('curClr').style.display='';scheduleDraw();return true}
+function curMove(e){if(!CUR.mode||e.currentTarget.id!=='chart')return false;if(CUR.drag&&e.pointerId===CUR.id){CUR.b=curRel(e);scheduleDraw}else if(e.pointerType==='mouse'&&!CUR.pin){CUR.a=curRel(e);CUR.b=null;scheduleDraw()}return true}
+function curUp(e){if(!CUR.mode||e.currentTarget.id!=='chart')return false;if(CUR.drag&&e.pointerId===CUR.id){CUR.drag=false;if(CUR.b){const A=curXY(CUR.a.t,CUR.a.p),B=curXY(CUR.b.t,CUR.b.p);if(Math.abs(A.x-B.x)<=6&&Math.abs(A.y-B.y)<=6)CUR.b=null}scheduleDraw()}return true}
+function curClear(){CUR.a=CUR.b=null;CUR.pin=false;CUR.drag=false;$('curClr').style.display='none';scheduleDraw()}
+$('curBtn').onclick=()=>{CUR.mode=!CUR.mode;$('curBtn').classList.toggle('on',CUR.mode);$('chart').parentNode.classList.toggle('cur',CUR.mode);if(!CUR.mode)curClear();else scheduleDraw()};
+$('curClr').onclick=curClear;
+function drawCursor(ctx,W,H,px){
+const L=state.layout,a=CUR.a;if(!CUR.mode||!L||!a||!L.plotH)return;
+const fm=x=>x>=1e9?(x/1e9).toFixed(2)+'B':x>=1e6?(x/1e6).toFixed(2)+'M':x>=1e3?(x/1e3).toFixed(0)+'K':Math.round(x)+'',pd=px<100?3:1,mp=p=>money(p,pd);
+const ft=t=>new Date(t).toLocaleString('es',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+const C=state.candles,b=CUR.b||a,A=curXY(a.t,a.p),B=curXY(b.t,b.p),area=!!CUR.b&&(Math.abs(A.x-B.x)>6||Math.abs(A.y-B.y)>6);
+const xr=L.left+L.heatW,yb=L.top+L.plotH,P=area?B:A;
+ctx.save();ctx.beginPath();ctx.rect(L.left,L.top,L.heatW,L.plotH);ctx.clip();
+if(area){const rx=Math.min(A.x,B.x),ry=Math.min(A.y,B.y),rw=Math.abs(A.x-B.x),rh=Math.abs(A.y-B.y);ctx.fillStyle='rgba(243,173,67,.15)';ctx.fillRect(rx,ry,rw,rh);ctx.strokeStyle='#f3ad43';ctx.lineWidth=1.2;ctx.setLineDash([5,3]);ctx.strokeRect(rx,ry,rw,rh);ctx.setLineDash([])}
+ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(L.left,P.y);ctx.lineTo(xr,P.y);ctx.moveTo(P.x,L.top);ctx.lineTo(P.x,yb);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(A.x,A.y,3,0,7);ctx.fill();if(area){ctx.beginPath();ctx.arc(B.x,B.y,3,0,7);ctx.fill()}
+ctx.restore();
+// etiquetas de precio en el eje
+ctx.font='bold 10px system-ui';ctx.textAlign='left';
+const tag=(p,y,bg)=>{if(y<L.top-2||y>yb+2)return;ctx.fillStyle=bg;ctx.fillRect(xr+1,y-8,47,16);ctx.fillStyle='#111';ctx.fillText(mp(p),xr+3,y+3)};
+if(area){tag(a.p,A.y,'#f3ad43');tag(b.p,B.y,'#ffd17d')}else tag(a.p,A.y,'#ffffff');
+// etiqueta de hora
+{const tx=ft(P.x===A.x?a.t:b.t),tw=ctx.measureText(tx).width+10,bx=Math.min(Math.max(P.x-tw/2,L.left),xr-tw);if(P.x>=L.left&&P.x<=xr){ctx.fillStyle='#ffffff';ctx.fillRect(bx,yb+3,tw,15);ctx.fillStyle='#111';ctx.textAlign='left';ctx.fillText(tx,bx+5,yb+14)}}
+// datos
+const idxOf=t=>Math.min(L.end-1,Math.max(L.start,Math.round(L.start+(t-L.t0)/L.iv)));
+const ia=idxOf(a.t),ib=idxOf(b.t),lines=[];
+if(!area){const c=C[ia],p=a.p,d=p-px,pc=(p/px-1)*100,col=Math.min(L.count-1,Math.max(0,ia-L.start)),r=Math.min(L.rows-1,Math.max(0,Math.floor((p-L.min)/L.bin))),v=L.grid[col*L.rows+r]||0;
+lines.push(['Precio',mp(p),'#fff']);lines.push(['vs actual',(d>=0?'+':'')+mp(d)+'  ('+(pc>=0?'+':'')+pc.toFixed(2)+'%)',d>=0?'#2ee6a8':'#ff5a72']);lines.push(['Vela',ft(c.t),'#cfd8e8']);lines.push(['A / M / m / C',mp(c.o)+' / '+mp(c.h)+' / '+mp(c.l)+' / '+mp(c.c),'#cfd8e8']);
+lines.push(['Liq. est. celda',v>0?'$'+fm(v)+(L.gmax?' · '+Math.round(Math.min(999,v/L.gmax*100))+'%':''):'sin densidad',v>0?(p>px?'#2fbe64':'#f0463e'):'#8493aa'])}
+else{const hi=Math.max(a.p,b.p),lo=Math.min(a.p,b.p),lo2=Math.min(ia,ib),hi2=Math.max(ia,ib),n=hi2-lo2+1;let sS=0,sL=0,ch=-Infinity,cl=Infinity;
+for(let i=lo2;i<=hi2;i++){ch=Math.max(ch,C[i].h);cl=Math.min(cl,C[i].l)}
+if(state.heat)for(const lv of state.heat){if(lv.p<lo||lv.p>hi||lv.i0>hi2||lv.i1<lo2)continue;if(lv.p>px)sS+=lv.w;else sL+=lv.w}
+const t1=Math.min(a.t,b.t),t2=Math.max(a.t,b.t);
+lines.push(['Zona',mp(hi)+'  →  '+mp(lo),'#fff']);lines.push(['Rango',mp(hi-lo)+'  ('+((hi/lo-1)*100).toFixed(2)+'%)','#ffd17d']);lines.push(['Centro',mp((hi+lo)/2),'#cfd8e8']);lines.push(['Velas',n+' · '+ft(t1)+' → '+ft(t2),'#cfd8e8']);
+lines.push(['Máx / Mín velas',mp(ch)+' / '+mp(cl),'#cfd8e8']);lines.push(['Liq. est. SHORT',sS>0?'$'+fm(sS):'—','#2fbe64']);lines.push(['Liq. est. LONG',sL>0?'$'+fm(sL):'—','#f0463e'])}
+// tarjeta
+ctx.font='10px system-ui';const lw=Math.max(...lines.map(l=>ctx.measureText(l[0]).width)),vw=Math.max(...lines.map(l=>ctx.measureText(l[1]).width)),cw=lw+vw+26,ch2=lines.length*15+10;
+const onLeft=P.x>L.left+L.heatW*.5,cx=onLeft?L.left+6:xr-cw-6,cy=L.top+6;
+ctx.fillStyle='rgba(8,13,24,.9)';ctx.fillRect(cx,cy,cw,ch2);ctx.strokeStyle='#f3ad43';ctx.lineWidth=1;ctx.strokeRect(cx+.5,cy+.5,cw-1,ch2-1);
+lines.forEach((l,i)=>{const yy=cy+16+i*15;ctx.textAlign='left';ctx.fillStyle='#8493aa';ctx.font='10px system-ui';ctx.fillText(l[0],cx+8,yy);ctx.textAlign='right';ctx.fillStyle=l[2];ctx.font='bold 10px system-ui';ctx.fillText(l[1],cx+cw-8,yy)});
+ctx.textAlign='left';ctx.font='10px system-ui'}
 function drawChart(){
 const cv=$('chart'),ctx=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
 if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr))}
@@ -565,6 +613,7 @@ const y=p=>top+(max-p)/(max-min)*plotH;
 const rows=Math.round(Math.min(80,Math.max(20,(max-min)/(px*.0007)))),bin=(max-min)/rows,rowH=plotH/rows;
 const grid=new Float32Array(count*rows),useEx=state.exch==='all',gx=useEx?[new Float32Array(count*rows),new Float32Array(count*rows),new Float32Array(count*rows)]:null;let gmax=0;
 if(state.heat){for(const lv of state.heat){if(lv.i0>=end||lv.i1<start)continue;const r=Math.floor((lv.p-min)/bin);if(r<0||r>=rows)continue;const a=Math.max(lv.i0,start)-start,b=Math.min(lv.i1,end-1)-start;for(let c=a;c<=b;c++){const kk=c*rows+r;grid[kk]+=lv.w;if(useEx&&lv.sh){gx[0][kk]+=lv.w*lv.sh[0];gx[1][kk]+=lv.w*lv.sh[1];gx[2][kk]+=lv.w*lv.sh[2]}}}const nz=[];for(let k=0;k<grid.length;k++)if(grid[k]>0)nz.push(grid[k]);if(nz.length){const sd=Float32Array.from(nz).sort();gmax=sd[Math.min(sd.length-1,Math.floor(sd.length*.97))]}}
+Object.assign(state.layout,{left,top,plotH,heatW,min,max,rows,bin,grid,gmax,start,end,count,t0:C[start].t,iv});
 const thr=gmax*state.intensity/100,rng=(gmax-thr)||1;{let S=null;if(useEx&&state.heat){S=[0,0,0];for(let k=0;k<grid.length;k++){S[0]+=gx[0][k];S[1]+=gx[1][k];S[2]+=gx[2][k]}}updateShare(S)}
 for(let c=0;c<count;c++){const x=left+c*colW;for(let r=0;r<rows;r++){const v=grid[c*rows+r];if(v<=0||v<thr)continue;const n=Math.pow(Math.min(1,(v-thr)/rng),.8);ctx.fillStyle=LUT[(n*63)|0];ctx.fillRect(x,top+(rows-1-r)*rowH,colW+.6,rowH+.6)}}
 const hx=left+heatW,hr=hx+histW;
@@ -589,13 +638,14 @@ if(end===N){const rem=Math.max(0,Math.floor((C[N-1].t+iv-Date.now())/1000)),hh=M
 const k=Math.max(1,Math.ceil(72/colW));ctx.textAlign='center';ctx.fillStyle='#8f84b8';
 for(let i=start;i<end;i++){if(Math.round(C[i].t/iv)%k)continue;const x=left+(i-start+.5)*colW,d=new Date(C[i].t);ctx.fillText((d.getHours()===0&&d.getMinutes()===0)?String(d.getDate()):String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),x,H-7)}
 drawSubs(start,end,count,colW,left,hr);drawRSI(start,end,colW,left,hr);drawOBV(start,end,count,colW,left,hr);renderDecision2();renderObSig();
+drawCursor(ctx,W,H,px);
 const lc=C[end-1],chg=(lc.c/lc.o-1)*100,sg=(chg>=0?'+':'')+chg.toFixed(2)+'%';ctx.textAlign='left';ctx.fillStyle='#8f84b8';
 ctx.fillText(W<460?`${state.coin} · ${state.interval}  C ${money(lc.c,1)} (${sg})`:`${state.coin} · ${state.interval}  A ${money(lc.o,1)}  Máx ${money(lc.h,1)}  Mín ${money(lc.l,1)}  C ${money(lc.c,1)} (${sg})`,6,12)}
 function bindHeat(){const cvs=[$('chart'),$('oiC'),$('cvdC'),$('rsiC'),$('obvC')],cv={addEventListener:(t,f,o)=>cvs.forEach(c=>c.addEventListener(t,f,o))},P=new Map();let drag=null,pinch=null;
 const begin=()=>{const a=[...P.values()];if(a.length===1){drag={x:a[0].x,off:state.view.offset};pinch=null}else if(a.length>=2){pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,n:state.view.count};drag=null}else{drag=null;pinch=null}};
-cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}begin()});
-cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...P.values()];if(a.length>=2&&pinch){state.view.count=pinch.n*pinch.d/(Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1)}else if(a.length===1&&drag){state.view.offset=drag.off+(a[0].x-drag.x)/(state.layout?state.layout.colW:6)}scheduleDraw()});
-const up=e=>{P.delete(e.pointerId);begin()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerdown',e=>{if(curDown(e))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}begin()});
+cv.addEventListener('pointermove',e=>{if(curMove(e))return;if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...P.values()];if(a.length>=2&&pinch){state.view.count=pinch.n*pinch.d/(Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1)}else if(a.length===1&&drag){state.view.offset=drag.off+(a[0].x-drag.x)/(state.layout?state.layout.colW:6)}scheduleDraw()});
+const up=e=>{if(curUp(e))return;P.delete(e.pointerId);begin()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();state.view.count*=e.deltaY>0?1.12:.89;scheduleDraw()},{passive:false});
 const reset=()=>{state.view.offset=0;state.view.count=110;scheduleDraw()};cv.addEventListener('dblclick',reset);$('resetView').onclick=reset;
 const pb=document.querySelectorAll('#presets button');pb.forEach(b=>{b.classList.toggle('active',b.dataset.p===state.preset);b.onclick=()=>{state.preset=b.dataset.p;localStorage.setItem('mll-html-preset',state.preset);pb.forEach(x=>x.classList.toggle('active',x===b));vPlanLast=null;vPlanPend=null;renderVAll();computeHeat();scheduleDraw()}});
