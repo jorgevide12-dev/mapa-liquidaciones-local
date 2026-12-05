@@ -556,7 +556,7 @@ const C=state.candles,N=C.length;
 if(N<2){ctx.fillStyle='#8f84b8';ctx.font='12px system-ui';ctx.textAlign='left';ctx.fillText('Cargando velas…',12,26);return}
 const V=state.view;V.count=Math.round(Math.min(Math.max(V.count,30),Math.min(300,N)));V.offset=Math.round(Math.min(Math.max(V.offset,0),N-V.count));
 const count=V.count,end=N-V.offset,start=end-count,iv=IV[state.interval];
-const axisW=48,hw=Math.round(Math.min(130,Math.max(64,W*.25))),histW=0,left=2,top=18,bot=22,heatW=W-axisW-histW-left,plotH=H-top-bot,colW=heatW/(count+2);
+const axisW=48,hw=Math.round(Math.min(130,Math.max(64,W*.25))),histW=0,left=2,top=18,bot=22,heatW=W-axisW-histW-left,plotH=H-top-bot,colW=heatW/(count+4);
 state.layout={colW};
 let lo=Infinity,hi=-Infinity;for(let i=start;i<end;i++){lo=Math.min(lo,C[i].l);hi=Math.max(hi,C[i].h)}
 const px=state.price||C[N-1].c;lo=Math.min(lo,px);hi=Math.max(hi,px);
@@ -709,7 +709,7 @@ async function znPoll(){if(ZN.busy)return;ZN.busy=true;ZN.last=Date.now();const 
 function drawZN(ctx,a){if(ZN.coin!==state.coin||!ZN.z.length||(!ZN.ob&&!ZN.m3))return;const{left,hr,top,plotH,min,max,y,t0,iv,colW,tEnd}=a;
 ctx.save();ctx.beginPath();ctx.rect(left,top,hr-left,plotH);ctx.clip();ctx.font='bold 9px system-ui';ctx.textAlign='center';
 for(const z of ZN.z){if(!(z.k==='ob'?ZN.ob:ZN.m3)||z.t>=tEnd||z.hi<min||z.lo>max)continue;
-const x0=(left+hr)/2;
+const x0=left+(hr-left)*.6;
 const y1=y(z.hi),y2=y(z.lo),yt=Math.min(y1,y2),h=Math.max(3,Math.abs(y2-y1));
 const sell=z.d<0,m3=z.k==='m3',rgb=sell?'255,70,90':(m3?'32,201,151':'70,120,255'),txt=sell?'#ff6b7d':(m3?'#3ee0b0':'#7da6ff'),lab=m3?(sell?'M3 SELL':'M3 BUY'):'OB M1';
 ctx.fillStyle=`rgba(${rgb},.17)`;ctx.fillRect(x0,yt,hr-x0,h);
