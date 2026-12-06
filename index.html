@@ -175,7 +175,7 @@
  <p class="ellmuted">La puntuación mide cumplimiento estructural y proximidad a relaciones Fibonacci; no es una probabilidad estadística de éxito. Las ondas de Elliott admiten más de un conteo válido. Diagonales: 4 variantes (inicial/terminal × contractiva/expansiva); inicial o terminal se infiere por la tendencia previa (heurístico, los pivotes no muestran la estructura interna). Triángulos: contractivos (simétrico, ascendente, descendente). El módulo presenta el mejor candidato encontrado, no una certeza de mercado.</p>
 </section>
 </div>
-<footer class="footer"><b>MLL v0.17 Elliott PRO HTML</b> · Datos públicos de Binance Futures · Herramienta informativa, no asesoría financiera.</footer>
+<footer class="footer"><b>MLL v0.18 SIGNAL FIX · Elliott PRO HTML</b> · Datos públicos de Binance Futures · Herramienta informativa, no asesoría financiera.</footer>
 </div><div id="toast" class="toast"></div>
 <script>
 (()=>{
@@ -261,7 +261,15 @@ const WIN={'5m':12,'15m':12,'1h':12,'4h':10,'1d':7};const SWIN={'5m':3,'15m':3,'
 const THR={'5m':[.0006,.0012],'15m':[.0012,.002],'1h':[.0025,.004],'4h':[.005,.008],'1d':[.012,.015]};
 function fmtSpan(ms){const m=Math.round(ms/6e4);return m<60?m+' min':m<2880?Math.round(m/60)+' h':Math.round(m/1440)+' días'}
 function pctTxt(v){return(v>=0?'+':'')+(v*100).toFixed(2)+'%'}
+// Las decisiones se calculan con velas cerradas: la última vela de Binance suele estar en formación.
+function closedDecisionData(C, ...arrays){
+ const iv=IV[state.interval]||0;
+ let n=C.length;
+ if(n && iv>0 && Date.now()<C[n-1].t+iv) n--;
+ return {C:C.slice(0,n),arrays:arrays.map(a=>a.slice(0,n))};
+}
 function calcVerdict(C,cvdL,oiL,iv){
+ const cut=closedDecisionData(C,cvdL,oiL); C=cut.C; [cvdL,oiL]=cut.arrays;
 const N=C.length;if(N<4)return null;
 const k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
 const pc=C[b].c/C[a].c-1;let vol=0;for(let i=a+1;i<=b;i++)vol+=C[i].q;
@@ -270,13 +278,13 @@ const P=pc>pt?1:pc<-pt?-1:0,O=hasO?(o>ot?1:o<-ot?-1:0):0,V=cr>.02?1:cr<-.02?-1:0
 let s='ESPERAR',conf='Baja',t='Las señales no coinciden o son muy débiles en esta temporalidad. Mejor esperar confirmación.';
 const R=(x,c,y)=>{s=x;conf=c;t=y};
 if(P===1){
- if(O===1){V===1?R('LONG','Alta','Sube con más posiciones abiertas y compra agresiva real: entran longs con respaldo.'):V===-1?R('SHORT','Media','Divergencia bajista: el precio sube y el OI crece, pero dominan las ventas a mercado. Posible trampa alcista; short en resistencia.'):R('LONG','Baja','Sube con OI creciente, pero el CVD no confirma. Long solo en retrocesos.')}
+ if(O===1){V===1?R('LONG','Alta','Sube con más posiciones abiertas y compra agresiva real: entran longs con respaldo.'):V===-1?R('ESPERAR','Baja','Divergencia bajista: el precio sube, pero el CVD muestra ventas. Es una alerta, no una señal SHORT; espera ruptura de estructura bajista y cierre confirmado.'):R('LONG','Baja','Sube con OI creciente, pero el CVD no confirma. Long solo en retrocesos.')}
  else if(O===-1){V===-1?R('SHORT','Media','Sube por cierre de shorts y sin compradores agresivos: movimiento débil que puede agotarse.'):R('ESPERAR','Baja','Sube por cierre de shorts (squeeze), no por posiciones nuevas. Poca convicción para perseguir el precio.')}
- else{V===1?R('LONG','Media','Sube con compra agresiva y OI estable: flujo comprador sano.'):V===-1?R('SHORT','Baja','Sube pero el flujo agresor es vendedor: subida frágil.'):R('ESPERAR','Baja','Sube sin cambios claros en OI ni CVD.')}
+ else{V===1?R('LONG','Media','Sube con compra agresiva y OI estable: flujo comprador sano.'):V===-1?R('ESPERAR','Baja','El precio sube, pero el flujo agresor es vendedor: divergencia/absorción. No inviertas la dirección automáticamente; espera confirmación bajista.'):R('ESPERAR','Baja','Sube sin cambios claros en OI ni CVD.')}
 }else if(P===-1){
- if(O===1){V===-1?R('SHORT','Alta','Cae con más posiciones abiertas y venta agresiva: entran shorts con respaldo.'):V===1?R('LONG','Baja','Divergencia alcista: cae pero hay compra agresiva absorbiendo. Posible rebote; long de riesgo con stop corto.'):R('SHORT','Baja','Cae con OI creciente, el CVD no confirma. Short solo en rebotes.')}
+ if(O===1){V===-1?R('SHORT','Alta','Cae con más posiciones abiertas y venta agresiva: entran shorts con respaldo.'):V===1?R('ESPERAR','Baja','Divergencia alcista: el precio cae, pero el CVD muestra compras. Es una alerta, no una señal LONG; espera ruptura de estructura alcista y cierre confirmado.'):R('SHORT','Baja','Cae con OI creciente, el CVD no confirma. Short solo en rebotes.')}
  else if(O===-1){V===1?R('LONG','Media','Cae por cierre de longs pero entra compra agresiva: posible capitulación y rebote.'):R('ESPERAR','Baja','Cae por cierre de longs (liquidación), sin posiciones nuevas. Espera a que se estabilice.')}
- else{V===-1?R('SHORT','Media','Cae con venta agresiva y OI estable: flujo vendedor.'):V===1?R('LONG','Baja','Cae pero el flujo agresor es comprador: divergencia alcista.'):R('ESPERAR','Baja','Cae sin cambios claros en OI ni CVD.')}
+ else{V===-1?R('SHORT','Media','Cae con venta agresiva y OI estable: flujo vendedor.'):V===1?R('ESPERAR','Baja','El precio cae, pero el flujo agresor es comprador: divergencia/absorción. No inviertas la dirección automáticamente; espera confirmación alcista.'):R('ESPERAR','Baja','Cae sin cambios claros en OI ni CVD.')}
 }else{
  if(O===1&&V===1)R('LONG','Baja','Precio lateral con OI y compra agresiva al alza: posible acumulación antes de romper.');
  else if(O===1&&V===-1)R('SHORT','Baja','Precio lateral con OI al alza y venta agresiva: posible distribución antes de caer.');
@@ -364,7 +372,7 @@ if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F
 decAlert('d1','Decisión OI + CVD + Precio',state.coin,iv,res,res,rc,O===null||!!ivF);
 const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${hl}${tfh}${ex}`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
-function renderDecision2(){const el=$('decTab2');if(!el)return;const C=state.candles,N=C.length;if(N<30)return;
+function renderDecision2(){const el=$('decTab2');if(!el)return;const raw=state.candles,C=closedDecisionData(raw).C,N=C.length;if(N<30){el.innerHTML='<div class="dread">Esperando suficientes velas cerradas para una decisión fiable.</div>';return;}
 const iv=state.interval,k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
 let cvd=0,cA=0,cB=0,vol=0;for(let i=0;i<N;i++){const c=C[i];cvd+=(2*c.tb-c.v)*c.c;if(i===a)cA=cvd;if(i===b)cB=cvd;if(i>a)vol+=c.v*c.c}
 let oA=null,oB=null;if(state.oiLvl){let pv=null;for(let i=0;i<N;i++){let v=state.oiLvl.get(C[i].t);if(v===undefined)v=pv;if(i===N-1&&state.oi&&state.price)v=state.oi*state.price;if(i===a)oA=v;if(i===b)oB=v;if(v!=null)pv=v}}
@@ -373,9 +381,9 @@ let ob=0,obA=0,obB=0;for(let i=1;i<N;i++){ob+=C[i].c>C[i-1].c?C[i].v:C[i].c<C[i-
 const pc=C[b].c/C[a].c-1,cr=vol>0?(cB-cA)/vol:0,od=obB-obA;
 const P=pc>pt?1:pc<-pt?-1:0,V=cr>.02?1:cr<-.02?-1:0,O=(oA!=null&&oB!=null&&oA>0)?((oB/oA-1)>ot?1:(oB/oA-1)<-ot?-1:0):0;
 // OI + CVD
-const g1=(P===-1&&V===1)?'DA':(P===1&&V===-1)?'DB':(V===1&&O!==-1)?'A':(V===-1&&O!==-1)?'B':'N';
+const g1=(P===1&&V===1&&O!==-1)?'A':(P===-1&&V===-1&&O!==1)?'B':'N';
 // RSI + OBV
-const g2=(pc<-.0005&&od>0)?'DA':(pc>.0005&&od<0)?'DB':(rsi!=null&&rsi>50&&od>0)?'A':(rsi!=null&&rsi<50&&od<0)?'B':'N';
+const g2=(pc>.0005&&rsi!=null&&rsi>50&&od>0)?'A':(pc<-.0005&&rsi!=null&&rsi<50&&od<0)?'B':'N';
 // Precio: rango de 20 velas anteriores a las últimas 4 cerradas + vela en curso
 let R=-Infinity,S=Infinity;for(let i=Math.max(0,b-24);i<=b-5;i++){if(C[i].h>R)R=C[i].h;if(C[i].l<S)S=C[i].l}
 let upC=false,dnC=false;for(let i=b-4;i<=b-1;i++){if(C[i].c>R)upC=true;if(C[i].c<S)dnC=true}
@@ -386,7 +394,7 @@ const recUp=ph!==null&&C[b-1].c>ph&&C[b].c>ph,recDn=pl!==null&&C[b-1].c<pl&&C[b]
 // 3 grupos: G1 posicionamiento (OI+CVD) · G2 impulso y volumen (RSI+OBV) · G3 precio confirma
 const s1=(g1==='DA'||g1==='A')?1:(g1==='DB'||g1==='B')?-1:0,s2=(g2==='DA'||g2==='A')?1:(g2==='DB'||g2==='B')?-1:0;
 const up=brkUp||recUp,dn=brkDn||recDn,s3=up&&!dn?1:dn&&!up?-1:0;
-// G1 y G2 deben coincidir para tener dirección; el precio (G3) solo confirma
+// G1 y G2 solo dan dirección si precio y flujo están alineados; divergencias quedan neutrales. G3 confirma estructura.
 const d=(s1!==0&&s1===s2)?s1:0;
 let atr=0;{let n=0;for(let i=Math.max(1,b-13);i<=b;i++){atr+=Math.max(C[i].h-C[i].l,Math.abs(C[i].h-C[i-1].c),Math.abs(C[i].l-C[i-1].c));n++}atr=n?atr/n:0}
 const ext=d>0?(C[b].c-R>1.2*atr&&brkUp):d<0?(S-C[b].c>1.2*atr&&brkDn):false,hot=rsi!=null&&((d>0&&rsi>=75)||(d<0&&rsi<=25));
@@ -409,7 +417,7 @@ if(state.oiLvl){let prev=null;for(let i=0;i<N;i++){let v=state.oiLvl.get(C[i].t)
 const k=Math.max(1,Math.min(12,count-1)),b=end-1,a=Math.max(0,b-k),pc=C[b].c/C[a].c-1;
 let oiRead='';if(oiL[a]!=null&&oiL[b]!=null){const o=oiL[b]/oiL[a]-1;oiRead=Math.abs(o)<.0005?'OI plano':pc>=0?(o>=0?'Precio↑ OI↑ · entran longs':'Precio↑ OI↓ · cierre de shorts'):(o>=0?'Precio↓ OI↑ · entran shorts':'Precio↓ OI↓ · cierre de longs')}
 const cd=cvdL[b]-cvdL[a];let cvdRead=pc<-.0005&&cd>0?'Div. alcista':pc>.0005&&cd<0?'Div. bajista':cd>=0?'Compra agresiva':'Venta agresiva';
-renderVerdict(C,cvdL,oiL);renderDecision(C,cvdL,oiL);
+const dc=closedDecisionData(C,cvdL,oiL);if(dc.C.length>=30){renderVerdict(dc.C,dc.arrays[0],dc.arrays[1]);renderDecision(dc.C,dc.arrays[0],dc.arrays[1]);}
 subPanel(oc,start,end,colW,left,hr,'Open Interest · Binance (USD)',oiRead,oiL,oiD,'#f3ad43');
 subPanel(cc,start,end,colW,left,hr,'CVD · Binance',cvdRead,cvdL,cvdD,'#5ac8fa')}
 function drawOBV(start,end,count,colW,left,hr){
