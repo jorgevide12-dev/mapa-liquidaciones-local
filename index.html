@@ -175,7 +175,7 @@
  <p class="ellmuted">La puntuación mide cumplimiento estructural y proximidad a relaciones Fibonacci; no es una probabilidad estadística de éxito. Las ondas de Elliott admiten más de un conteo válido. Diagonales: 4 variantes (inicial/terminal × contractiva/expansiva); inicial o terminal se infiere por la tendencia previa (heurístico, los pivotes no muestran la estructura interna). Triángulos: contractivos (simétrico, ascendente, descendente). El módulo presenta el mejor candidato encontrado, no una certeza de mercado.</p>
 </section>
 </div>
-<footer class="footer"><b>MLL v0.18 SIGNAL FIX · Elliott PRO HTML</b> · Datos públicos de Binance Futures · Herramienta informativa, no asesoría financiera.</footer>
+<footer class="footer"><b>MLL v0.19 SIGNAL FIX · Elliott PRO HTML</b> · Datos públicos de Binance Futures · Herramienta informativa, no asesoría financiera.</footer>
 </div><div id="toast" class="toast"></div>
 <script>
 (()=>{
@@ -1071,7 +1071,7 @@ if(!d||(F.onlyCh&&!ch)||i-last<F.cd)continue;cE++;let hi=0,lo=100;for(let j=Math
 const a=sgTr('15m',C[i].t,ms),b=sgTr('1h',C[i].t,ms);
 const rok=d===-1?hi>=F.ob:lo<=F.os,al=a===d&&b===d;if(rok)cR++;if((rok||!F.rsi)&&(!F.mtf||al)){let s=0;for(let j=i-13;j<=i;j++)s+=trs[j];const risk=s/14*F.am,e=C[i].c;last=i;out.push({i,t:C[i].t,d,al,e,risk,sl:e-d*risk,tp:F.r.map(r=>e+d*risk*r)})}}
 SG.sigs=out;SG.dg={e:cE,r:cR};const s=out[out.length-1];if(s&&s.i===N-2&&state.enabled){const k=state.coin+state.interval+s.t;if(localStorage.getItem('mll-html-sglast')!==k){localStorage.setItem('mll-html-sglast',k);const f=v=>money(v,v<100?3:1),msg=`${state.coin} ${state.interval} ${s.d>0?'COMPRA':'VENTA'} · Entrada ${f(s.e)} · SL ${f(s.sl)} · TP1 ${f(s.tp[0])} · TP2 ${f(s.tp[1])} · TP3 ${f(s.tp[2])}`;toast(msg,8000);notifyLocal(msg,'sg-'+k)}}sgPanel()}
-function drawSG(ctx,a){if(!SG.on)return;if(SG.req!==state.coin){SG.req=state.coin;SG.m={};SG.sigs=[];SG.ck='';sgMtf()}sgPanel();sgCalc();const{left,hr,top,plotH,y,start,end,colW}=a,C=state.candles,F=SG.cfg;
+function drawSG(ctx,a){sgPanel();if(!SG.on)return;if(SG.req!==state.coin){SG.req=state.coin;SG.m={};SG.sigs=[];SG.ck='';sgMtf()}sgPanel();sgCalc();const{left,hr,top,plotH,y,start,end,colW}=a,C=state.candles,F=SG.cfg;
 ctx.save();ctx.beginPath();ctx.rect(left,top,hr-left,plotH);ctx.clip();ctx.font='bold 9px system-ui';ctx.textAlign='left';
 for(const s of SG.sigs){if(s.i<start||s.i>=end)continue;const x=left+(s.i-start+.5)*colW,up=s.d>0;ctx.fillStyle=up?'#20c997':'#ef6478';ctx.fillText((up?'▲ COMPRA':'▼ VENTA')+(s.al?' A+':''),x-20,up?y(C[s.i].l)+22:y(C[s.i].h)-14)}
 const s=SG.sigs[SG.sigs.length-1];if(s&&s.i>=start-F.ext&&s.i<end){const x1=left+(s.i-start+.5)*colW,x2=Math.min(hr,x1+F.ext*colW),bx=(p,q,c)=>{const ya=y(Math.max(p,q));ctx.fillStyle=c;ctx.fillRect(x1,ya,x2-x1,y(Math.min(p,q))-ya)};
@@ -1085,7 +1085,7 @@ let body='<p class="fine">Sin señales en las velas cargadas.</p>';if(s){const a
 const h=`<div class="panel-title"><div><h2>Señal CHoCH + RSI + MTF · v3</h2><div class="sub">RSI 14 en 30/70 · CHoCH con cierre · 15m y 1h alineados · SL ${SG.cfg.am}×ATR · velas cerradas</div></div><span style="display:flex;gap:6px"><button class="select" id="sgRs" style="padding:7px 10px">RSI ${SG.cfg.rsi?'ON':'OFF'}</button><button class="select" id="sgMt" style="padding:7px 10px">MTF ${SG.cfg.mtf?'ON':'OFF'}</button><button class="select" id="sgTog" style="padding:7px 12px">${SG.on?'ON':'OFF'}</button></span></div><div class="vstats"><span>15m ${N?t(sgTr('15m',C[N-1].t,ms)):''}</span><span>1h ${N?t(sgTr('1h',C[N-1].t,ms)):''}</span><span>Gráfico<b>${state.coin} · ${state.interval}</b></span></div>${body}<p class="fine">${SG.coin!==state.coin?'Cargando tendencias 15m/1h…':'CHoCH detectados: '+(SG.dg?SG.dg.e:0)+' · con RSI extremo: '+(SG.dg?SG.dg.r:0)+' · señales: '+SG.sigs.length}</p>`;
 if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
 setInterval(()=>{if(SG.on&&SG.req===state.coin)sgMtf()},60000);
-(async()=>{try{if(localStorage.getItem('mll-html-ver')!=='sg3'){localStorage.setItem('mll-html-ver','sg3');if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}if(window.caches){for(const k of await caches.keys())await caches.delete(k)}location.reload()}}catch(e){}})();
+(async()=>{try{if(localStorage.getItem('mll-html-ver')!=='sg4'){localStorage.setItem('mll-html-ver','sg4');localStorage.removeItem('mll-html-sg');if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}if(window.caches){for(const k of await caches.keys())await caches.delete(k)}location.reload()}}catch(e){}})();
 if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));init();
 })();
 </script>
