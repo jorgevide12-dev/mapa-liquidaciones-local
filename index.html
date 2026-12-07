@@ -345,10 +345,14 @@ let rmin=100,rmax=0;for(let i=Math.max(0,b-6);i<=b;i++){if(RS[i]!=null){if(RS[i]
 const rn=RS[b],rp=RS[b-1];
 const rOk=rn!=null&&rp!=null&&(d>0?(rmin<=40&&rn>30&&rn>rp):(rmax>=60&&rn<70&&rn<rp));
 let rej=false;for(let i=b;i>=b-1;i--){const c=C[i],rg=c.h-c.l,body=Math.abs(c.c-c.o);if(rg<=0)continue;const lw=Math.min(c.o,c.c)-c.l,uw=c.h-Math.max(c.o,c.c);if(d>0?(c.l<=E20[i]+tl(i)&&c.c>E20[i]&&lw>=.5*rg&&lw>=body):(c.h>=E20[i]-tl(i)&&c.c<E20[i]&&uw>=.5*rg&&uw>=body)){rej=true;break}}
-/* 4 · Stop Loss: mínimo (compras) o máximo (ventas) de las últimas 8 velas */
-let sl=d>0?Infinity:-Infinity;for(let i=Math.max(0,b-7);i<=b;i++){if(d>0){if(C[i].l<sl)sl=C[i].l}else if(C[i].h>sl)sl=C[i].h}
+/* 4 · Stop Loss: último swing (compras: último mínimo de swing bajo el precio; ventas: último máximo de swing sobre el precio) + margen de ATR.
+   Swing = pivote de 2 velas a cada lado (ya confirmado). Margen = SLM.atrM × ATR (cambia SLM.atrM para ajustarlo). Si no hay swing, usa el extremo de las últimas 8 velas. */
+const SLM={k:2,look:80,atrM:.05};
+let swI=-1;for(let i=b-SLM.k;i>=Math.max(SLM.k,b-SLM.look);i--){let ok=true;for(let j=i-SLM.k;j<=i+SLM.k;j++){if(j===i)continue;if(d>0?C[j].l<C[i].l:C[j].h>C[i].h){ok=false;break}}if(ok&&(d>0?C[i].l<px:C[i].h>px)){swI=i;break}}
+let swP;if(swI>=0){swP=d>0?C[swI].l:C[swI].h}else{swP=d>0?Infinity:-Infinity;for(let i=Math.max(0,b-7);i<=b;i++){if(d>0){if(C[i].l<swP)swP=C[i].l}else if(C[i].h>swP)swP=C[i].h}}
+const mg=atr>0?atr*SLM.atrM:px*.0005,sl=d>0?swP-mg:swP+mg;
 const slAtr=atr>0?Math.abs(px-sl)/atr:null;
-return{f1,f2,f3:rOk&&rej,rOk,rej,rsi:rn,sl,slp:Math.abs(px-sl)/px,atr,slAtr,px,e20:E20[b],e200:E200[b]}}
+return{f1,f2,f3:rOk&&rej,rOk,rej,rsi:rn,sl,swP,swOk:swI>=0,mg,slp:Math.abs(px-sl)/px,atr,slAtr,px,e20:E20[b],e200:E200[b]}}
 function renderDecision(C,cvdL,oiL,elId,ivF){const el=$(elId||'decTab');if(!el)return;const N=C.length,iv=ivF||state.interval;if(N<4)return;
 const k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
 const pc=C[b].c/C[a].c-1;let vol=0;for(let i=a+1;i<=b;i++)vol+=C[i].v*C[i].c;
@@ -369,7 +373,7 @@ if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F
  else if(f15===false){res='Flujo '+nm+' contra EMA 200 de 15m · no operar';rc='flat'}
  else if(reb){res='Rebote '+(d<0?'alcista':'bajista')+' en curso · flujo '+nm+' sin rechazo aún';rc='warn'}
  else{res='Flujo '+nm+' · esperar EMA 20 + RSI';rc='warn'}
- ex=`<div class="d5f"><span class="${c3>0?'up':c3<0?'down':''}">Últimas 3 velas ${pctTxt(c3)} ${c3>0?'▲ sube':c3<0?'▼ baja':''}</span>${chip(F.f1,'EMA 200 5m '+(d>0?'precio encima':'precio debajo'))}${f15==null?'<span class="no">– EMA 200 15m sin datos</span>':chip(f15,'EMA 200 15m '+(d>0?'precio encima':'precio debajo'))}${chip(F.f2,'Retroceso a EMA 20 tras impulso')}${chip(F.f3,'RSI '+(F.rsi==null?'--':F.rsi.toFixed(0))+(F.rOk?' sale de '+(d>0?'sobreventa':'sobrecompra'):' sin salida')+' + rechazo '+(F.rej?'sí':'no'))}</div><div class="d5sl">Stop Loss (${d>0?'mínimo':'máximo'} de las últimas 8 velas): <b>${money(F.sl,pf)}</b> · ${(F.slp*100).toFixed(2)}% del precio${F.slAtr==null?'':' · '+F.slAtr.toFixed(1)+' ATR'}${F.slAtr!=null&&F.slAtr<.5?' <span class="no">⚠ stop muy ajustado (&lt;0.5 ATR): el ruido puede sacarte</span>':F.slAtr!=null&&F.slAtr>3?' <span class="no">⚠ stop muy lejos (&gt;3 ATR): riesgo alto para scalping</span>':''}</div>`}
+ ex=`<div class="d5f"><span class="${c3>0?'up':c3<0?'down':''}">Últimas 3 velas ${pctTxt(c3)} ${c3>0?'▲ sube':c3<0?'▼ baja':''}</span>${chip(F.f1,'EMA 200 5m '+(d>0?'precio encima':'precio debajo'))}${f15==null?'<span class="no">– EMA 200 15m sin datos</span>':chip(f15,'EMA 200 15m '+(d>0?'precio encima':'precio debajo'))}${chip(F.f2,'Retroceso a EMA 20 tras impulso')}${chip(F.f3,'RSI '+(F.rsi==null?'--':F.rsi.toFixed(0))+(F.rOk?' sale de '+(d>0?'sobreventa':'sobrecompra'):' sin salida')+' + rechazo '+(F.rej?'sí':'no'))}</div><div class="d5sl">Stop Loss (${F.swOk?'último swing '+(d>0?'bajo ':'alto ')+money(F.swP,pf)+' + margen ATR '+money(F.mg,pf):(d>0?'mínimo':'máximo')+' de las últimas 8 velas + margen'}): <b>${money(F.sl,pf)}</b> · ${(F.slp*100).toFixed(2)}% del precio${F.slAtr==null?'':' · '+F.slAtr.toFixed(1)+' ATR'}${F.slAtr!=null&&F.slAtr<.5?' <span class="no">⚠ stop muy ajustado (&lt;0.5 ATR): el ruido puede sacarte</span>':F.slAtr!=null&&F.slAtr>3?' <span class="no">⚠ stop muy lejos (&gt;3 ATR): riesgo alto para scalping</span>':''}</div>`}
 decAlert('d1','Decisión OI + CVD + Precio',state.coin,iv,res,res,rc,O===null||!!ivF);
 const h=`<div class="dh"><span class="dcap">DECISIÓN · OI + CVD + PRECIO${ivF?' DE 5 MINUTOS · EMA 200/20 + RSI':''}</span><span class="dres ${rc}">${res}</span>${lg}</div>${hl}${tfh}${ex}`;
 if(el._h!==h){el._h=h;el.innerHTML=h}}
