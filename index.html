@@ -524,8 +524,6 @@ return}
 const line=(p,col,dash,w,lbl)=>{if(p>max){ctx.font='bold 9.5px system-ui';ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText('▲ '+lbl,(left+hr)/2,top+22);return}if(p<min){ctx.font='bold 9.5px system-ui';ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText('▼ '+lbl,(left+hr)/2,top+plotH-16);return}
 const yy=y(p);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(hr,yy);ctx.stroke();ctx.restore();
 ctx.font='bold 9.5px system-ui';ctx.textAlign='center';const tw=ctx.measureText(lbl).width+6,cx=(left+hr)/2;ctx.fillStyle='rgba(8,5,25,.8)';ctx.fillRect(cx-tw/2,yy-11,tw,11);ctx.fillStyle=col;ctx.fillText(lbl,cx,yy-2.5)};
-for(const p of r.lvn)if(p>=min&&p<=max)line(p,'rgba(255,160,70,.75)',[2,4],1,'LVN');
-for(const p of r.hvn)if(p>=min&&p<=max)line(p,'rgba(190,200,230,.7)',[2,4],1,'HVN');
 line(r.vah,'#4cc9f0',[5,4],1,'VAH $'+vpF(r.vah));line(r.val,'#4cc9f0',[5,4],1,'VAL $'+vpF(r.val));
 line(r.poc,'#d96bff',[],1.6,'POC $'+vpF(r.poc)+(r.conf.length?' ★':''));
 ctx.font='10px system-ui';ctx.textAlign='left'}
