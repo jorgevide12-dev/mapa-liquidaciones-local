@@ -619,7 +619,9 @@ lines.push(['Zona',mp(hi)+'  →  '+mp(lo),'#fff']);lines.push(['Rango',mp(hi-lo
 lines.push(['Máx / Mín velas',mp(ch)+' / '+mp(cl),'#cfd8e8']);lines.push(['Liq. est. SHORT',sS>0?'$'+fm(sS):'—','#2fbe64']);lines.push(['Liq. est. LONG',sL>0?'$'+fm(sL):'—','#f0463e'])}
 // tarjeta
 ctx.font='10px system-ui';const lw=Math.max(...lines.map(l=>ctx.measureText(l[0]).width)),vw=Math.max(...lines.map(l=>ctx.measureText(l[1]).width)),cw=lw+vw+26,ch2=lines.length*15+10;
-const onLeft=P.x>L.left+L.heatW*.5,cx=onLeft?L.left+6:xr-cw-6,cy=L.top+6;
+const onLeft=P.x>L.left+L.heatW*.5,cx=onLeft?L.left+6:xr-cw-6;
+const zn=P.y<L.top+L.plotH/3?0:P.y<L.top+L.plotH*2/3?1:2,pos=[L.top+6,L.top+(L.plotH-ch2)/2,yb-ch2-6],ord=zn===0?[1,2,0]:zn===1?[0,2,1]:[0,1,2],sy1=Math.min(A.y,B.y)-8,sy2=Math.max(A.y,B.y)+8;
+const pk=ord.find(k=>pos[k]+ch2<sy1||pos[k]>sy2),cy=pos[pk===undefined?ord[0]:pk];
 ctx.fillStyle='rgba(8,13,24,.9)';ctx.fillRect(cx,cy,cw,ch2);ctx.strokeStyle='#f3ad43';ctx.lineWidth=1;ctx.strokeRect(cx+.5,cy+.5,cw-1,ch2-1);
 lines.forEach((l,i)=>{const yy=cy+16+i*15;ctx.textAlign='left';ctx.fillStyle='#8493aa';ctx.font='10px system-ui';ctx.fillText(l[0],cx+8,yy);ctx.textAlign='right';ctx.fillStyle=l[2];ctx.font='bold 10px system-ui';ctx.fillText(l[1],cx+cw-8,yy)});
 ctx.textAlign='left';ctx.font='10px system-ui'}
