@@ -192,7 +192,7 @@
  <p class="ellmuted">La puntuación mide cumplimiento estructural y proximidad a relaciones Fibonacci; no es una probabilidad estadística de éxito. Las ondas de Elliott admiten más de un conteo válido. Diagonales: 4 variantes (inicial/terminal × contractiva/expansiva); inicial o terminal se infiere por la tendencia previa (heurístico, los pivotes no muestran la estructura interna). Triángulos: contractivos (simétrico, ascendente, descendente). El módulo presenta el mejor candidato encontrado, no una certeza de mercado.</p>
 </section>
 </div>
-<footer class="footer"><b>MLL v0.20 UNA SEÑAL A LA VEZ · Elliott PRO HTML</b> · Datos públicos de Binance Futures · Herramienta informativa, no asesoría financiera.</footer>
+<footer class="footer"><b>MLL v0.21 UNA SEÑAL A LA VEZ · Elliott PRO HTML</b> · Datos públicos de Binance Futures · Herramienta informativa, no asesoría financiera.</footer>
 </div><div id="toast" class="toast"></div>
 <script>
 (()=>{
@@ -1136,7 +1136,7 @@ const ms=IV[state.interval],t=C[N-1].t,a=sgTr('5m',t,ms),b=sgTr('15m',t,ms),c=sg
 if(!d){SG.al=null;SG.alStop=0;localStorage.removeItem('mll-html-sgal');return}
 if(SG.al&&SG.al.d!==d)SG.al=null;if(SG.alStop&&SG.alStop!==d)SG.alStop=0;
 const px=state.price||C[N-1].c;
-if(!SG.al){if(SG.alStop===d)return;let q=0;for(let j=N-14;j<N;j++)q+=Math.max(C[j].h-C[j].l,Math.abs(C[j].h-C[j-1].c),Math.abs(C[j].l-C[j-1].c));const risk=q/14*F.sl[0];if(!(risk>0))return;SG.al={d,e:px,risk,sl:px-d*risk,tp:F.r.map(r=>px+d*risk*r),t,st:'vigente'};const mk=state.coin+'|'+d;if(window.mllJ&&localStorage.getItem('mll-html-sgal')!==mk){localStorage.setItem('mll-html-sgal',mk);mllJ.add({coin:state.coin,side:d>0?'LONG':'SHORT',e:px,s:SG.al.sl,tp1:SG.al.tp[0],tp2:SG.al.tp[1],n:'Auto · alineación 5m·15m·30m'});if(tgOn())sgTgSend(sgTgMsg(SG.al,state.coin))}}
+if(!SG.al){if(SG.alStop===d)return;let q=0;for(let j=N-14;j<N;j++)q+=Math.max(C[j].h-C[j].l,Math.abs(C[j].h-C[j-1].c),Math.abs(C[j].l-C[j-1].c));const risk=q/14*F.sl[0];if(!(risk>0))return;SG.al={d,e:px,risk,sl:px-d*risk,tp:F.r.map(r=>px+d*risk*r),t,st:'vigente'};const mk=state.coin+'|'+d;if(window.mllJ){localStorage.setItem('mll-html-sgal',mk);const okAdd=mllJ.add({coin:state.coin,side:d>0?'LONG':'SHORT',e:px,s:SG.al.sl,tp1:SG.al.tp[0],tp2:SG.al.tp[1],n:'Auto · alineación 5m·15m·30m'});if(okAdd&&tgOn())sgTgSend(sgTgMsg(SG.al,state.coin))}}
 const p=SG.al;if(p.st==='vigente'){if(d>0?px<=p.sl:px>=p.sl){p.st='stop';SG.alStop=d}else if(d>0?px>=p.tp[0]:px<=p.tp[0]){p.st='tp';SG.alStop=d}}}
 function sgLive(s){if(!s)return null;const C=state.candles,N=C.length,F=SG.cfg,age=N-1-s.i;let st='vigente';
 for(let j=s.i+1;j<N;j++){const c=C[j],sl=s.d>0?c.l<=s.sl:c.h>=s.sl,tp=s.d>0?c.h>=s.tp[0]:c.l<=s.tp[0];if(sl){st='stop';break}if(tp){st='tp';break}}
