@@ -1017,7 +1017,7 @@ function vAllStart(){clearInterval(vAllTimer);vAllGen++;vAll={};vPlanLast=null;v
 const sqFast=true; /* modo rápido fijo */
 const SQ_N={fundFull:.0003,fundBase:.0001,fundFullL:.0005,lsSpan:.3,oiSpan:.15,dtcLo:.1,dtcHi:.4,liqMult:8,fuelMin:30,sparkMin:30,brkN:20,confVol:1.5,dispLo:1.5,dispSpan:2.5,impMin:35,impDisp:.5,cBody:1.2,ovLo:.2,ovHi:.8,wF:15,wLS:10,wOI:15,wOV:10,dlSpan:.2,rvSpan:2,liqWin:9e5,dlWin:9e5,gateSoft:0,bigRelief:6,bigWin:12e4};
 /* Modo rápido: umbrales más bajos, ventanas más cortas, confirmación en 1 lectura y sondeo cada 2.5 s */
-const SQ_F={fuelMin:22,sparkMin:22,impMin:25,brkN:10,dispLo:1,dispSpan:1.5,fundFull:.00015,fundFullL:.0003,lsSpan:.15,oiSpan:.08,dlSpan:.1,rvSpan:1.5,liqWin:18e4,dlWin:12e4,gateSoft:1};
+const SQ_F={fuelMin:22,sparkMin:22,impMin:25,brkN:10,dispLo:1,dispSpan:1.5,fundFull:.00015,fundFullL:.0003,lsSpan:.15,oiSpan:.08,dlSpan:.1,rvSpan:1.5,liqWin:6e4,dlWin:12e4,gateSoft:1};
 const SQ=Object.assign({},SQ_N,sqFast?SQ_F:{});
 const vPollMs=()=>sqFast?2500:VPOLL;
 const ohCache={};
