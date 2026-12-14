@@ -455,12 +455,12 @@ return{ok:ident,st:ident?'Movimiento lateral identificado':'Sin movimiento later
 {s:ok2?'ok':'no',t:'Soporte con toques repetidos'},
 {s:ok3?'ok':'no',t:'Precio rebotando entre soporte y resistencia'},
 {s:ok4?'ok':'no',t:'Precio dentro del rango, sin ruptura'}]}}
-function renderSigTrade(pb,P,lt,tr){const el=$('sigTrade');if(!el)return;const o=P===1?['up','ALCISTA']:P===-1?['down','BAJISTA']:P===0?['lat','LATERAL']:['',''];
+function renderSigTrade(pb,P,lt,tr){const el=$('sigTrade');if(!el)return;const o=P===1?['up','ALCISTA']:P===-1?['down','BAJISTA']:['lat','SIN SEÑAL'];
 const ic={ok:'✓',no:'✕',wait:'…'};
 const tk=tr?`<div class="pbk"><div class="pbh"><b>Tendencia</b><span class="pbchip tr">ESTRUCTURA</span></div><div class="pbs ${tr.cls}">${tr.st}</div>${tr.items?`<ul class="pbl">${tr.items.map(i=>`<li class="${i.s}"><i>${ic[i.s]}</i><span>${i.t}</span></li>`).join('')}</ul>`:''}</div>`:'';
 const lk=lt?`<div class="pbk"><div class="pbh"><b>Lateral</b><span class="pbchip lt">RANGE-BOUND</span></div><div class="pbs ${lt.cls}">${lt.st}</div>${lt.items?`<ul class="pbl">${lt.items.map(i=>`<li class="${i.s}"><i>${ic[i.s]}</i><span>${i.t}</span></li>`).join('')}</ul>`:''}</div>`:'';
 const pk=pb?`<div class="pbk"><div class="pbh"><b>Pullback</b><span class="pbchip">RETRACEMENT</span></div><div class="pbs ${pb.cls}">${pb.st}</div>${pb.items?`<ul class="pbl">${pb.items.map(i=>`<li class="${i.s}"><i>${ic[i.s]}</i><span>${i.t}${i.x?`<small>${i.x}</small>`:''}</span></li>`).join('')}</ul>`:''}</div>`:'';
-const h=`<div class="dh"><span class="dcap">SEÑAL TRADING</span></div><div class="stg"><div class="stbtn"><span class="stt">Movimiento</span><span class="stv ${o[0]}">${o[1]}</span></div></div>${tk}${lk}${pk}`;if(el._h!==h){el._h=h;el.innerHTML=h}}
+const h=`<div class="dh"><span class="dcap">SEÑAL TRADING</span></div><div class="stg"><div class="stbtn"><span class="stt">Tendencia</span><span class="stv ${o[0]}">${o[1]}</span></div></div>${lk}${pk}`;if(el._h!==h){el._h=h;el.innerHTML=h}}
 renderSigTrade(null);
 function renderDecision2(){const el=$('decTab2');if(!el)return;const raw=state.candles,C=closedDecisionData(raw).C,N=C.length;if(N<30){el.innerHTML='<div class="dread">Esperando suficientes velas cerradas para una decisión fiable.</div>';return;}
 const iv=state.interval,k=Math.min(WIN[iv]||12,N-1),b=N-1,a=b-k,[pt,ot]=THR[iv]||THR['15m'];
@@ -935,7 +935,7 @@ if(Date.now()-D5.tfT>6e4){D5.tfT=Date.now();const t=await d5Tf(coin);if(coin!==s
 const m=3e5,C=kl.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],tb:+x[9]})),lv=new Map(oh.map(x=>[Math.floor(+x.timestamp/m)*m,+x.sumOpenInterestValue])),N=C.length,cvdL=new Array(N),oiL=new Array(N).fill(null);let cum=0,prev=null;
 for(let i=0;i<N;i++){const c=C[i];cum+=(2*c.tb-c.v)*c.c;cvdL[i]=cum;let v=lv.get(c.t);if(v===undefined)v=prev;if(i===N-1&&state.oi&&state.price)v=state.oi*state.price;oiL[i]=v;if(v!=null)prev=v}
 {const w=C.slice(-288);D5.hi=Math.max(...w.map(x=>x.h));D5.lo=Math.min(...w.map(x=>x.l))}
-renderDecision(C,cvdL,oiL,'decTab5','5m');{const lt=sigLateral(C),tr=sigTendencia(C);renderSigTrade(sigPullback(C),tr&&tr.ok?tr.ok:(lt&&lt.ok?0:null),lt,tr)}}catch{}finally{D5.busy=false}}
+renderDecision(C,cvdL,oiL,'decTab5','5m');{const lt=sigLateral(C),tr=sigTendencia(C);renderSigTrade(sigPullback(C),tr&&tr.ok?tr.ok:null,lt,tr)}}catch{}finally{D5.busy=false}}
 function bindD5(){d5Poll();setInterval(d5Poll,5000)}
 /* ===== CHoCH PRO · Detector de estructura: 30m (señal) + filtros 1h y 4h, velas cerradas ===== */
 const CHTF=['30m','1h','4h'],CHN=['30M','1H','4H'],CHMIN=30,CH={d:{},busy:false,coin:null,t:{}},CHL=3,CHMAX=8;
