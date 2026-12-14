@@ -275,7 +275,7 @@ if(m>0)for(let i=start;i<end;i++){const d=barArr[i];if(d==null)continue;const h=
 if(m>0){x.fillStyle='#8f84b8';x.fillText(fmtK(m),hr+4,by0+8)}}
 
 const WIN={'5m':12,'15m':12,'1h':12,'4h':10,'1d':7};const SWIN={'5m':3,'15m':3,'1h':3,'4h':3,'1d':2};
-const THR={'5m':[.0006,.0012],'15m':[.0012,.002],'1h':[.0025,.004],'4h':[.005,.008],'1d':[.012,.015]};
+const THR={'5m':[.0006,.0012],'15m':[.0012,.002],'30m':[.0018,.003],'1h':[.0025,.004],'4h':[.005,.008],'1d':[.012,.015]};
 function fmtSpan(ms){const m=Math.round(ms/6e4);return m<60?m+' min':m<2880?Math.round(m/60)+' h':Math.round(m/1440)+' días'}
 function pctTxt(v){return(v>=0?'+':'')+(v*100).toFixed(2)+'%'}
 // Las decisiones se calculan con velas cerradas: la última vela de Binance suele estar en formación.
@@ -380,7 +380,7 @@ else if(O===-1){if(P===1)m=5;else if(P===-1)m=6}
 const ar=v=>v>0?'▲':v<0?'▼':'↔',R=m?DEC[m-1]:null;
 let res=R?R[2]:O===null?'OI no disponible':O===0?'OI plano · sin señal':'Sin coincidencia con la tabla',rc=R?R[3]:'flat',lg=R&&R[4]?`<span class="dleg ${R[5]}">${R[4]}</span>`:'';
 let hl='';if(ivF==='5m'&&typeof D5!=='undefined'&&D5.hi!=null){const px=C[b].c,pf=px>=100?2:4;const rg=D5.hi-D5.lo,pos=rg>0?Math.max(0,Math.min(100,(px-D5.lo)/rg*100)):50;hl=`<div class="d5hl"><span class="hi">Máx 1D<b>${money(D5.hi,pf)}</b><i>${pctTxt(D5.hi/px-1)}</i></span><span class="now">Actual<b>${money(px,pf)}</b><i>${pos.toFixed(0)}% del rango</i></span><span class="lo">Mín 1D<b>${money(D5.lo,pf)}</b><i>${pctTxt(D5.lo/px-1)}</i></span></div>`}
-let tfh='';if(ivF==='5m'&&typeof D5!=='undefined'&&D5.tf){const pxl=C[b].c,row=v=>{const t=D5.tf[v];if(!t)return'';const dr=t.pw>t.pt?1:t.pw<-t.pt?-1:0,cl=dr>0?'up':dr<0?'down':'flat',lab=dr>0?'ALCISTA':dr<0?'BAJISTA':'LATERAL',nm=v==='1d'?'1D':v,pn=t.co>0?pxl/t.co-1:0,nd=pn>0?1:pn<0?-1:0;return`<div class="r"><b>${nm}</b><span class="p ${cl}">${lab}</span><small>Viene de ${dr>0?'un movimiento alcista':dr<0?'un movimiento bajista':'un rango lateral'} · últimas ${t.k} velas ${pctTxt(t.pw)}<br>Vela anterior <em class="${t.pl>=0?'up':'down'}">${pctTxt(t.pl)}</em> · Ahora <em class="${nd>0?'up':nd<0?'down':''}">${pctTxt(pn)} ${nd>0?'▲ sube':nd<0?'▼ baja':''}</em></small></div>`};tfh=`<div class="d5tf">${row('1d')+row('4h')+row('1h')}</div>`}
+let tfh='';if(ivF==='5m'&&typeof D5!=='undefined'&&D5.tf){const pxl=C[b].c,row=v=>{const t=D5.tf[v];if(!t)return'';const dr=t.pw>t.pt?1:t.pw<-t.pt?-1:0,cl=dr>0?'up':dr<0?'down':'flat',lab=dr>0?'ALCISTA':dr<0?'BAJISTA':'LATERAL',nm=v==='1d'?'1D':v,pn=t.co>0?pxl/t.co-1:0,nd=pn>0?1:pn<0?-1:0;return`<div class="r"><b>${nm}</b><span class="p ${cl}">${lab}</span><small>Viene de ${dr>0?'un movimiento alcista':dr<0?'un movimiento bajista':'un rango lateral'} · últimas ${t.k} velas ${pctTxt(t.pw)}<br>Vela anterior <em class="${t.pl>=0?'up':'down'}">${pctTxt(t.pl)}</em> · Ahora <em class="${nd>0?'up':nd<0?'down':''}">${pctTxt(pn)} ${nd>0?'▲ sube':nd<0?'▼ baja':''}</em></small></div>`};tfh=`<div class="d5tf">${row('1d')+row('4h')+row('1h')+row('30m')}</div>`}
 let ex='';
 if(ivF==='5m'&&(m===1||m===2)&&N>=60){const d=m===1?1:-1,nm=d>0?'LONG':'SHORT',F=d5Filters(C,d),c3=C[b].c/C[Math.max(0,b-3)].c-1,reb=c3*d<-pt,pf=F.px>=100?2:4,chip=(ok,t)=>`<span class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}</span>`;
  const e15=(typeof D5!=='undefined'&&D5.e15!=null)?D5.e15:null,f15=e15==null?null:(d>0?F.px>e15:F.px<e15);
@@ -856,7 +856,7 @@ setInterval(decPoll,5000);
 /* ===== Decisión OI + CVD + Precio fija en 5 minutos (no cambia con la temporalidad del gráfico) ===== */
 const D5={busy:false,e15:null,hi:null,lo:null,tf:null,tfT:0,tfCoin:null};
 async function d5Tf(coin){const base='https://fapi.binance.com',out={};
-await Promise.all([['1d',7],['4h',10],['1h',12]].map(async([iv,k])=>{try{const kl=await get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=${k+3}`);
+await Promise.all([['1d',7],['4h',10],['1h',12],['30m',12]].map(async([iv,k])=>{try{const kl=await get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=${k+3}`);
 const c=kl.slice(0,-1).map(x=>({o:+x[1],c:+x[4]})),b=c.length-1,a=Math.max(0,b-k);if(b<1)return;
 out[iv]={k:b-a,pw:c[b].c/c[a].c-1,pl:c[b].c/c[b].o-1,co:+kl[kl.length-1][1],pt:(THR[iv]||THR['15m'])[0]}}catch{}}));return out}
 async function d5Poll(){if(D5.busy)return;D5.busy=true;const coin=state.coin;try{const base='https://fapi.binance.com',[kl,oh,k15]=await Promise.all([get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=5m&limit=500`),get(`${base}/futures/data/openInterestHist?symbol=${bs(coin)}&period=5m&limit=100`).catch(()=>[]),get(`${base}/fapi/v1/klines?symbol=${bs(coin)}&interval=15m&limit=500`).catch(()=>null)]);if(coin!==state.coin)return;
