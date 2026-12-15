@@ -15,6 +15,7 @@ var mem={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[
 Object.defineProperty(mem,'length',{get:function(){return Object.keys(d).length}});
 try{Object.defineProperty(window,'localStorage',{value:mem,configurable:true})}catch(e){try{window.localStorage=mem}catch(e2){}}
 }
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mllDeferred=e});
 /* Si algo falla al arrancar, muestra el error en pantalla en vez de quedarse en negro */
 window.addEventListener('error',function(e){
 if(!e||!e.message||e.message==='Script error.')return;
@@ -1270,7 +1271,7 @@ function bindV(){const first=()=>{unlockAudio();if('Notification'in window&&Noti
 document.addEventListener('pointerdown',first,{passive:true,once:true});document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wakeSet(true);vMonitor();vAllRun();pollPrice();pollKline();resync()}});window.addEventListener('focus',()=>resync());window.addEventListener('online',()=>resync(true));window.addEventListener('pageshow',()=>resync());
 wakeSet(true);vStart();vAllStart()}
-function init(){const sel=$('coin');sel.innerHTML=COINS.map(c=>`<option value="${c}">${CNAME[c]||c} / USDT</option>`).join('');sel.value=state.coin;sel.addEventListener('change',()=>{state.coin=sel.value;state.events=loadEvents(state.coin);renderEvents();renderHistory();renderBig();start();vStart();vAllStart()});$('intervals').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;state.interval=b.dataset.i;document.querySelectorAll('#intervals button').forEach(x=>x.classList.toggle('active',x===b));vpSyncAuto();start();vStart()});$('distance').value=state.distance;$('minimum').value=state.minimum;updateSettings();$('distance').oninput=e=>{state.distance=+e.target.value;updateSettings();save()};$('minimum').oninput=e=>{state.minimum=+e.target.value;updateSettings();save()};$('toggleAlerts').onclick=()=>{state.enabled=!state.enabled;save();updateSettings()};$('notify').onclick=async()=>{if(!('Notification'in window)){toast('Este navegador no admite notificaciones');return}const p=await Notification.requestPermission();toast(p==='granted'?'Notificaciones permitidas':'Permiso de notificaciones no concedido')};$('clear').onclick=()=>{state.alerts=[];save();renderHistory();toast('Historial local borrado')};$('install').onclick=()=>{if(state.deferred){state.deferred.prompt();state.deferred=null}else toast(/iPad|iPhone|iPod/.test(navigator.userAgent)?'En Safari: toca Compartir y luego Añadir a pantalla de inicio':'Usa el menú de Chrome y selecciona Añadir a pantalla de inicio')};bindHeat();bindEx();bindVP();bindV();bindBig();bindSes();bindOR();bindZN();bindOL();bindAG();bindD5();bindCH();window.addEventListener('resize',drawChart);setInterval(()=>{if(!document.hidden)scheduleDraw()},1000);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.deferred=e;$('install').style.display='inline-block'});state.events=loadEvents(state.coin);for(const a of state.alerts){const k=a.coin+'-'+a.side+'-'+Math.round(a.price*100)/100;state.lastAlert[k]=Math.max(state.lastAlert[k]||0,a.time)}renderEvents();renderHistory();start()}
+function init(){const sel=$('coin');sel.innerHTML=COINS.map(c=>`<option value="${c}">${CNAME[c]||c} / USDT</option>`).join('');sel.value=state.coin;sel.addEventListener('change',()=>{state.coin=sel.value;state.events=loadEvents(state.coin);renderEvents();renderHistory();renderBig();start();vStart();vAllStart()});$('intervals').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;state.interval=b.dataset.i;document.querySelectorAll('#intervals button').forEach(x=>x.classList.toggle('active',x===b));vpSyncAuto();start();vStart()});$('distance').value=state.distance;$('minimum').value=state.minimum;updateSettings();$('distance').oninput=e=>{state.distance=+e.target.value;updateSettings();save()};$('minimum').oninput=e=>{state.minimum=+e.target.value;updateSettings();save()};$('toggleAlerts').onclick=()=>{state.enabled=!state.enabled;save();updateSettings()};$('notify').onclick=async()=>{if(!('Notification'in window)){toast('Este navegador no admite notificaciones');return}const p=await Notification.requestPermission();toast(p==='granted'?'Notificaciones permitidas':'Permiso de notificaciones no concedido')};$('clear').onclick=()=>{state.alerts=[];save();renderHistory();toast('Historial local borrado')};$('install').onclick=()=>{if(window.mllInstall)window.mllInstall.open()};bindHeat();bindEx();bindVP();bindV();bindBig();bindSes();bindOR();bindZN();bindOL();bindAG();bindD5();bindCH();window.addEventListener('resize',drawChart);setInterval(()=>{if(!document.hidden)scheduleDraw()},1000);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.deferred=e;$('install').style.display='inline-block'});state.events=loadEvents(state.coin);for(const a of state.alerts){const k=a.coin+'-'+a.side+'-'+Math.round(a.price*100)/100;state.lastAlert[k]=Math.max(state.lastAlert[k]||0,a.time)}renderEvents();renderHistory();start()}
 function updateSettings(){$('distanceLabel').textContent=state.distance.toFixed(2)+'%';$('minimumLabel').textContent='$'+money(state.minimum,0);$('toggleAlerts').textContent=state.enabled?'Activas':'Pausadas';$('toggleAlerts').classList.toggle('primary',state.enabled)}
 let rsAt=0;function resync(f){const n=Date.now();if(!f&&n-rsAt<5000)return;rsAt=n;loadKlines(true).then(loadOI);pollOI();loadMarket()}
 function start(){closeSockets();state.ex={};state.lastTick=0;state.lastK=0;state.mode='';state.view.offset=0;state.heat=null;state.oiMap=null;state.oiLvl=null;state.clusters=null;state.price=null;state.oi=null;state.mark=null;state.funding=undefined;state.candles=[];state.bids=[];state.asks=[];if(VP.coin!==state.coin){VP.coin=state.coin;vpReset();loadVP()}loadKlines().then(loadOI);loadBybit();loadOkx();connectStreams();pollPrice(true);loadMarket();state.timers.push(setInterval(loadMarket,15000));state.timers.push(setInterval(pollOI,3000));state.timers.push(setInterval(checkAlerts,5000));state.timers.push(setInterval(pollPrice,4000));state.timers.push(setInterval(pollKline,5000));state.timers.push(setInterval(()=>{if(!document.hidden)resync(true)},60000));state.timers.push(setInterval(loadBybit,300000));state.timers.push(setInterval(loadOkx,300000));state.timers.push(setInterval(()=>{calcVP();scheduleDraw()},5000));state.timers.push(setInterval(vpRefresh,30000))}
@@ -1692,6 +1693,58 @@ function ellOn(){if(ELL.timer)return;ellLoad();ELL.timer=setInterval(()=>{if(!do
 function ellOff(){if(ELL.timer){clearInterval(ELL.timer);ELL.timer=null}}
 function ellRoute(){const on=location.hash==='#elliott';$('viewElliott').hidden=!on;if(on){ellOn();setTimeout(ellDraw,60)}else ellOff()}
 addEventListener('hashchange',ellRoute);ellRoute();
+})();
+</script>
+<style>
+#mllIn{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99998;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,16,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#mllIn.on{display:flex}
+#mllIn .c{width:100%;max-width:400px;max-height:92vh;overflow:auto;background:#0e1726;border:1px solid #213047;border-radius:18px;padding:20px 16px 12px;text-align:center;color:#e8eef8}
+#mllIn h2{margin:0 0 6px;font-size:19px}
+#mllIn p{margin:0 0 16px;font-size:12px;color:#8493aa;line-height:1.5}
+#mllIn .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mllIn .o{position:relative;background:#111d2e;border:1px solid #213047;border-radius:14px;padding:14px 6px 10px;color:#e8eef8;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mllIn .o.rec{border-color:#f3ad43;box-shadow:0 0 14px rgba(243,173,67,.3)}
+#mllIn .o img{width:100%;max-width:120px;height:auto;border-radius:22px;display:block;margin:0 auto 8px}
+#mllIn .o b{display:block;font-size:13px}
+#mllIn .o small{display:block;font-size:10px;color:#8493aa;margin-top:2px}
+#mllIn .t{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#f3ad43;color:#101827;font-size:9px;font-weight:800;padding:2px 7px;border-radius:9px;white-space:nowrap}
+#mllIn .i{display:none;margin-top:14px;text-align:left;background:#0b1320;border:1px solid #213047;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.55;color:#cfd8e6}
+#mllIn .i.on{display:block}
+#mllIn .i ol{margin:6px 0 0;padding-left:18px}
+#mllIn .n{background:none;border:0;color:#8493aa;font:inherit;font-size:12px;margin-top:10px;padding:8px;cursor:pointer;text-decoration:underline}
+</style>
+<script>
+(function(){
+var K='mll-install-seen-v1',ua=navigator.userAgent,
+iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+and=/Android/i.test(ua),
+sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+var seen=function(){try{return localStorage.getItem(K)}catch(e){return null}},mark=function(){try{localStorage.setItem(K,'1')}catch(e){}};
+var ic=function(q){var l=document.querySelector(q);return l?l.href:''};
+var SH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6ea8fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+var d=document.createElement('div');d.id='mllIn';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+d.innerHTML='<div class="c"><h2>Instala MLL como app</h2><p>Toca el logo de tu teléfono para instalarla y abrirla a pantalla completa.</p><div class="g">'
++'<button class="o'+(and?' rec':'')+'" id="mllA">'+(and?'<span class="t">TU DISPOSITIVO</span>':'')+'<img alt="Android" src="'+ic('link[rel="icon"][sizes="192x192"]')+'"><b>Android</b><small>Instalar con Chrome</small></button>'
++'<button class="o'+(iOS?' rec':'')+'" id="mllI">'+(iOS?'<span class="t">TU DISPOSITIVO</span>':'')+'<img alt="Apple" src="'+ic('link[rel="apple-touch-icon"]')+'"><b>iPhone / iPad</b><small>Instalar con Safari</small></button></div>'
++'<div class="i" id="mllM"></div><button class="n" id="mllN">Ahora no</button></div>';
+document.body.appendChild(d);
+var M=d.querySelector('#mllM'),show=function(h){M.innerHTML=h;M.className='i on'};
+function open(){M.className='i';d.className='on'}
+function close(){d.className='';mark()}
+d.querySelector('#mllN').onclick=close;
+window.addEventListener('appinstalled',close);
+d.querySelector('#mllA').onclick=function(){
+var e=window.__mllDeferred;
+if(e){window.__mllDeferred=null;try{e.prompt();e.userChoice.then(function(r){if(r&&r.outcome==='accepted')close();else show('Cancelaste la instalación. Puedes hacerlo después con el menú <b>⋮</b> de Chrome → <b>Instalar app</b>.')}).catch(function(){})}catch(x){}return}
+show((iOS?'<b>Ese logo es para Android.</b> En iPhone toca el logo de Apple.<br>':'')+'En <b>Chrome</b> toca el menú <b>⋮</b> y elige <b>Instalar app</b> (o <b>Añadir a pantalla de inicio</b>).'+(/Chrome/.test(ua)&&!/SamsungBrowser|EdgA|OPR/.test(ua)?'':'<br>Si no usas Chrome, abre esta página en Chrome.'))};
+d.querySelector('#mllI').onclick=function(){
+var safari=iOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+show((and?'<b>Ese logo es para iPhone.</b> En Android toca el logo de Android.<br>':'')+(iOS&&!safari?'<b>Ábrela en Safari</b> para instalarla (copia el enlace y pégalo allí).<br><button class="n" id="mllC" style="margin:4px 0">Copiar enlace</button>':'')
++'<ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> '+SH+' (abajo, o arriba en iPad).</li><li>Desliza y toca <b>Añadir a pantalla de inicio</b>.</li><li>Toca <b>Añadir</b>. Ábrela desde el ícono nuevo.</li></ol>');
+var c=M.querySelector('#mllC');if(c)c.onclick=function(){try{navigator.clipboard.writeText(location.href.split('#')[0]).then(function(){c.textContent='Enlace copiado'})}catch(x){}}};
+var b=document.getElementById('install');if(b)b.style.display=sa?'none':'inline-block';
+window.mllInstall={open:open};
+if(!sa&&!seen())setTimeout(open,900);
 })();
 </script>
 </body>
