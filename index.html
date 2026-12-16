@@ -1008,7 +1008,7 @@ async function notifyVerdict(msg,key,v,title){if(!('Notification'in window)||Not
 async function wakeSet(on){try{if(on&&'wakeLock'in navigator){if(wl)return;wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(wl){await wl.release();wl=null}}catch{}}
 /* ===== Alertas de cambio en la DECISIÓN (OI+CVD+Precio y OI+CVD+RSI+OBV) ===== */
 const dAl={};
-function decAlert(slot,title,coin,iv,label,shown,cl,skip){if(skip)return;
+function decAlert(slot,title,coin,iv,label,shown,cl,skip){return;/* alertas de las 3 secciones DECISIÓN desactivadas */if(skip)return;
 const k=coin+'|'+iv,now=Date.now();let o=dAl[slot];if(!o||o.k!==k)o=dAl[slot]={k,last:null,lastTxt:'',pend:null};
 if(label===o.last){o.pend=null;return}
 if(!o.pend||o.pend.l!==label)o.pend={l:label,t:now};
