@@ -151,7 +151,7 @@ document.head.appendChild(l);
 .mnu{position:absolute;top:calc(100% + 6px);right:0;width:min(78vw,290px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;z-index:9001;box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateY(-8px);opacity:0;pointer-events:none;transition:.18s}.mnu.on{transform:none;opacity:1;pointer-events:auto}
 .mnu a{display:block;padding:14px;border-radius:10px;color:var(--text);text-decoration:none;font-size:15px;font-weight:700;letter-spacing:.2px}.mnu a+a{border-top:1px solid #16233a}.mnu a.cur{color:var(--gold);background:var(--panel2)}</style>
 <style id="viCss">
-#viewVision .vi-btns{display:flex;gap:8px;align-items:center;margin-top:2px}
+#viewVision .vi-btns{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:2px}
 #viewVision .vi-status{margin-left:auto;font-size:10px;color:var(--muted);display:flex;align-items:center;text-align:right}
 #viewVision .dot{display:inline-block;margin-right:5px;flex:none}
 #viewVision .dot.off{background:var(--red)}
@@ -232,7 +232,7 @@ document.head.appendChild(l);
 <div id="viewVision" hidden><section class="head"><div class="eyebrow">ANÁLISIS</div><h1>Visión AI</h1></section>
 <section class="panel" id="viPanel"><div class="panel-title"><div><h2>Trading Vision AI · v2 PRO</h2><div class="sub">Multi-timeframe · order flow · liquidez · señales</div></div><span class="tag">MTF</span></div>
 <div class="ellctl"><select id="vi_market" class="select" aria-label="Mercado"><option value="crypto">Cripto · Binance Futures</option><option value="forex">Forex · Twelve Data</option><option value="metals">Metales · Twelve Data</option><option value="stocks">Acciones · Twelve Data</option></select><select id="vi_symbol" class="select" aria-label="Activo"></select><select id="vi_tf" class="select" aria-label="Vista"><option value="5m">5m</option><option value="15m">15m</option><option value="30m">30m</option><option value="1h">1h</option><option value="4h">4h</option></select></div>
-<div class="vi-btns"><button class="btn primary" id="vi_connect">Conectar / analizar</button><span class="vi-status"><i class="dot" id="vi_dot"></i><span id="vi_status">Desconectado</span></span></div>
+<div class="vi-btns"><span class="vi-status"><i class="dot" id="vi_dot"></i><span id="vi_status">Conectando…</span></span></div>
 <div class="vstats"><span>PRECIO<b id="vi_price">—</b></span><span>RSI 14<b id="vi_rsi">—</b></span><span>RVOL<b id="vi_rvol">—</b></span><span>OPEN INTEREST<b id="vi_oi">—</b></span><span>CVD SESIÓN<b id="vi_cvd">—</b></span><span>SESGO MTF<b id="vi_bias">—</b></span></div></section>
 <div class="vi-two">
 <section class="panel"><div class="panel-title"><div><h2 id="vi_chartTitle">Gráfico</h2><div class="sub">Señales calculadas sobre velas cerradas</div></div><span class="sub" id="vi_updated">—</span></div><div id="vi_chart" class="vi-chart"></div></section>
@@ -1888,8 +1888,10 @@ async function connect(){clearTimeout(rt);const my=++job;try{await init();status
 function route(){const on=location.hash==='#vision';V.hidden=!on;if(on)init().then(()=>{if(chart&&candles.length){setData(true);chart.applyOptions({width:$('chart').clientWidth||300,height:$('chart').clientHeight||300})}})}
 function wake(){if(document.visibilityState==='visible'&&provider==='crypto'&&(!ws.length||ws[0].readyState>1))connect()}
 document.addEventListener('visibilitychange',wake);addEventListener('online',wake);
-$('connect').onclick=connect;
-$('market').onchange=fill;$('fx').onchange=()=>{if($('market').value==='forex')fill()};$('metal').onchange=()=>{if($('market').value==='metals')fill()};
+let autoT=null;const auto=()=>{clearTimeout(autoT);autoT=setTimeout(connect,250)};
+$('market').onchange=()=>{fill();auto()};$('symbol').onchange=auto;$('tf').onchange=auto;
+$('fx').onchange=()=>{if($('market').value==='forex'){fill();auto()}};$('metal').onchange=()=>{if($('market').value==='metals'){fill();auto()}};
+$('apiKey').onchange=()=>{if($('market').value!=='crypto')auto()};
 $('resetStats').onclick=()=>{if(confirm('¿Borrar estadísticas registradas?')){stats=[];try{localStorage.removeItem('mll_v2_stats')}catch{}renderStats()}};
 $('export').onclick=()=>{let rows=[['resultado_R','symbol','time'],...stats.map(x=>[x.r,x.symbol,x.time])];let csv=rows.map(r=>r.join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mll_stats.csv';a.click();URL.revokeObjectURL(a.href)};
 fill();renderHistory();renderStats();addEventListener('hashchange',route);route();connect();
