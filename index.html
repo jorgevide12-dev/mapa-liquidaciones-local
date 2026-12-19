@@ -1813,7 +1813,21 @@ async function init(){if(chart)return;try{await loadLib()}catch(e){if(!ws.length
  const el=$('chart');chart=LightweightCharts.createChart(el,{width:el.clientWidth||300,height:el.clientHeight||300,layout:{background:{color:'#0e1726'},textColor:'#9eb0c8'},grid:{vertLines:{color:'#18253a'},horzLines:{color:'#18253a'}},timeScale:{timeVisible:true,borderColor:'#213047'},rightPriceScale:{borderColor:'#213047'}});
  cs=chart.addCandlestickSeries({upColor:'#20c997',downColor:'#ef6478',borderUpColor:'#20c997',borderDownColor:'#ef6478',wickUpColor:'#20c997',wickDownColor:'#ef6478'});
  new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(chart&&w>0&&h>0)chart.applyOptions({width:w,height:h})}).observe(el)}
-function setData(fit){if(!cs)return;cs.setData(candles.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));if(fit)chart.timeScale().fitContent()}
+/* ===== Plan de trade en el gráfico: Entrada / SL / TP1-3 mientras la señal está activa ===== */
+let planLines=[],planKey='';
+function clearPlan(){if(cs){planLines.forEach(l=>{try{cs.removePriceLine(l)}catch{}});try{cs.setMarkers([])}catch{}}planLines=[];planKey=''}
+function showPlan(a){
+ if(!cs)return;
+ if(!a||a.side==='WAIT'){if(planKey)clearPlan();return}
+ const key=[$('symbol').value,$('tf').value,a.side,a.c.time,a.entry,a.sl,a.tp1,a.tp2,a.tp3].join('|');
+ if(key===planKey)return;
+ clearPlan();planKey=key;
+ const buy=a.side==='BUY',G='#20c997',R='#ef6478';
+ const mk=(price,color,title,style,w)=>cs.createPriceLine({price,color,lineWidth:w||1,lineStyle:style,axisLabelVisible:true,title});
+ planLines=[mk(a.entry,'#e8eef8','ENTRADA',0,2),mk(a.sl,R,'SL',2,2),mk(a.tp1,G,'TP1',2),mk(a.tp2,G,'TP2',2),mk(a.tp3,G,'TP3',2)];
+ cs.setMarkers([{time:a.c.time,position:buy?'belowBar':'aboveBar',color:buy?G:R,shape:buy?'arrowUp':'arrowDown',text:buy?'COMPRA':'VENTA'}]);
+}
+function setData(fit){planKey='';if(!cs)return;cs.setData(candles.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));if(fit)chart.timeScale().fitContent()}
 function closeSockets(){ws.forEach(x=>{try{x.onclose=null;x.close()}catch{}});ws=[];clearInterval(timer);timer=null}
 function tfBin(tf){return tf==='1h'?'1h':tf==='4h'?'4h':tf}
 async function klines(symbol,interval,limit=250){let r=await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`);if(!r.ok)throw Error('Binance Futures klines '+r.status);let a=await r.json();return a.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],closed:k[6]<Date.now()}))}
@@ -1867,12 +1881,12 @@ function analyze(){
  return {c,R,A,rv,bull,bear,up,dn,sweepLow,sweepHigh,pbL,pbS,t30,t15,t5,buy,sell,score,side,entry,sl,tp1:side==='BUY'?entry+dist:side==='SELL'?entry-dist:null,tp2:side==='BUY'?entry+dist*2:side==='SELL'?entry-dist*2:null,tp3:side==='BUY'?entry+dist*3:side==='SELL'?entry-dist*3:null,checks,oiDelta,flowBuy,flowSell,riskCash:capital*risk,dist};
 }
 function draw(fit=true){if(!candles.length)return;let last=candles.at(-1);$('price').textContent=nfmt(last.close);$('chartTitle').textContent=$('symbol').value+' · '+$('tf').value;if(cs){if(fit)setData(true);else cs.update({time:last.time,open:last.open,high:last.high,low:last.low,close:last.close})}$('updated').textContent=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
- resolve();let a=analyze();if(!a){$('why').textContent='Se requieren al menos 60 velas cerradas.';return}
+ resolve();let a=analyze();if(!a){showPlan(null);$('why').textContent='Se requieren al menos 60 velas cerradas.';return}
  $('rsi').textContent=a.R.toFixed(1);$('rvol').textContent=Number.isFinite(a.rv)?a.rv.toFixed(2)+'x':'N/D';$('bias').textContent=a.t30+'/'+a.t15;$('mtf30').textContent=a.t30;$('mtf15').textContent=a.t15;$('mtf5').textContent=a.t5;
  ['mtf30','mtf15','mtf5'].forEach(id=>$(id).style.color=$(id).textContent==='ALCISTA'?'var(--green)':$(id).textContent==='BAJISTA'?'var(--red)':'var(--gold)');
  let v=$('verdict');v.textContent=a.side==='BUY'?'COMPRA':a.side==='SELL'?'VENTA':'ESPERAR';v.className=a.side==='BUY'?'vi-buy':a.side==='SELL'?'vi-sell':'vi-wait';
  $('why').textContent=`BUY ${a.buy}/7 · SELL ${a.sell}/7. ${a.side==='WAIT'?'No hay confluencia suficiente o existe divergencia de flujo.':'Confluencia MTF y filtros técnicos alineados.'}`;
- const w=a.side==='WAIT';$('entry').textContent=w?'—':nfmt(a.entry);$('sl').textContent=w?'—':nfmt(a.sl);$('tp1').textContent=w?'—':nfmt(a.tp1);$('tp2').textContent=w?'—':nfmt(a.tp2);$('tp3').textContent=w?'—':nfmt(a.tp3);$('score').textContent=a.score+'/7';
+ showPlan(a);const w=a.side==='WAIT';$('entry').textContent=w?'—':nfmt(a.entry);$('sl').textContent=w?'—':nfmt(a.sl);$('tp1').textContent=w?'—':nfmt(a.tp1);$('tp2').textContent=w?'—':nfmt(a.tp2);$('tp3').textContent=w?'—':nfmt(a.tp3);$('score').textContent=a.score+'/7';
  let flow=provider==='crypto'?`CVD ${a.flowBuy?'positivo':a.flowSell?'negativo':'neutral'} · OI ${a.oiDelta===null?'sin delta':a.oiDelta>0?'subiendo':a.oiDelta<0?'bajando':'estable'}`:'OI/CVD no disponibles para este proveedor';
  let rows=[...a.checks,['Barrido liquidez',a.sweepLow?'Barrido de mínimos':a.sweepHigh?'Barrido de máximos':'No detectado'],['BOS',a.up?'Ruptura alcista':a.dn?'Ruptura bajista':'No confirmado'],['Order flow',flow],['ATR 14',nfmt(a.A)],['Riesgo monetario estimado',nfmt(a.riskCash)+' '+$('currency').value]];
  $('diag').innerHTML=rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('');
