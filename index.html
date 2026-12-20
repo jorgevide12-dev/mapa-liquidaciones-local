@@ -1832,7 +1832,8 @@ let chart=null,cs=null,ws=[],timer=null,candles=[],mtf={},cvd=0,oiNow=null,oiPre
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nfmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:n>100?2:n>1?4:6}):'—';
 function status(t,c=''){$('status').textContent=t;$('dot').className='dot '+c}
-function fill(){let m=$('market').value;$('symbol').innerHTML=symbols[m].map(s=>`<option>${s}</option>`).join('');if(m==='forex')$('symbol').value=$('fx').value;if(m==='metals')$('symbol').value=$('metal').value}
+function fill(){let m=$('market').value,list=symbols[m].slice(),f=m==='forex'?$('fx'):m==='metals'?$('metal'):null;if(f){const v=f.value.trim().toUpperCase();if(v&&!list.includes(v))list.unshift(v)}$('symbol').innerHTML=list.map(s=>`<option>${s}</option>`).join('');if(f&&f.value.trim())$('symbol').value=f.value.trim().toUpperCase();syncPair()}
+function syncPair(){const m=$('market').value,v=$('symbol').value;if(!v)return;if(m==='forex')$('fx').value=v;else if(m==='metals')$('metal').value=v}
 function loadLib(){if(window.LightweightCharts)return Promise.resolve();if(libP)return libP;libP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js';s.onload=ok;s.onerror=()=>{libP=null;no(Error('No se pudo cargar la librería del gráfico'))};document.head.appendChild(s)});return libP}
 async function init(){if(chart)return;try{await loadLib()}catch(e){if(!ws.length)status('Gráfico no disponible · análisis activo','');return}
  const el=$('chart');chart=LightweightCharts.createChart(el,{width:el.clientWidth||300,height:el.clientHeight||300,layout:{background:{color:'#0e1726'},textColor:'#9eb0c8'},grid:{vertLines:{color:'#18253a'},horzLines:{color:'#18253a'}},timeScale:{timeVisible:true,borderColor:'#213047'},rightPriceScale:{borderColor:'#213047'}});
@@ -1932,7 +1933,7 @@ function route(){const on=location.hash==='#vision';V.hidden=!on;if(on)init().th
 function wake(){if(document.visibilityState==='visible'&&provider==='crypto'&&(!ws.length||ws[0].readyState>1))connect()}
 document.addEventListener('visibilitychange',wake);addEventListener('online',wake);
 let autoT=null;const auto=()=>{clearTimeout(autoT);autoT=setTimeout(connect,250)};
-$('market').onchange=()=>{fill();auto()};$('symbol').onchange=auto;$('tf').onchange=auto;
+$('market').onchange=()=>{fill();auto()};$('symbol').onchange=()=>{syncPair();auto()};$('tf').onchange=auto;
 $('fx').onchange=()=>{if($('market').value==='forex'){fill();auto()}};$('metal').onchange=()=>{if($('market').value==='metals'){fill();auto()}};
 $('apiKey').onchange=()=>{if($('market').value!=='crypto')auto()};
 $('resetStats').onclick=()=>{if(confirm('¿Borrar estadísticas registradas?')){stats=[];try{localStorage.removeItem('mll_v2_stats')}catch{}renderStats()}};
