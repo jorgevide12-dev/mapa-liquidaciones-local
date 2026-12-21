@@ -251,8 +251,6 @@ document.head.appendChild(l);
 <div><label>Moneda capital</label><select id="vi_currency" class="select"><option>USD</option><option>MXN</option></select></div>
 <div><label>Filtro mínimo</label><select id="vi_threshold" class="select"><option value="4">Frecuente · 4/7</option><option value="5" selected>Balanceado · 5/7</option><option value="6">Selectivo · 6/7</option></select></div>
 <div><label>Apalancamiento informativo</label><input id="vi_lev" class="select" type="number" min="1" value="1"></div>
-<div><label>Par Forex</label><input id="vi_fx" class="select" value="EUR/USD"></div>
-<div><label>Metal</label><input id="vi_metal" class="select" value="XAU/USD"></div>
 </div><div class="notice">Binance Futures da velas y OI para contratos compatibles. El CVD se estima con el flujo de operaciones agregadas de Binance Futures. En otros mercados, OI/CVD se marcan como no disponibles. La API key solo vive en la memoria de esta pestaña; no la dejes incrustada en el archivo.</div></section>
 <p class="fine" style="text-align:center">Trading Vision AI v2.0 PRO · Datos de terceros sujetos a disponibilidad, latencia y límites de API. No es asesoría financiera.</p>
 </div>
@@ -1832,8 +1830,7 @@ let chart=null,cs=null,ws=[],timer=null,candles=[],mtf={},cvd=0,oiNow=null,oiPre
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nfmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:n>100?2:n>1?4:6}):'—';
 function status(t,c=''){$('status').textContent=t;$('dot').className='dot '+c}
-function fill(){let m=$('market').value,list=symbols[m].slice(),f=m==='forex'?$('fx'):m==='metals'?$('metal'):null;if(f){const v=f.value.trim().toUpperCase();if(v&&!list.includes(v))list.unshift(v)}$('symbol').innerHTML=list.map(s=>`<option>${s}</option>`).join('');if(f&&f.value.trim())$('symbol').value=f.value.trim().toUpperCase();syncPair()}
-function syncPair(){const m=$('market').value,v=$('symbol').value;if(!v)return;if(m==='forex')$('fx').value=v;else if(m==='metals')$('metal').value=v}
+function fill(){$('symbol').innerHTML=symbols[$('market').value].map(s=>`<option>${s}</option>`).join('')}
 function loadLib(){if(window.LightweightCharts)return Promise.resolve();if(libP)return libP;libP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js';s.onload=ok;s.onerror=()=>{libP=null;no(Error('No se pudo cargar la librería del gráfico'))};document.head.appendChild(s)});return libP}
 async function init(){if(chart)return;try{await loadLib()}catch(e){if(!ws.length)status('Gráfico no disponible · análisis activo','');return}
  const el=$('chart');chart=LightweightCharts.createChart(el,{width:el.clientWidth||300,height:el.clientHeight||300,layout:{background:{color:'#0e1726'},textColor:'#9eb0c8'},grid:{vertLines:{color:'#18253a'},horzLines:{color:'#18253a'}},timeScale:{timeVisible:true,borderColor:'#213047'},rightPriceScale:{borderColor:'#213047'}});
@@ -1962,8 +1959,7 @@ document.addEventListener('visibilitychange',wake);document.addEventListener('re
 /* Vigilante: aunque estés en otra página de la app, si el flujo se cae o se congela se reconecta solo */
 setInterval(()=>{if(Date.now()-connAt>20000&&stale())connect()},15000);
 let autoT=null;const auto=()=>{clearTimeout(autoT);autoT=setTimeout(connect,250)};
-$('market').onchange=()=>{fill();auto()};$('symbol').onchange=()=>{syncPair();auto()};$('tf').onchange=auto;
-$('fx').onchange=()=>{if($('market').value==='forex'){fill();auto()}};$('metal').onchange=()=>{if($('market').value==='metals'){fill();auto()}};
+$('market').onchange=()=>{fill();auto()};$('symbol').onchange=auto;$('tf').onchange=auto;
 $('apiKey').onchange=()=>{if($('market').value!=='crypto')auto()};
 $('resetStats').onclick=()=>{if(confirm('¿Borrar estadísticas registradas?')){stats=[];try{localStorage.removeItem('mll_v2_stats')}catch{}renderStats()}};
 $('export').onclick=()=>{let rows=[['resultado_R','symbol','time'],...stats.map(x=>[x.r,x.symbol,x.time])];let csv=rows.map(r=>r.join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mll_stats.csv';a.click();URL.revokeObjectURL(a.href)};
