@@ -1862,41 +1862,41 @@ async function loadCrypto(my){
  closeSockets();provider='crypto';const s=$('symbol').value.toUpperCase(),tf=tfBin($('tf').value);status('Cargando Binance Futures…');
  const [main,m30,m15,m5,oi]=await Promise.all([klines(s,tf),klines(s,'30m'),klines(s,'15m'),klines(s,'5m'),getOI(s).catch(()=>null)]);
  if(my!==job)return;
- candles=main;mtf={'30m':m30,'15m':m15,'5m':m5};oiPrev=oiNow;oiNow=oi;cvd=0;setData(true);
+ candles=main;curKey=$('symbol').value+'|'+$('tf').value;mtf={'30m':m30,'15m':m15,'5m':m5};oiPrev=oiNow;oiNow=oi;cvd=0;setData(true);
  // Proxy de order flow: operaciones agregadas recientes; el taker comprador es m=false.
  const agg=await fetch(`https://fapi.binance.com/fapi/v1/aggTrades?symbol=${s}&limit=1000`).then(r=>r.ok?r.json():[]).catch(()=>[]);
  if(my!==job)return;
  cvd=agg.reduce((sum,t)=>sum+(t.m?-1:1)*Number(t.q),0);
  const streams=[`${s.toLowerCase()}@kline_${tf}`,`${s.toLowerCase()}@aggTrade`];
  let sock=new WebSocket('wss://fstream.binance.com/stream?streams='+streams.join('/'));ws.push(sock);
- sock.onmessage=e=>{let d=JSON.parse(e.data).data;if(!d)return;if(d.e==='kline'){let k=d.k,c={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v,closed:k.x};let i=candles.findIndex(x=>x.time===c.time);if(i>=0)candles[i]=c;else candles.push(c);candles=candles.slice(-500);if(c.closed)refreshMTF().catch(()=>{});draw(false)}else if(d.e==='aggTrade'){let q=+d.q;cvd+=(d.m?-q:q);$('cvd').textContent=(cvd>=0?'+':'')+cvd.toFixed(2)}};
+ sock.onmessage=e=>{lastOK=Date.now();let d=JSON.parse(e.data).data;if(!d)return;if(d.e==='kline'){let k=d.k,c={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v,closed:k.x};let i=candles.findIndex(x=>x.time===c.time);if(i>=0)candles[i]=c;else candles.push(c);candles=candles.slice(-500);if(c.closed)refreshMTF().catch(()=>{});draw(false)}else if(d.e==='aggTrade'){let q=+d.q;cvd+=(d.m?-q:q);$('cvd').textContent=(cvd>=0?'+':'')+cvd.toFixed(2)}};
  sock.onopen=()=>status('Binance Futures en vivo','on');sock.onerror=()=>status('WebSocket: error','off');sock.onclose=()=>{if(provider==='crypto'){status('Reconectando…','off');clearTimeout(rt);rt=setTimeout(()=>{if(!V.hidden||true)connect()},4000)}};
  timer=setInterval(async()=>{try{oiPrev=oiNow;oiNow=await getOI(s);$('oi').textContent=nfmt(oiNow);draw(false)}catch{}},30000);
- $('oi').textContent=oiNow===null?'N/D':nfmt(oiNow);$('cvd').textContent=(cvd>=0?'+':'')+cvd.toFixed(2);draw(true);
+ $('oi').textContent=oiNow===null?'N/D':nfmt(oiNow);$('cvd').textContent=(cvd>=0?'+':'')+cvd.toFixed(2);lastOK=Date.now();catchUp();draw(true);
 }
 async function refreshMTF(){let s=$('symbol').value.toUpperCase();let [a,b,c]=await Promise.all([klines(s,'30m'),klines(s,'15m'),klines(s,'5m')]);mtf={'30m':a,'15m':b,'5m':c};draw(false)}
 async function loadTwelve(my){closeSockets();provider=$('market').value;apiKey=$('apiKey').value.trim();if(!apiKey)throw Error('Configura la API key de Twelve Data.');let sym=$('symbol').value,interval=$('tf').value;
  const map=j=>j.values.slice().reverse().map(v=>({time:Math.floor(new Date(v.datetime.replace(' ','T')+'Z').getTime()/1000),open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+(v.volume||0),closed:true}));
- async function pull(){let url=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${interval}&outputsize=250&apikey=${encodeURIComponent(apiKey)}`;let j=await fetch(url).then(r=>r.json());if(!j.values)throw Error(j.message||'Twelve Data no devolvió velas');if(my!==job)return;candles=map(j);let [a,b,c]=await Promise.all(['30min','15min','5min'].map(async x=>{let z=await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${x}&outputsize=250&apikey=${encodeURIComponent(apiKey)}`).then(r=>r.json());return z.values?map(z):[]}));mtf={'30m':a,'15m':b,'5m':c};draw(true)}
+ async function pull(){let url=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${interval}&outputsize=250&apikey=${encodeURIComponent(apiKey)}`;let j=await fetch(url).then(r=>r.json());if(!j.values)throw Error(j.message||'Twelve Data no devolvió velas');if(my!==job)return;candles=map(j);curKey=sym+'|'+$('tf').value;let [a,b,c]=await Promise.all(['30min','15min','5min'].map(async x=>{let z=await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${x}&outputsize=250&apikey=${encodeURIComponent(apiKey)}`).then(r=>r.json());return z.values?map(z):[]}));mtf={'30m':a,'15m':b,'5m':c};lastOK=Date.now();catchUp();draw(true)}
  await pull();status('Twelve Data · actualización 60s','on');timer=setInterval(()=>pull().catch(e=>status(e.message,'off')),60000);$('oi').textContent='N/D';$('cvd').textContent='N/D'}
 function ema(v,p){let k=2/(p+1),x=v[0],o=[];v.forEach((z,i)=>{x=i?z*k+x*(1-k):z;o.push(x)});return o}
 function rsi(v,p=14){if(v.length<p+1)return NaN;let g=0,l=0;for(let i=v.length-p;i<v.length;i++){let d=v[i]-v[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
 function atr(a,p=14){if(a.length<p+1)return NaN;let tr=[];for(let i=1;i<a.length;i++)tr.push(Math.max(a[i].high-a[i].low,Math.abs(a[i].high-a[i-1].close),Math.abs(a[i].low-a[i-1].close)));return tr.slice(-p).reduce((x,y)=>x+y,0)/p}
 function trend(a){let x=a.filter(c=>c.closed);if(x.length<55)return 'N/D';let v=x.map(c=>c.close),e9=ema(v,9).at(-1),e21=ema(v,21).at(-1),e50=ema(v,50).at(-1);return e9>e21&&e21>e50?'ALCISTA':e9<e21&&e21<e50?'BAJISTA':'LATERAL'}
-function analyze(){
- let a=candles.filter(c=>c.closed);if(a.length<60)return null;let c=a.at(-1),prev=a.at(-2),v=a.map(x=>x.close),e9=ema(v,9),e21=ema(v,21),e50=ema(v,50),R=rsi(v),A=atr(a),avg=a.slice(-21,-1).reduce((s,x)=>s+x.volume,0)/20,rv=avg?c.volume/avg:NaN;
+function analyze(CA,MT,noFlow){
+ CA=CA||candles;MT=MT||mtf;let a=CA.filter(c=>c.closed);if(a.length<60)return null;let c=a.at(-1),prev=a.at(-2),v=a.map(x=>x.close),e9=ema(v,9),e21=ema(v,21),e50=ema(v,50),R=rsi(v),A=atr(a),avg=a.slice(-21,-1).reduce((s,x)=>s+x.volume,0)/20,rv=avg?c.volume/avg:NaN;
  let hi=Math.max(...a.slice(-21,-1).map(x=>x.high)),lo=Math.min(...a.slice(-21,-1).map(x=>x.low)),up=c.close>hi,dn=c.close<lo;
  let bull=e9.at(-1)>e21.at(-1)&&e21.at(-1)>e50.at(-1),bear=e9.at(-1)<e21.at(-1)&&e21.at(-1)<e50.at(-1);
  let sweepLow=prev.low<lo&&c.close>lo,sweepHigh=prev.high>hi&&c.close<hi;
  let pbL=bull&&c.low<=e21.at(-1)*1.002&&c.close>e9.at(-1)&&c.close>c.open,pbS=bear&&c.high>=e21.at(-1)*.998&&c.close<e9.at(-1)&&c.close<c.open;
- let t30=trend(mtf['30m']||[]),t15=trend(mtf['15m']||[]),t5=trend(mtf['5m']||[]);
+ let t30=trend(MT['30m']||[]),t15=trend(MT['15m']||[]),t5=trend(MT['5m']||[]);
  let buy=0,sell=0,checks=[];
  const add=(name,b,s)=>{if(b)buy++;if(s)sell++;checks.push([name,b?'Alcista':s?'Bajista':'Neutro'])};
  add('Tendencia 30m',t30==='ALCISTA',t30==='BAJISTA');add('Estructura 15m',t15==='ALCISTA',t15==='BAJISTA');add('Tendencia 5m',t5==='ALCISTA',t5==='BAJISTA');
  add('RSI',R>50&&R<70,R<50&&R>30);add('Volumen relativo',rv>=1.2&&c.close>c.open,rv>=1.2&&c.close<c.open);
  add('Pullback',pbL,pbS);add('BOS / barrido',up||sweepLow,dn||sweepHigh);
  // OI/CVD son filtros de contexto, no generan dirección por sí solos. Sin datos => neutral.
- let oiDelta=oiNow!==null&&oiPrev!==null?oiNow-oiPrev:null,flowBuy=Number.isFinite(cvd)&&cvd>0,flowSell=Number.isFinite(cvd)&&cvd<0;
+ let oiDelta=!noFlow&&oiNow!==null&&oiPrev!==null?oiNow-oiPrev:null,flowBuy=!noFlow&&Number.isFinite(cvd)&&cvd>0,flowSell=!noFlow&&Number.isFinite(cvd)&&cvd<0;
  let score=Math.max(buy,sell),min=+$('threshold').value,side='WAIT';
  if(buy>=min&&buy>sell&&t30==='ALCISTA'&&t15!=='BAJISTA')side='BUY';
  if(sell>=min&&sell>buy&&t30==='BAJISTA'&&t15!=='ALCISTA')side='SELL';
@@ -1910,7 +1910,7 @@ function draw(fit=true){if(!candles.length)return;let last=candles.at(-1);$('pri
  resolve();
  try{const sy=$('symbol').value;if(window.mllJ&&mllJ.open(sy)){const src=(mtf['5m']&&mtf['5m'].length>2)?mtf['5m']:candles;mllJ.tick(sy,candles.at(-1).close,src.map(c=>({t:c.time*1000,h:c.high,l:c.low})))}}catch{}
  let a=analyze();if(!a){showPlan(null);$('why').textContent='Se requieren al menos 60 velas cerradas.';return}
- $('rsi').textContent=a.R.toFixed(1);$('rvol').textContent=Number.isFinite(a.rv)?a.rv.toFixed(2)+'x':'N/D';$('bias').textContent=a.t30+'/'+a.t15;$('mtf30').textContent=a.t30;$('mtf15').textContent=a.t15;$('mtf5').textContent=a.t5;
+ markSeen(a.c.time);$('rsi').textContent=a.R.toFixed(1);$('rvol').textContent=Number.isFinite(a.rv)?a.rv.toFixed(2)+'x':'N/D';$('bias').textContent=a.t30+'/'+a.t15;$('mtf30').textContent=a.t30;$('mtf15').textContent=a.t15;$('mtf5').textContent=a.t5;
  ['mtf30','mtf15','mtf5'].forEach(id=>$(id).style.color=$(id).textContent==='ALCISTA'?'var(--green)':$(id).textContent==='BAJISTA'?'var(--red)':'var(--gold)');
  let v=$('verdict');v.textContent=a.side==='BUY'?'COMPRA':a.side==='SELL'?'VENTA':'ESPERAR';v.className=a.side==='BUY'?'vi-buy':a.side==='SELL'?'vi-sell':'vi-wait';
  $('why').textContent=`BUY ${a.buy}/7 · SELL ${a.sell}/7. ${a.side==='WAIT'?'No hay confluencia suficiente o existe divergencia de flujo.':'Confluencia MTF y filtros técnicos alineados.'}`;
@@ -1918,7 +1918,7 @@ function draw(fit=true){if(!candles.length)return;let last=candles.at(-1);$('pri
  let flow=provider==='crypto'?`CVD ${a.flowBuy?'positivo':a.flowSell?'negativo':'neutral'} · OI ${a.oiDelta===null?'sin delta':a.oiDelta>0?'subiendo':a.oiDelta<0?'bajando':'estable'}`:'OI/CVD no disponibles para este proveedor';
  let rows=[...a.checks,['Barrido liquidez',a.sweepLow?'Barrido de mínimos':a.sweepHigh?'Barrido de máximos':'No detectado'],['BOS',a.up?'Ruptura alcista':a.dn?'Ruptura bajista':'No confirmado'],['Order flow',flow],['ATR 14',nfmt(a.A)],['Riesgo monetario estimado',nfmt(a.riskCash)+' '+$('currency').value]];
  $('diag').innerHTML=rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('');
- if(a.side!=='WAIT'){let id=$('symbol').value+$('tf').value+a.side+a.c.time;if(id!==signalId){signalId=id;currentSignal={symbol:$('symbol').value,tf:$('tf').value,side:a.side,entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,time:new Date().toISOString()};history.unshift(currentSignal);history=history.slice(0,100);sv('mll_v2_history',history);renderHistory();
+ if(a.side!=='WAIT'){let id=$('symbol').value+$('tf').value+a.side+a.c.time;if(id!==signalId&&(signalId=id,!history.some(h=>h.id===id))){currentSignal={symbol:$('symbol').value,tf:$('tf').value,side:a.side,entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,time:new Date().toISOString(),id:id,ct:a.c.time};history.unshift(currentSignal);history=history.slice(0,100);sv('mll_v2_history',history);renderHistory();liveAlert(currentSignal);
   /* Bitácora: la señal del veredicto operativo se registra con la leyenda «Visión AI», aunque ya haya otra señal presente */
   try{if(window.mllJ)mllJ.add({force:true,key:'vision|'+id,coin:$('symbol').value,side:a.side==='BUY'?'LONG':'SHORT',e:a.entry,s:a.sl,tp1:a.tp1,tp2:a.tp2,n:'Auto · Visión AI '+$('tf').value+' · fuerza '+a.score+'/7 · TP3 '+nfmt(a.tp3)})}catch{}}}
 }
@@ -1926,12 +1926,41 @@ function resolve(){const sym=$('symbol').value,src=(mtf['5m']&&mtf['5m'].length>
  history.forEach(x=>{if(x.res||x.symbol!==sym||!(x.sl>0)||!(x.tp1>0))return;const ct=Math.floor(Date.parse(x.time)/1000);if(!(ct>0)||src[0].time>ct+step)return;const buy=x.side==='BUY';
   for(const c of src){if(c.time<=ct)continue;const sl=buy?c.low<=x.sl:c.high>=x.sl,tp=buy?c.high>=x.tp1:c.low<=x.tp1;if(sl||tp){x.res=sl?-1:1;x.rt=new Date(c.time*1000).toISOString();stats.push({r:x.res,symbol:x.symbol,time:x.rt});ch=true;break}}});
  if(ch){sv('mll_v2_history',history);sv('mll_v2_stats',stats);renderStats();renderHistory()}}
-function renderHistory(){let hw=history.filter(x=>x.res===1).length,hl=history.filter(x=>x.res===-1).length,hc=$('hcount');if(hc)hc.innerHTML='<span class="hw">'+hw+(hw===1?' ganada':' ganadas')+'</span><span class="hl">'+hl+(hl===1?' perdida':' perdidas')+'</span>';$('history').innerHTML=history.length?history.map(x=>`<div>${esc(new Date(x.time).toLocaleString('es-MX'))} · <b class="${x.side==='BUY'?'vi-buy':'vi-sell'}">${esc(x.side)}</b> · ${esc(x.symbol)} ${esc(x.tf)} · ${nfmt(x.entry)} · ${x.res===1?'<b class="vi-buy">GANADA +1R</b>':x.res===-1?'<b class="vi-sell">PERDIDA -1R</b>':'<span style="color:var(--muted)">abierta</span>'}</div>`).join(''):'<div class="empty">Sin señales todavía.</div>'}
+function renderHistory(){let hw=history.filter(x=>x.res===1).length,hl=history.filter(x=>x.res===-1).length,hc=$('hcount');if(hc)hc.innerHTML='<span class="hw">'+hw+(hw===1?' ganada':' ganadas')+'</span><span class="hl">'+hl+(hl===1?' perdida':' perdidas')+'</span>';$('history').innerHTML=history.length?history.map(x=>`<div>${esc(new Date(x.time).toLocaleString('es-MX'))} · <b class="${x.side==='BUY'?'vi-buy':'vi-sell'}">${esc(x.side)}</b> · ${esc(x.symbol)} ${esc(x.tf)} · ${nfmt(x.entry)} · ${x.res===1?'<b class="vi-buy">GANADA +1R</b>':x.res===-1?'<b class="vi-sell">PERDIDA -1R</b>':'<span style="color:var(--muted)">abierta</span>'}${x.rec?' · <span style="color:var(--gold)">recuperada</span>':''}</div>`).join(''):'<div class="empty">Sin señales todavía.</div>'}
 function renderStats(){let n=stats.length,w=stats.filter(x=>x.r>0).length,eq=0,peak=0,dd=0;stats.forEach(x=>{eq+=x.r;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq)});$('trades').textContent=n;$('winrate').textContent=n?(w/n*100).toFixed(1)+'%':'—';$('netr').textContent=eq.toFixed(2)+'R';$('dd').textContent=dd.toFixed(2)+'R'}
-async function connect(){clearTimeout(rt);const my=++job;try{await init();status('Conectando…');if($('market').value==='crypto')await loadCrypto(my);else await loadTwelve(my)}catch(e){if(my!==job)return;status('Error de conexión','off');$('why').textContent=e.message}}
-function route(){const on=location.hash==='#vision';V.hidden=!on;if(on)init().then(()=>{if(chart&&candles.length){setData(true);chart.applyOptions({width:$('chart').clientWidth||300,height:$('chart').clientHeight||300})}})}
-function wake(){if(document.visibilityState==='visible'&&provider==='crypto'&&(!ws.length||ws[0].readyState>1))connect()}
-document.addEventListener('visibilitychange',wake);addEventListener('online',wake);
+
+/* ===== Agente en segundo plano: no depende de la página visible ===== */
+let lastOK=Date.now(),connAt=0,curKey='',lastSeen={};try{lastSeen=JSON.parse(localStorage.getItem('mll_v2_seen')||'{}')||{}}catch{}
+const secOf=tf=>({'1m':60,'3m':180,'5m':300,'5min':300,'15m':900,'15min':900,'30m':1800,'30min':1800,'1h':3600,'4h':14400}[tf]||300);
+function markSeen(t){const k=$('symbol').value+'|'+$('tf').value;if(k!==curKey||lastSeen[k]===t)return;lastSeen[k]=t;try{localStorage.setItem('mll_v2_seen',JSON.stringify(lastSeen))}catch{}}
+function liveAlert(s){try{const b=s.side==='BUY',m='Visión AI · '+s.symbol+' '+s.tf+' · '+(b?'COMPRA':'VENTA')+' @ '+nfmt(s.entry)+' · SL '+nfmt(s.sl)+' · TP1 '+nfmt(s.tp1);if(typeof toast==='function')toast(m,9000);if(typeof notifyVerdict==='function')notifyVerdict(m,'vision-'+s.id,b?'LONG':'SHORT','Visión AI');if(navigator.vibrate&&typeof VIB!=='undefined')navigator.vibrate(VIB[b?'LONG':'SHORT'])}catch{}}
+function recAlert(n,sym){try{const m='Visión AI · '+n+(n===1?' señal recuperada':' señales recuperadas')+' de '+sym+' mientras no estabas. Revisa el historial.';if(typeof toast==='function')toast(m,9000);if(typeof notifyVerdict==='function')notifyVerdict(m,'vision-rec-'+Date.now(),'ESPERAR','Visión AI')}catch{}}
+/* Al volver (o recargar) repasa las velas cerradas que ocurrieron mientras la app estaba cerrada o en pausa.
+   No hay CVD histórico, así que esas señales se marcan «recuperada» y se evalúan sin filtro de flujo. */
+function catchUp(){try{
+ const k=curKey;if(!k)return;const cl=candles.filter(c=>c.closed);if(cl.length<62)return;
+ const tail=cl.at(-1).time,last=lastSeen[k];
+ if(!last){markSeen(tail);return}
+ if(last>=tail)return;
+ const sym=$('symbol').value,tf=$('tf').value,dur=secOf(tf),idx=[];
+ for(let i=60;i<cl.length-1;i++)if(cl[i].time>last)idx.push(i);
+ let n=0;
+ idx.slice(-48).forEach(i=>{
+  const close=cl[i].time+dur,M={};
+  for(const x in mtf)M[x]=(mtf[x]||[]).filter(c=>c.closed&&c.time+secOf(x)<=close);
+  const a=analyze(cl.slice(0,i+1),M,true);if(!a||a.side==='WAIT')return;
+  const id=sym+tf+a.side+a.c.time;if(history.some(h=>h.id===id))return;
+  history.unshift({symbol:sym,tf:tf,side:a.side,entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,time:new Date((close-1)*1000).toISOString(),id:id,ct:a.c.time,rec:true});n++});
+ markSeen(tail);
+ if(n){history=history.slice(0,100);sv('mll_v2_history',history);resolve();renderHistory();recAlert(n,sym)}
+}catch(e){}}
+async function connect(){clearTimeout(rt);connAt=Date.now();const my=++job;try{await init();status('Conectando…');if($('market').value==='crypto')await loadCrypto(my);else await loadTwelve(my)}catch(e){if(my!==job)return;status('Error de conexión','off');$('why').textContent=e.message}}
+function route(){const on=location.hash==='#vision';V.hidden=!on;if(on)wake();if(on)init().then(()=>{if(chart&&candles.length){setData(true);chart.applyOptions({width:$('chart').clientWidth||300,height:$('chart').clientHeight||300})}})}
+function stale(){return provider==='crypto'?(!ws.length||ws[0].readyState>1||Date.now()-lastOK>60000):(!!apiKey&&Date.now()-lastOK>130000)}
+function wake(){if(document.visibilityState!=='visible')return;if(Date.now()-connAt>5000&&stale())connect();else if(candles.length)draw(false)}
+document.addEventListener('visibilitychange',wake);document.addEventListener('resume',wake);addEventListener('online',wake);addEventListener('pageshow',wake);addEventListener('focus',wake);
+/* Vigilante: aunque estés en otra página de la app, si el flujo se cae o se congela se reconecta solo */
+setInterval(()=>{if(Date.now()-connAt>20000&&stale())connect()},15000);
 let autoT=null;const auto=()=>{clearTimeout(autoT);autoT=setTimeout(connect,250)};
 $('market').onchange=()=>{fill();auto()};$('symbol').onchange=()=>{syncPair();auto()};$('tf').onchange=auto;
 $('fx').onchange=()=>{if($('market').value==='forex'){fill();auto()}};$('metal').onchange=()=>{if($('market').value==='metals'){fill();auto()}};
