@@ -259,6 +259,8 @@ document.head.appendChild(l);
 <section class="panel" id="agPanel">
  <div class="panel-title"><div><h2>AGENTE ELLIOTT</h2><div class="sub">Analiza 5 temporalidades del par elegido, proyecta el escenario más probable y se autoevalúa con el historial</div></div><span class="tag">AGENTE</span></div>
  <div class="ellactions"><button class="btn primary" id="agRun">Analizar y proyectar</button></div>
+ <div class="ellchart" id="agWrap" hidden><canvas id="agCanvas" role="img" aria-label="Gráfico del conteo Elliott y su proyección"></canvas></div>
+ <div id="agNote" class="ellmuted" hidden>Línea sólida: ondas detectadas. Línea punteada: ruta hacia los objetivos. El precio de los niveles sale del análisis; la distancia horizontal de la proyección es ilustrativa y no indica cuándo llegaría.</div>
  <div id="agOut" class="ellstatus">Toca el botón para iniciar.</div>
 </section>
 <section class="panel" id="elliottPanel">
@@ -1783,10 +1785,33 @@ async function agTest(c){let w=0,l=0,R=0,free=0;const seen=new Set();
   for(let j=i+1;j<c.length;j++){if(agHit(m.invalid,c[j].c)){l++;R-=Math.abs(c[j].c-p)/risk;free=j;break}
    if(m.bias===1?c[j].h>=t:c[j].l<=t){w++;R+=Math.abs(t-p)/risk;free=j;break}}}
  return{w,l,n:w+l,R}}
+let agView=null;
+function agShow(on){$('agWrap').hidden=!on;$('agNote').hidden=!on;if(!on)agView=null}
+function agDraw(){if(!agView)return;const cv=$('agCanvas'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ const d=Math.min(2,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;const x=cv.getContext('2d');x.scale(d,d);x.fillStyle='#0b0f17';x.fillRect(0,0,w,h);
+ const{r,price,dir,ok,sym}=agView,m=r.m,base=r.c.slice(-500),first=m?Math.max(0,m.pts[0].i):base.length-120,off=Math.max(0,Math.min(first-10,base.length-80)),c=base.slice(off),n=c.length;
+ const tg=m?agTargets(m,price):[],AX=62,TOP=34,BOT=20,r0=w-AX,bt=h-BOT,fut=Math.max(24,Math.round(n*.45)),sl=(r0-6)/(n+fut),px=i=>6+(i+.5)*sl;
+ const vals=c.flatMap(z=>[z.h,z.l]).concat(tg,price,m?[m.confirm.p,m.invalid.p]:[]);let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.07||1;lo-=pad;hi+=pad;
+ const py=v=>bt-(v-lo)/(hi-lo)*(bt-TOP);
+ x.font='10px system-ui';x.textBaseline='middle';x.textAlign='left';
+ for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=py(v);x.strokeStyle='#161e2c';x.beginPath();x.moveTo(6,y);x.lineTo(r0,y);x.stroke();x.fillStyle='#8b97aa';x.fillText(ellFmt(v),r0+4,y)}
+ x.fillStyle='#f3ad4310';x.fillRect(px(n-1),TOP,r0-px(n-1),bt-TOP);
+ const bw=Math.max(1,sl*.65);c.forEach((z,i)=>{const X=px(i);x.strokeStyle=x.fillStyle=z.c>=z.o?'#26a69a':'#ef5350';x.lineWidth=1;x.beginPath();x.moveTo(X,py(z.h));x.lineTo(X,py(z.l));x.stroke();x.fillRect(X-bw/2,py(Math.max(z.o,z.c)),bw,Math.max(1,Math.abs(py(z.o)-py(z.c))))});
+ const line=(v,col,t)=>{x.save();x.setLineDash([6,4]);x.strokeStyle=col;x.beginPath();x.moveTo(6,py(v));x.lineTo(r0,py(v));x.stroke();x.restore();x.fillStyle=col;x.font='bold 9px system-ui';x.textAlign='left';x.fillText(t+' '+ellFmt(v),9,py(v)-7)};
+ if(m){line(m.invalid.p,'#ef6478','ANULA');line(m.confirm.p,'#20c997','CONFIRMA');
+  ellStruct(x,m,{w:2.2,ring:1},'#6ea8fe',px,py,off);
+  const last=m.pts[m.pts.length-1],li=last.i-off;x.save();x.lineWidth=1.5;x.setLineDash([3,3]);x.strokeStyle='#6ea8fe';x.beginPath();x.moveTo(px(Math.max(0,li)),py(last.p));x.lineTo(px(n-1),py(price));x.stroke();x.restore();
+  if(tg.length){const col=!dir?'#8b97aa':m.bias===1?'#20c997':'#ef6478',step=(r0-px(n-1)-8)/tg.length,pts=[[px(n-1),py(price)]].concat(tg.map((v,i)=>[px(n-1)+step*(i+1),py(v)]));
+   x.save();x.setLineDash([7,5]);x.lineWidth=2.4;x.strokeStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.restore();
+   pts.slice(1).forEach(([X,Y],i)=>{x.fillStyle=col;x.beginPath();x.arc(X,Y,4,0,6.2832);x.fill();x.font='bold 10px system-ui';x.textAlign='center';x.fillText('T'+(i+1),X,Y+(m.bias===1?-11:12));x.fillRect(r0,Y-7,AX,14);x.fillStyle='#08101c';x.textAlign='left';x.fillText(ellFmt(tg[i]),r0+4,Y)})}}
+ const y=py(price);x.fillStyle='#e8eef8';x.fillRect(r0,y-8,AX,16);x.fillStyle='#08101c';x.font='bold 10px system-ui';x.textAlign='left';x.fillText(ellFmt(price),r0+4,y);
+ x.fillStyle='#e8eef8';x.fillText(`${sym} · ${r.tf}`+(m?` · ${m.kind}`:''),8,11,w-16);
+ x.fillStyle=!dir?'#f3ad43':dir===1?'#20c997':'#ef6478';x.fillText(!m?'Sin conteo válido':!dir?'SIN VENTAJA CLARA · escenario condicional':`PROYECCIÓN ${ellSide(dir)} · ${ok?'CONFIRMADA':'PENDIENTE'}`,8,25,w-16);x.textBaseline='alphabetic'}
+addEventListener('resize',agDraw);addEventListener('hashchange',()=>setTimeout(agDraw,80));
 let agBusy=false;
 async function agRun(){if(agBusy)return;const out=$('agOut'),sym=ELL.market;
  if(!/USDT$/.test(sym)){out.textContent='El agente necesita velas de Binance. Para oro elige XAU/USDT.';return}
- agBusy=true;$('agRun').disabled=true;
+ agBusy=true;$('agRun').disabled=true;agShow(false);
  try{const rows=[];
   for(const[tf,wt]of AG_TF){out.textContent=`Analizando ${tf}…`;const raw=await ellFetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${tf}&limit=1000`);
    const all=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})),c=all.slice(0,-1);
@@ -1799,11 +1824,12 @@ async function agRun(){if(agBusy)return;const out=$('agOut'),sym=ELL.market;
    out.textContent=`Comprobando aciertos en ${lead.tf}…`;const b=await agTest(lead.c);
    const stat=b.n?`${b.w} de ${b.n} señales llegaron al primer objetivo (${Math.round(100*b.w/b.n)}%) · resultado medio ${(b.R/b.n).toFixed(2)}R, sin comisiones.${b.n<20?' Muestra pequeña: no es fiable todavía.':''}${b.R<=0?' En este historial no muestra ventaja.':''}`:'No hubo señales cerradas en el historial: sin medición.';
    h=`<div class="ellsc ${ok?'ok':'wait'}"><b>PROYECCIÓN ${ellSide(dir)} · guía ${lead.tf} · ${ok?'CONFIRMADA':'PENDIENTE'}</b>Precio ${ellFmt(price)} (${sym}).<br>${m.kind}. ${m.state}.<br>Objetivos: ${tg.length?tg.map(ellFmt).join(' → '):'sin niveles por delante'}<br>Confirmación: ${ellLv(m.confirm)}<br>Se anula: ${ellLv(m.invalid)}<br>Consenso: ${Math.round(Math.abs(sum)*100)}/100</div><div class="ellsc alt"><b>Autoevaluación (${lead.tf}, ${lead.c.length} velas)</b>${stat}</div>`+h}
-  if(sym===ELL.market)out.innerHTML=h;else out.textContent='Cambiaste de par: vuelve a analizar.'}
+  if(sym===ELL.market){out.innerHTML=h;const clear=!!(dir&&lead),r=clear?lead:rows.find(x=>x.m&&!agHit(x.m.invalid,price))||{...rows[2],m:null};
+   agView={r,price,sym,dir:clear?dir:0,ok:clear&&agHit(lead.m.confirm,lead.c[lead.c.length-1].c)};$('agWrap').hidden=false;$('agNote').hidden=false;agDraw()}else out.textContent='Cambiaste de par: vuelve a analizar.'}
  catch(e){out.textContent='No se pudo analizar: '+e.message}
  finally{agBusy=false;$('agRun').disabled=false}}
 $('agRun').onclick=agRun;
-$('ellMarket').addEventListener('change',()=>{$('agOut').textContent='Par cambiado: toca Analizar y proyectar.'});
+$('ellMarket').addEventListener('change',()=>{agShow(false);$('agOut').textContent='Par cambiado: toca Analizar y proyectar.'});
 ellBind();
 function ellOn(){if(ELL.timer)return;ellLoad();ELL.timer=setInterval(()=>{if(!document.hidden)ellLoad()},30000)}
 function ellOff(){if(ELL.timer){clearInterval(ELL.timer);ELL.timer=null}}
