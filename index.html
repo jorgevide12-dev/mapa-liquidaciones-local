@@ -243,6 +243,7 @@ document.head.appendChild(l);
 <section class="panel"><div class="panel-title"><div><h2>Confirmación multitemporal</h2></div></div><div class="vi-mtf"><div class="vi-m">30 MIN · TENDENCIA<b id="vi_mtf30">—</b></div><div class="vi-m">15 MIN · ESTRUCTURA<b id="vi_mtf15">—</b></div><div class="vi-m">5 MIN · ENTRADA<b id="vi_mtf5">—</b></div></div><p class="fine">Para otros marcos de vista, el motor mantiene 30m/15m/5m como marcos de decisión principales.</p></section>
 <section class="panel"><div class="panel-title"><div><h2>Order flow y estructura</h2></div></div><table class="vi-tbl"><tbody id="vi_diag"><tr><td>Esperando datos…</td><td>—</td></tr></tbody></table></section>
 <section class="panel"><div class="panel-title"><div><h2>Estadísticas de señales registradas</h2></div></div><div class="vi-grid" style="margin-top:10px"><div class="vi-m">SEÑALES CERRADAS<b id="vi_trades">0</b></div><div class="vi-m">ACIERTOS<b id="vi_winrate">—</b></div><div class="vi-m">RESULTADO NETO (R)<b id="vi_netr">0.00R</b></div><div class="vi-m">DRAWDOWN MÁX. (R)<b id="vi_dd">0.00R</b></div></div><p class="fine">Los resultados se registran solos: ganada (+1R) si el precio toca el TP1 y perdida (-1R) si toca primero el SL. Si ambos se tocan en la misma vela se cuenta como perdida. Las señales sin resultado siguen abiertas.</p><div class="btnrow"><button class="btn" id="vi_export">Exportar CSV</button><button class="btn" id="vi_resetStats">Borrar estadísticas</button></div></section>
+<section class="panel"><div class="panel-title"><div><h2>Aprendizaje</h2></div></div><div id="vi_aiTxt" style="margin-bottom:10px"></div><button class="btn" id="vi_aiGo">Entrenar este par</button> <button class="btn" id="vi_aiTog">Filtro: observando</button> <button class="btn" id="vi_aiDel">Reiniciar</button></section>
 <section class="panel"><div class="panel-title"><div><h2>Historial de señales</h2></div><div class="vi-hcount" id="vi_hcount"></div></div><div class="vi-scroll" id="vi_history"><div class="empty">Sin señales todavía.</div></div></section>
 <section class="panel"><div class="panel-title"><div><h2>Configuración de datos y riesgo</h2></div></div><div class="vi-cfg">
 <div><label>API key Twelve Data</label><input id="vi_apiKey" class="select" type="password" placeholder="Forex / metales / acciones" autocomplete="off"></div>
@@ -1909,21 +1910,62 @@ function draw(fit=true){if(!candles.length)return;let last=candles.at(-1);$('pri
  let a=analyze();if(!a){showPlan(null);$('why').textContent='Se requieren al menos 60 velas cerradas.';return}
  markSeen(a.c.time);$('rsi').textContent=a.R.toFixed(1);$('rvol').textContent=Number.isFinite(a.rv)?a.rv.toFixed(2)+'x':'N/D';$('bias').textContent=a.t30+'/'+a.t15;$('mtf30').textContent=a.t30;$('mtf15').textContent=a.t15;$('mtf5').textContent=a.t5;
  ['mtf30','mtf15','mtf5'].forEach(id=>$(id).style.color=$(id).textContent==='ALCISTA'?'var(--green)':$(id).textContent==='BAJISTA'?'var(--red)':'var(--gold)');
+ const am=AI[aiKey()],af=a.side!=='WAIT'?aiF(a):null,ap=af&&am?aiP(am.w,af):null,aside=a.side,blk=!!(am&&am.on&&am.ok&&ap!==null&&ap<.5);if(blk){const id=$('symbol').value+$('tf').value+aside+a.c.time;if(!history.some(h=>h.id===id)){history.unshift({symbol:$('symbol').value,tf:$('tf').value,side:aside,entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,time:new Date().toISOString(),id:id,ct:a.c.time,f:af,p:ap,blk:true});history=history.slice(0,100);sv('mll_v2_history',history);renderHistory()}a.side='WAIT'}
  let v=$('verdict');v.textContent=a.side==='BUY'?'COMPRA':a.side==='SELL'?'VENTA':'ESPERAR';v.className=a.side==='BUY'?'vi-buy':a.side==='SELL'?'vi-sell':'vi-wait';
  $('why').textContent=`BUY ${a.buy}/7 · SELL ${a.sell}/7. ${a.side==='WAIT'?'No hay confluencia suficiente o existe divergencia de flujo.':'Confluencia MTF y filtros técnicos alineados.'}`;
- showPlan(a);const w=a.side==='WAIT';$('entry').textContent=w?'—':nfmt(a.entry);$('sl').textContent=w?'—':nfmt(a.sl);$('tp1').textContent=w?'—':nfmt(a.tp1);$('tp2').textContent=w?'—':nfmt(a.tp2);$('tp3').textContent=w?'—':nfmt(a.tp3);$('score').textContent=a.score+'/7';
+ if(ap!==null)$('why').textContent+=` Aprendizaje: ${(ap*100).toFixed(0)}% estimado${blk?' · señal filtrada':''}.`;showPlan(a);const w=a.side==='WAIT';$('entry').textContent=w?'—':nfmt(a.entry);$('sl').textContent=w?'—':nfmt(a.sl);$('tp1').textContent=w?'—':nfmt(a.tp1);$('tp2').textContent=w?'—':nfmt(a.tp2);$('tp3').textContent=w?'—':nfmt(a.tp3);$('score').textContent=a.score+'/7';
  let flow=provider==='crypto'?`CVD ${a.flowBuy?'positivo':a.flowSell?'negativo':'neutral'} · OI ${a.oiDelta===null?'sin delta':a.oiDelta>0?'subiendo':a.oiDelta<0?'bajando':'estable'}`:'OI/CVD no disponibles para este proveedor';
  let rows=[...a.checks,['Barrido liquidez',a.sweepLow?'Barrido de mínimos':a.sweepHigh?'Barrido de máximos':'No detectado'],['BOS',a.up?'Ruptura alcista':a.dn?'Ruptura bajista':'No confirmado'],['Order flow',flow],['ATR 14',nfmt(a.A)],['Riesgo monetario estimado',nfmt(a.riskCash)+' '+$('currency').value]];
  $('diag').innerHTML=rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('');
- if(a.side!=='WAIT'){let id=$('symbol').value+$('tf').value+a.side+a.c.time;if(id!==signalId&&(signalId=id,!history.some(h=>h.id===id))){currentSignal={symbol:$('symbol').value,tf:$('tf').value,side:a.side,entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,time:new Date().toISOString(),id:id,ct:a.c.time};history.unshift(currentSignal);history=history.slice(0,100);sv('mll_v2_history',history);renderHistory();liveAlert(currentSignal);
+ if(a.side!=='WAIT'){let id=$('symbol').value+$('tf').value+a.side+a.c.time;if(id!==signalId&&(signalId=id,!history.some(h=>h.id===id))){currentSignal={symbol:$('symbol').value,tf:$('tf').value,side:a.side,entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,time:new Date().toISOString(),id:id,ct:a.c.time,f:af,p:ap};history.unshift(currentSignal);history=history.slice(0,100);sv('mll_v2_history',history);renderHistory();liveAlert(currentSignal);
   /* Bitácora: la señal del veredicto operativo se registra con la leyenda «Visión AI», aunque ya haya otra señal presente */
   try{if(window.mllJ)mllJ.add({force:true,key:'vision|'+id,coin:$('symbol').value,side:a.side==='BUY'?'LONG':'SHORT',e:a.entry,s:a.sl,tp1:a.tp1,tp2:a.tp2,n:'Auto · Visión AI '+$('tf').value+' · fuerza '+a.score+'/7 · TP3 '+nfmt(a.tp3)})}catch{}}}
 }
 function resolve(){const sym=$('symbol').value,src=(mtf['5m']&&mtf['5m'].length>2)?mtf['5m']:candles;if(!src.length||src.length<2)return;const step=src[1].time-src[0].time;let ch=false;
  history.forEach(x=>{if(x.res||x.symbol!==sym||!(x.sl>0)||!(x.tp1>0))return;const ct=Math.floor(Date.parse(x.time)/1000);if(!(ct>0)||src[0].time>ct+step)return;const buy=x.side==='BUY';
-  for(const c of src){if(c.time<=ct)continue;const sl=buy?c.low<=x.sl:c.high>=x.sl,tp=buy?c.high>=x.tp1:c.low<=x.tp1;if(sl||tp){x.res=sl?-1:1;x.rt=new Date(c.time*1000).toISOString();stats.push({r:x.res,symbol:x.symbol,time:x.rt});ch=true;break}}});
+  for(const c of src){if(c.time<=ct)continue;const sl=buy?c.low<=x.sl:c.high>=x.sl,tp=buy?c.high>=x.tp1:c.low<=x.tp1;if(sl||tp){x.res=sl?-1:1;x.rt=new Date(c.time*1000).toISOString();if(!x.blk)stats.push({r:x.res,symbol:x.symbol,time:x.rt});const m=AI[aiKey(x.symbol,x.tf)];if(x.f&&m){aiStep(m.w,x.f,x.res===1?1:0,.02);aiSave()}ch=true;break}}});
  if(ch){sv('mll_v2_history',history);sv('mll_v2_stats',stats);renderStats();renderHistory()}}
-function renderHistory(){let hw=history.filter(x=>x.res===1).length,hl=history.filter(x=>x.res===-1).length,hc=$('hcount');if(hc)hc.innerHTML='<span class="hw">'+hw+(hw===1?' ganada':' ganadas')+'</span><span class="hl">'+hl+(hl===1?' perdida':' perdidas')+'</span>';$('history').innerHTML=history.length?history.map(x=>`<div>${esc(new Date(x.time).toLocaleString('es-MX'))} · <b class="${x.side==='BUY'?'vi-buy':'vi-sell'}">${esc(x.side)}</b> · ${esc(x.symbol)} ${esc(x.tf)} · ${nfmt(x.entry)} · ${x.res===1?'<b class="vi-buy">GANADA +1R</b>':x.res===-1?'<b class="vi-sell">PERDIDA -1R</b>':'<span style="color:var(--muted)">abierta</span>'}${x.rec?' · <span style="color:var(--gold)">recuperada</span>':''}</div>`).join(''):'<div class="empty">Sin señales todavía.</div>'}
+function renderHistory(){let hw=history.filter(x=>!x.blk&&x.res===1).length,hl=history.filter(x=>!x.blk&&x.res===-1).length,hc=$('hcount');if(hc)hc.innerHTML='<span class="hw">'+hw+(hw===1?' ganada':' ganadas')+'</span><span class="hl">'+hl+(hl===1?' perdida':' perdidas')+'</span>';$('history').innerHTML=history.length?history.map(x=>`<div>${esc(new Date(x.time).toLocaleString('es-MX'))} · <b class="${x.side==='BUY'?'vi-buy':'vi-sell'}">${esc(x.side)}</b> · ${esc(x.symbol)} ${esc(x.tf)} · ${nfmt(x.entry)} · ${x.res===1?'<b class="vi-buy">GANADA +1R</b>':x.res===-1?'<b class="vi-sell">PERDIDA -1R</b>':'<span style="color:var(--muted)">abierta</span>'}${x.blk?' · filtrada':''}${x.rec?' · <span style="color:var(--gold)">recuperada</span>':''}</div>`).join(''):'<div class="empty">Sin señales todavía.</div>'}
+/* ===== Aprendizaje (modo observación) ===== */
+const AIK='mll_v2_ai',aiLd=()=>{try{return JSON.parse(localStorage.getItem(AIK)||'{}')||{}}catch{return{}}};
+let AI=aiLd(),aiBusy=false;
+function aiSave(){sv(AIK,AI)}
+function aiKey(s,tf){return (s||$('symbol').value)+'|'+(tf||$('tf').value)}
+function aiF(a){const d=a.side==='BUY'?1:-1,h=new Date(a.c.time*1000).getUTCHours()/24*2*Math.PI;
+ return [1,...a.checks.map(x=>x[1]==='Neutro'?0:(x[1]==='Alcista'?d:-d)),(a.R-50)*d/20,Number.isFinite(a.rv)?Math.min(a.rv,3)-1:0,Math.min(a.A/a.c.close*200,3),Math.sin(h),Math.cos(h),d]}
+function aiP(w,f){return 1/(1+Math.exp(-f.reduce((s,v,i)=>s+v*(w[i]||0),0)))}
+function aiStep(w,f,y,lr){const e=y-aiP(w,f);f.forEach((v,i)=>{w[i]=(w[i]||0)+lr*(e*v-(i?0.01*(w[i]||0):0))})}
+function aiTrain(S){const cut=Math.floor(S.length*.7),w=[];for(let k=0;k<60;k++)for(let i=0;i<cut;i++)aiStep(w,S[i].f,S[i].y,.02);
+ const T=S.slice(cut),K=T.filter(s=>aiP(w,s.f)>=.5),ex=l=>l.length?l.reduce((t,s)=>t+(s.y?1:-1),0)/l.length:0;
+ const test={n:T.length,base:ex(T),k:K.length,kept:ex(K)};
+ return {w,n:S.length,test,ok:S.length>=100&&K.length>=20&&test.kept>test.base&&test.kept>0,on:false}}
+function aiSim(C,M,dur){const S=[],idx={'30m':0,'15m':0,'5m':0},len={'30m':1800,'15m':900,'5m':300};let busy=0;
+ for(let i=60;i<C.length;i++){const end=C[i].time+dur,MT={};
+  for(const k in idx){const m=M[k];while(idx[k]<m.length&&m[idx[k]].time+len[k]<=end)idx[k]++;MT[k]=m.slice(Math.max(0,idx[k]-250),idx[k])}
+  if(end<busy)continue;
+  const a=analyze(C.slice(Math.max(0,i-249),i+1),MT,true);if(!a||a.side==='WAIT')continue;
+  const b=a.side==='BUY',m=M['5m'];if(!m.length||m[0].time>end)continue;
+  for(let j=idx['5m'];j<m.length;j++){const c=m[j];if(c.time<end)continue;const sl=b?c.low<=a.sl:c.high>=a.sl,tp=b?c.high>=a.tp1:c.low<=a.tp1;
+   if(sl||tp){S.push({f:aiF(a),y:sl?0:1});busy=c.time+300;break}}}
+ return S}
+async function aiHist(s,int,from){let out=[],end=Date.now();for(let p=0;p<14;p++){const r=await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${s}&interval=${int}&limit=1500&endTime=${end}`);if(!r.ok)throw Error('Binance '+r.status);const a=await r.json();if(!a.length)break;out=a.concat(out);end=a[0][0]-1;if(a[0][0]<=from)break}
+ return out.filter(k=>k[6]<Date.now()).map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],closed:true}))}
+async function aiTd(s,int){const key=$('apiKey').value.trim();if(!key)throw Error('Falta la API key de Twelve Data');const j=await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(s)}&interval=${int}&outputsize=5000&timezone=UTC&apikey=${encodeURIComponent(key)}`).then(r=>r.json());if(!j.values)throw Error(j.message||'Sin velas');
+ return j.values.slice().reverse().map(v=>({time:Math.floor(Date.parse(v.datetime.replace(' ','T')+'Z')/1000),open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+(v.volume||0),closed:true}))}
+async function aiLearn(){if(aiBusy)return;aiBusy=true;const s=$('symbol').value,tf=$('tf').value,key=aiKey(s,tf),mk=$('market').value;
+ const dur=parseInt(tf)*(/h/.test(tf)?3600:/d/.test(tf)?86400:60);$('aiTxt').textContent='Aprendiendo con velas pasadas…';
+ try{let C,M;if(mk==='crypto'){const from=Date.now()-Math.min(dur*6000,60*86400)*1000;const [c,a,b,d]=await Promise.all([tfBin(tf),'30m','15m','5m'].map((x,i)=>aiHist(s,x,i?from-6*86400000:from)));C=c;M={'30m':a,'15m':b,'5m':d}}
+  else{const [c,a,b,d]=await Promise.all([tf,'30min','15min','5min'].map(x=>aiTd(s,x)));C=c;M={'30m':a,'15m':b,'5m':d}}
+  await new Promise(r=>setTimeout(r,50));
+  const S=aiSim(C,M,dur);if(S.length<30)throw Error('Solo hubo '+S.length+' señales simuladas; no alcanza para aprender');
+  AI[key]=aiTrain(S);aiSave();aiBusy=false;aiPanel()}
+ catch(e){aiBusy=false;$('aiTxt').textContent='No se pudo: '+e.message}}
+function aiPanel(){if(aiBusy)return;const m=AI[aiKey()],t=$('aiTog');if(!t)return;
+ t.disabled=!(m&&m.ok);t.textContent='Filtro: '+(m&&m.on?'ACTIVO':'observando');
+ if(!m){$('aiTxt').textContent='Sin entrenar para este par y temporalidad.';return}
+ const r=history.filter(x=>x.res&&x.p!=null&&aiKey(x.symbol,x.tf)===aiKey()),f=r.filter(x=>x.p>=.5),w=l=>l.filter(x=>x.res===1).length+' de '+l.length,R=v=>(v>=0?'+':'')+v.toFixed(2)+'R';
+ $('aiTxt').textContent=`Entrenado con ${m.n} señales simuladas. Examen: sin filtro ${R(m.test.base)} por señal (${m.test.n}); con filtro ${R(m.test.kept)} (${m.test.k}). ${m.ok?'Pasó el examen.':'No pasó: solo observa.'} En vivo ganadas: sin filtro ${w(r)}, con filtro ${w(f)}.`}
+$('aiGo').onclick=aiLearn;$('aiTog').onclick=()=>{const m=AI[aiKey()];if(m&&m.ok){m.on=!m.on;aiSave();aiPanel()}};$('aiDel').onclick=()=>{delete AI[aiKey()];aiSave();aiPanel()};setInterval(aiPanel,3000);
 function renderStats(){let n=stats.length,w=stats.filter(x=>x.r>0).length,eq=0,peak=0,dd=0;stats.forEach(x=>{eq+=x.r;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq)});$('trades').textContent=n;$('winrate').textContent=n?(w/n*100).toFixed(1)+'%':'—';$('netr').textContent=eq.toFixed(2)+'R';$('dd').textContent=dd.toFixed(2)+'R'}
 
 /* ===== Agente en segundo plano: no depende de la página visible ===== */
