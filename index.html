@@ -260,11 +260,6 @@ document.head.appendChild(l);
  <div class="panel-title"><div><h2>AGENTE ELLIOTT</h2><div class="sub">Analiza 5 temporalidades del par elegido, proyecta el escenario más probable y se autoevalúa con el historial</div></div><span class="tag">AGENTE</span></div>
  <div class="ellactions"><button class="btn primary" id="agRun">Analizar y proyectar</button></div>
  <div id="agOut" class="ellstatus">Toca el botón para iniciar.</div>
- <div class="ellctl"><input id="aiKey" class="select" type="password" autocomplete="off" placeholder="Clave API de Anthropic" style="flex:1;min-width:0"><button class="btn" id="aiForget">Borrar clave</button></div>
- <div class="ellctl"><input id="aiQ" class="select" placeholder="Pregunta (opcional): ¿y si rompe este soporte?" style="flex:1;min-width:0"></div>
- <div class="ellactions"><button class="btn primary" id="aiAsk">Preguntar a Claude</button></div>
- <div class="ellmuted">La clave se guarda solo en este dispositivo. No compartas la app con tu clave guardada. Cada consulta se cobra a tu cuenta de API.</div>
- <div id="aiOut" class="ellsc" style="white-space:pre-wrap" hidden></div>
 </section>
 <section class="panel" id="elliottPanel">
  <div class="panel-title"><div><h2>ELLIOTT PRO · Detector automático</h2><div class="sub">Datos → pivotes ZigZag adaptativos → escáner multigrado → detectores → validador → ranking y escenarios</div></div><span class="tag">ENGINE AUTO</span></div>
@@ -1788,7 +1783,7 @@ async function agTest(c){let w=0,l=0,R=0,free=0;const seen=new Set();
   for(let j=i+1;j<c.length;j++){if(agHit(m.invalid,c[j].c)){l++;R-=Math.abs(c[j].c-p)/risk;free=j;break}
    if(m.bias===1?c[j].h>=t:c[j].l<=t){w++;R+=Math.abs(t-p)/risk;free=j;break}}}
  return{w,l,n:w+l,R}}
-let agBusy=false,AG=null;
+let agBusy=false;
 async function agRun(){if(agBusy)return;const out=$('agOut'),sym=ELL.market;
  if(!/USDT$/.test(sym)){out.textContent='El agente necesita velas de Binance. Para oro elige XAU/USDT.';return}
  agBusy=true;$('agRun').disabled=true;
@@ -1796,7 +1791,7 @@ async function agRun(){if(agBusy)return;const out=$('agOut'),sym=ELL.market;
   for(const[tf,wt]of AG_TF){out.textContent=`Analizando ${tf}…`;const raw=await ellFetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${tf}&limit=1000`);
    const all=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})),c=all.slice(0,-1);
    rows.push({tf,wt,c,price:all[all.length-1].c,m:agEval(c.slice(-500))})}
-  const price=rows[rows.length-1].price;AG={sym,price,at:Date.now(),rows};const sum=rows.reduce((a,r)=>a+(r.m?r.wt*r.m.bias*r.m.score/100:0),0)/15,dir=sum>=.2?1:sum<=-.2?-1:0;
+  const price=rows[rows.length-1].price,sum=rows.reduce((a,r)=>a+(r.m?r.wt*r.m.bias*r.m.score/100:0),0)/15,dir=sum>=.2?1:sum<=-.2?-1:0;
   const lead=rows.find(r=>r.m&&r.m.bias===dir&&!agHit(r.m.invalid,price));
   let h=rows.map(r=>`<div class="ellrule"><span><b>${r.tf}</b> · ${r.m?r.m.kind+' · '+r.m.score+'/100':'sin conteo válido'}</span><b class="${!r.m?'ellwarn':r.m.bias===1?'ellgood':'ellbad'}">${r.m?ellSide(r.m.bias):'—'}</b></div>`).join('');
   if(!dir||!lead)h=`<div class="ellsc wait"><b>PROYECCIÓN: SIN VENTAJA CLARA</b>Las temporalidades no coinciden lo suficiente. El agente prefiere esperar.</div>`+h;
@@ -1808,25 +1803,6 @@ async function agRun(){if(agBusy)return;const out=$('agOut'),sym=ELL.market;
  catch(e){out.textContent='No se pudo analizar: '+e.message}
  finally{agBusy=false;$('agRun').disabled=false}}
 $('agRun').onclick=agRun;
-try{$('aiKey').value=localStorage.getItem('mll_ai_key')||''}catch{}
-$('aiForget').onclick=()=>{$('aiKey').value='';try{localStorage.removeItem('mll_ai_key')}catch{}};
-$('aiAsk').onclick=async()=>{const out=$('aiOut'),key=$('aiKey').value.trim(),say=t=>{out.hidden=false;out.textContent=t};
- if(!key)return say('Pega tu clave API primero.');
- $('aiAsk').disabled=true;
- try{if(!AG||AG.sym!==ELL.market||Date.now()-AG.at>120000){say('Actualizando el análisis…');AG=null;await agRun()}
-  if(!AG)return say('No hay análisis. Revisa el par y la conexión.');
-  try{localStorage.setItem('mll_ai_key',key)}catch{}
-  const datos={par:AG.sym,precio:AG.price,temporalidades:AG.rows.map(r=>({tf:r.tf,conteo:r.m?{tipo:r.m.kind,estado:r.m.state,sesgo:ellSide(r.m.bias),puntuacion:r.m.score,confirmacion:ellLv(r.m.confirm),invalidacion:ellLv(r.m.invalid),objetivos:agTargets(r.m,AG.price)}:null,ultimos_cierres:r.c.slice(-30).map(x=>x.c)})),autoevaluacion_y_proyeccion:$('agOut').innerText};
-  say('Claude está analizando…');
-  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-   body:JSON.stringify({model:'claude-sonnet-5-6',max_tokens:8000,system:'Eres un analista de ondas de Elliott. Responde en español, breve, en texto plano. Usa solo los datos recibidos; no inventes precios ni noticias. Explica contradicciones entre temporalidades, da escenario principal y alternativo con confirmación, invalidación y objetivos. Si no hay ventaja, dilo. La puntuación no es probabilidad de acierto.',
-    messages:[{role:'user',content:JSON.stringify(datos)+'\n\nPregunta: '+($('aiQ').value.trim()||'¿Cuál es el movimiento más probable?')}]})});
-  const d=await res.json();
-  if(!res.ok)return say(res.status===401?'Clave no válida.':'Error de la API: '+(d.error?.message||res.status));
-  const t=d.content.filter(x=>x.type==='text').map(x=>x.text).join('\n');
-  say((t||'Respuesta vacía, intenta otra vez.')+(d.stop_reason==='max_tokens'?'\n[respuesta cortada]':''))}
- catch(e){say('No se pudo consultar: '+e.message)}
- finally{$('aiAsk').disabled=false}};
 $('ellMarket').addEventListener('change',()=>{$('agOut').textContent='Par cambiado: toca Analizar y proyectar.'});
 ellBind();
 function ellOn(){if(ELL.timer)return;ellLoad();ELL.timer=setInterval(()=>{if(!document.hidden)ellLoad()},30000)}
