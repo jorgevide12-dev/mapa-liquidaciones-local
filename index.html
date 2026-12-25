@@ -2035,7 +2035,7 @@ function draw(fit=true){if(!candles.length)return;let last=candles.at(-1);$('pri
 }
 function resolve(){const sym=$('symbol').value,src=(mtf['5m']&&mtf['5m'].length>2)?mtf['5m']:candles;if(!src.length||src.length<2)return;const step=src[1].time-src[0].time;let ch=false;
  history.forEach(x=>{if(x.res||x.symbol!==sym||!(x.sl>0)||!(x.tp1>0))return;const ct=Math.floor(Date.parse(x.time)/1000);if(!(ct>0)||src[0].time>ct+step)return;const buy=x.side==='BUY';
-  for(const c of src){if(c.time<=ct)continue;const sl=buy?c.low<=x.sl:c.high>=x.sl,tp=buy?c.high>=x.tp1:c.low<=x.tp1;if(sl||tp){x.res=sl?-1:1;x.rt=new Date(c.time*1000).toISOString();if(!x.blk)stats.push({r:x.res,symbol:x.symbol,time:x.rt});const m=AI[aiKey(x.symbol,x.tf)];if(x.f&&m){aiStep(m.w,x.f,x.res===1?1:0,.02);aiSave()}ch=true;break}}});
+  for(const c of src){if(c.time<=ct)continue;const sl=buy?c.low<=x.sl:c.high>=x.sl,tp=buy?c.high>=x.tp1:c.low<=x.tp1;if(sl||tp){x.res=sl?-1:1;x.rt=new Date(c.time*1000).toISOString();if(!x.blk)stats.push({r:x.res,symbol:x.symbol,time:x.rt});const m=AI[aiKey(x.symbol,x.tf)];if(x.f&&m){aiStep(m.w,x.f,x.res===1?1:0,.02);if(x.rec)m.nr=(m.nr||0)+1;else m.nv=(m.nv||0)+1;aiSave()}ch=true;break}}});
  if(ch){sv('mll_v2_history',history);sv('mll_v2_stats',stats);renderStats();renderHistory()}}
 function renderHistory(){let hw=history.filter(x=>!x.blk&&x.res===1).length,hl=history.filter(x=>!x.blk&&x.res===-1).length,hc=$('hcount');if(hc)hc.innerHTML='<span class="hw">'+hw+(hw===1?' ganada':' ganadas')+'</span><span class="hl">'+hl+(hl===1?' perdida':' perdidas')+'</span>';$('history').innerHTML=history.length?history.map(x=>`<div>${esc(new Date(x.time).toLocaleString('es-MX'))} · <b class="${x.side==='BUY'?'vi-buy':'vi-sell'}">${esc(x.side)}</b> · ${esc(x.symbol)} ${esc(x.tf)} · ${nfmt(x.entry)} · ${x.res===1?'<b class="vi-buy">GANADA +1R</b>':x.res===-1?'<b class="vi-sell">PERDIDA -1R</b>':'<span style="color:var(--muted)">abierta</span>'}${x.blk?' · filtrada':''}${x.rec?' · <span style="color:var(--gold)">recuperada</span>':''}</div>`).join(''):'<div class="empty">Sin señales todavía.</div>'}
 /* ===== Aprendizaje (modo observación) ===== */
@@ -2075,8 +2075,8 @@ async function aiLearn(){if(aiBusy)return;aiBusy=true;const s=$('symbol').value,
 function aiPanel(){if(aiBusy)return;const m=AI[aiKey()],t=$('aiTog');if(!t)return;
  t.disabled=!(m&&m.ok);t.textContent='Filtro: '+(m&&m.on?'ACTIVO':'observando');
  if(!m){$('aiTxt').textContent='Sin entrenar para este par y temporalidad.';return}
- const r=history.filter(x=>x.res&&x.p!=null&&aiKey(x.symbol,x.tf)===aiKey()),f=r.filter(x=>x.p>=.5),w=l=>l.filter(x=>x.res===1).length+' de '+l.length,R=v=>(v>=0?'+':'')+v.toFixed(2)+'R';
- $('aiTxt').textContent=`Entrenado con ${m.n} señales simuladas. Examen: sin filtro ${R(m.test.base)} por señal (${m.test.n}); con filtro ${R(m.test.kept)} (${m.test.k}). ${m.ok?'Pasó el examen.':'No pasó: solo observa.'} En vivo ganadas: sin filtro ${w(r)}, con filtro ${w(f)}.`}
+ const r=history.filter(x=>x.res&&!x.rec&&x.p!=null&&aiKey(x.symbol,x.tf)===aiKey()),f=r.filter(x=>x.p>=.5),w=l=>l.filter(x=>x.res===1).length+' de '+l.length,R=v=>(v>=0?'+':'')+v.toFixed(2)+'R';
+ $('aiTxt').textContent=`Entrenado con ${m.n} señales simuladas. Examen: sin filtro ${R(m.test.base)} por señal (${m.test.n}); con filtro ${R(m.test.kept)} (${m.test.k}). ${m.ok?'Pasó el examen.':'No pasó: solo observa.'} En vivo ganadas: sin filtro ${w(r)}, con filtro ${w(f)}. Aprendidas desde el último entrenamiento: ${m.nv||0} en vivo y ${m.nr||0} recuperadas.`}
 window.mllAI={train:aiTrain,p:aiP,step:aiStep};$('aiGo').onclick=aiLearn;$('aiTog').onclick=()=>{const m=AI[aiKey()];if(m&&m.ok){m.on=!m.on;aiSave();aiPanel()}};$('aiDel').onclick=()=>{delete AI[aiKey()];aiSave();aiPanel()};setInterval(aiPanel,3000);
 function renderStats(){let n=stats.length,w=stats.filter(x=>x.r>0).length,eq=0,peak=0,dd=0;stats.forEach(x=>{eq+=x.r;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq)});$('trades').textContent=n;$('winrate').textContent=n?(w/n*100).toFixed(1)+'%':'—';$('netr').textContent=eq.toFixed(2)+'R';$('dd').textContent=dd.toFixed(2)+'R'}
 
@@ -2101,7 +2101,8 @@ function catchUp(){try{
   for(const x in mtf)M[x]=(mtf[x]||[]).filter(c=>c.closed&&c.time+secOf(x)<=close);
   const a=analyze(cl.slice(0,i+1),M,true);if(!a||a.side==='WAIT')return;
   const id=sym+tf+a.side+a.c.time;if(history.some(h=>h.id===id))return;
-  history.unshift({symbol:sym,tf:tf,side:a.side,entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,time:new Date((close-1)*1000).toISOString(),id:id,ct:a.c.time,rec:true});n++});
+  const rf=aiF(a),rm=AI[aiKey(sym,tf)];
+  history.unshift({f:rf,p:rm?aiP(rm.w,rf):null,symbol:sym,tf:tf,side:a.side,entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,time:new Date((close-1)*1000).toISOString(),id:id,ct:a.c.time,rec:true});n++});
  markSeen(tail);
  if(n){history=history.slice(0,100);sv('mll_v2_history',history);resolve();renderHistory();recAlert(n,sym)}
 }catch(e){}}
