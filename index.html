@@ -217,7 +217,7 @@ document.head.appendChild(l);
 </div>
 <div id="viewAgents" hidden><section class="head" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap"><h1>Agentes de AI</h1><b id="atPair" style="font-size:20px;color:var(--gold)"></b></section>
 <section class="panel"><div class="panel-title"><div><h2>Agente de tendencia</h2></div></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;min-width:0"><div class="sub">Dirección</div><div id="atMain" style="font-size:25px;font-weight:800">—</div></div><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;min-width:0"><div class="sub">Comportamiento</div><div id="atBeh" style="font-size:25px;font-weight:800">—</div></div></div><h2 style="margin-top:18px;font-size:16px">Interpretación</h2><p id="atSum" style="line-height:1.5"></p><h2 style="margin-top:18px;font-size:16px">Temporalidades</h2><div id="atTf" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"></div><details style="margin-top:12px"><summary class="sub">Ver datos técnicos</summary><p class="fine" id="atTec"></p></details><p class="fine" id="atInfo"></p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;min-width:0"><div class="sub">Dirección</div><div id="atMain" style="font-size:25px;font-weight:800">—</div></div><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;min-width:0"><div class="sub">Comportamiento</div><div id="atBeh" style="font-size:25px;font-weight:800">—</div></div></div><h2 style="margin-top:18px;font-size:16px">Interpretación</h2><p id="atSum" style="line-height:1.5"></p><h2 style="margin-top:18px;font-size:16px">Temporalidades</h2><div id="atTf" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"></div><h2 style="margin-top:18px;font-size:16px">Estado de transición</h2><div id="atTr" style="line-height:2"></div><details style="margin-top:12px"><summary class="sub">Ver datos técnicos</summary><p class="fine" id="atTec"></p></details><p class="fine" id="atInfo"></p>
 <p class="fine">El resultado pondera 1h (50%), 15m (30%) y 5m (20%) con EMA 9/21/50, pendiente EMA 50, ADX 14 con DI+/DI−, BOS y estructura, con velas cerradas. Un cambio necesita 2 velas cerradas seguidas; solo el aviso «en vivo 5m» usa la vela en curso. El comportamiento sale del percentil del ATR% en las últimas 500 velas: 0–25 Calmado, 25–75 Normal, 75–100 Volátil (el del título es el de 5m). El ancho de Bollinger y el RVOL son apoyo; el ADX mide fuerza, no volatilidad. Describe la tendencia actual; no abre operaciones ni predice el precio.</p></section></div>
 <div id="viewJournal" hidden><section class="head"><div class="eyebrow">REGISTRO AUTOMÁTICO</div><h1>Bitácora de operaciones</h1></section>
 <section class="panel"><div class="panel-title"><div><h2>Marcador</h2><div class="sub">Cada señal de CHoCH + RSI + MTF se registra sola y se cierra al tocar SL (perdida) o TP1 (ganada)</div></div></div><div class="vstats" id="jScore"></div><div class="vstats" id="jBreak" style="margin-top:8px"></div></section>
@@ -1614,7 +1614,7 @@ let T=0,P=0,M=0,A=0,dxs=0;const adx=[],dip=[],dim=[],ap=[];
 for(let i=1;i<n;i++){if(i<=N){T+=tr[i];P+=pd[i];M+=md[i];if(i<N)continue}else{T+=tr[i]-T/N;P+=pd[i]-P/N;M+=md[i]-M/N}
 const a=T?100*P/T:0,b=T?100*M/T:0,dx=100*Math.abs(a-b)/(a+b||1);dip[i]=a;dim[i]=b;ap[i]=T/N/c[i].c;
 if(i<2*N){dxs+=dx;if(i===2*N-1)A=dxs/N}else A=(A*(N-1)+dx)/N;adx[i]=i>=2*N-1?A:0}
-const H=[],L=[];let bos=0,bh=false,bl=false,st='side',pend='',beh='Normal',bp='',o={};
+const H=[],L=[];let bos=0,bh=false,bl=false,st='side',pend='',beh='Normal',bp='',o={},from=null,dirNow='',dirPrev='',dirAt=0;
 for(let i=4;i<n;i++){const p=i-3;let hi=true,lo=true;for(let j=p-3;j<=i;j++){if(j<0)continue;if(c[j].h>c[p].h)hi=false;if(c[j].l<c[p].l)lo=false}
 if(hi){H.push(c[p].h);bh=false}if(lo){L.push(c[p].l);bl=false}
 if(H.length&&!bh&&c[i].c>H[H.length-1]){bos=1;bh=true}if(L.length&&!bl&&c[i].c<L[L.length-1]){bos=-1;bl=true}
@@ -1630,8 +1630,19 @@ const hist=ap.slice(Math.max(N,i-499),i),v=ap[i],pa=Math.round(100*(hist.filter(
 /* banda: entra en Volátil >78 y sale <72; entra en Calmado <22 y sale >28 */
 const wb=pa>78||(beh==='Volátil'&&pa>=72)?'Volátil':pa<22||(beh==='Calmado'&&pa<=28)?'Calmado':'Normal';
 if(wb!==beh&&wb===bp)beh=wb;bp=wb;
-o={state:st,beh,pa,adx:a,dip:dip[i],dim:dim[i],slope,bos,es,strength:a>=25?'fuerte':a>=18?'moderada':'débil'}}
+/* transición: estado anterior y última dirección confirmada */
+if(o.state&&i>=n-90&&(st!==o.state||beh!==o.beh))from={state:o.state,beh:o.beh};
+if(st!=='side'&&st!==dirNow){dirPrev=dirNow;dirNow=st;dirAt=i}
+o={from,dirPrev,since:n-1-dirAt,state:st,beh,pa,adx:a,dip:dip[i],dim:dim[i],slope,bos,es,strength:a>=25?'fuerte':a>=18?'moderada':'débil'}}
 return o}
+/* Estado de transición. Una reversión solo se confirma con dirección nueva + BOS + máximos y mínimos a favor. */
+function transit(x){const N={bull:'Alcista',bear:'Bajista',side:'Lateral'},d=N[x.state],k=x.state==='bull'?1:-1,f=x.from;
+if(x.state!=='side'&&x.dirPrev&&x.since<=12){const ok=x.bos===k&&x.es===k;return N[x.dirPrev]+' → '+d+' → '+(ok?'Reversión confirmada':'Cambio sin confirmar')}
+if(x.state==='side'&&x.beh==='Volátil')return 'Lateral → Volátil → Posible ruptura';
+if(x.state==='side'&&f&&f.state!=='side')return N[f.state]+' → '+f.beh+' → Lateral';
+if(x.state!=='side'&&x.beh==='Calmado')return d+' → Calmado → Pérdida de impulso';
+if(f&&f.beh!==x.beh)return d+' → '+f.beh+' → '+x.beh;
+return d+' → '+x.beh+' · sin transición'}
 async function one(s,iv){const r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+s+'&interval='+iv+'&limit=500',{cache:'no-store'});if(!r.ok)throw new Error('Binance HTTP '+r.status);
 const all=(await r.json()).map(k=>({h:+k[2],l:+k[3],c:+k[4],v:+k[5]})),c=all.slice(0,-1),L=all.length-1;if(c.length<60)throw new Error('Datos insuficientes en '+iv);const x=engine(c);
 /* tendencia en vivo (incluye la vela en curso): precio bajo EMA 9 y 21 y lejos del máximo de 12 velas (espejo al alza) */
@@ -1643,7 +1654,7 @@ const lb=bw[bw.length-1],n=c.length-1,av=c.slice(n-20,n).reduce((a,k)=>a+k.v,0)/
 x.pb=Math.round(100*bw.filter(y=>y<lb).length/(bw.length-1||1));x.rv=av>0?c[n].v/av:0;return x}
 const tag=(t,k)=>'<b style="color:'+CL[k]+'">'+t+'</b>';
 async function run(){if(V.hidden||busy||document.hidden)return;busy=true;const coin=state.coin,s=sym();
-if(shown!==coin){q('atPair').textContent=s;q('atMain').textContent='Analizando…';q('atBeh').textContent='—';q('atSum').textContent='';q('atTf').innerHTML='';q('atTec').textContent=''}
+if(shown!==coin){q('atPair').textContent=s;q('atMain').textContent='Analizando…';q('atBeh').textContent='—';q('atSum').textContent='';q('atTf').innerHTML='';q('atTec').textContent='';q('atTr').innerHTML=''}
 try{const R=await Promise.all(TF.map(x=>one(s,x[0])));if(coin!==state.coin)return;
 const w={bull:0,bear:0,side:0};R.forEach((x,i)=>w[x.state]+=TF[i][2]);let o=Object.keys(w).sort((x,y)=>w[y]-w[x])[0];if(w[o]<.5)o='side';
 const same=R.filter(x=>x.state===o).length;shown=coin;q('atPair').textContent=s;
@@ -1652,10 +1663,11 @@ const dir=now?d:o,beh=R[2].beh,BC={Calmado:'var(--muted)',Normal:'inherit','Vol�
 q('atMain').innerHTML=tag(NM[dir],dir)+(now?'<div class="sub">en vivo 5m</div>':'');q('atBeh').innerHTML=col(beh.toUpperCase(),BC[beh]);
 const base={bull:'El precio mantiene una estructura ascendente',bear:'El precio mantiene una estructura descendente',side:'El precio se mueve en rango, sin dirección clara'}[dir];
 const extra={Calmado:'con movimientos pequeños. Las rupturas pueden tardar en desarrollarse.',Normal:'con movimientos dentro de lo habitual.','Volátil':'pero presenta movimientos amplios. Hay que tener precaución con retrocesos y falsas rupturas.'}[beh];
-q('atSum').textContent=(now?'En 5m el precio ya '+(d==='bear'?'cayó ':'subió ')+Math.round(R[2].move)+' puntos; no entres en contra. La tendencia de fondo sigue '+NM[o]+'. Volatilidad en 5m: '+beh.toLowerCase()+'.':base+', '+extra.replace(/^pero /,dir==='side'?'y ':'pero ')+(same<3?' Las temporalidades no están totalmente alineadas ('+same+'/3).':''));
+q('atSum').textContent=(now?'En 5m el precio ya '+(d==='bear'?'cayó ':'subió ')+Math.round(R[2].move)+' puntos; no entres en contra. Es un aviso, no una reversión confirmada. La tendencia de fondo sigue '+NM[o]+'. Volatilidad en 5m: '+beh.toLowerCase()+'.':base+', '+extra.replace(/^pero /,dir==='side'?'y ':'pero ')+(same<3?' Las temporalidades no están totalmente alineadas ('+same+'/3).':''));
 const BG={bull:'rgba(32,201,151,.15)',bear:'rgba(239,100,120,.15)',side:'rgba(255,209,125,.15)',Calmado:'rgba(132,147,170,.15)',Normal:'rgba(132,147,170,.15)','Volátil':'rgba(249,115,22,.17)'},
 pill=(t,c,b)=>'<div style="margin-top:8px"><span style="display:inline-block;padding:4px 8px;border-radius:99px;font-size:13px;font-weight:700;color:'+c+';background:'+b+'">'+t+'</span></div>';
 q('atTf').innerHTML=R.map((x,i)=>'<div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 2px;text-align:center"><b style="font-size:20px">'+TF[i][0].toUpperCase()+'</b>'+pill(NM[x.state].charAt(0)+NM[x.state].slice(1).toLowerCase(),CL[x.state],BG[x.state])+pill(x.beh,BC[x.beh],BG[x.beh])+'</div>').join('');
+q('atTr').innerHTML=R.map((x,i)=>'<div><b>'+TF[i][0].toUpperCase()+':</b> '+transit(x)+'</div>').join('');
 q('atTec').innerHTML=R.map((x,i)=>TF[i][0].toUpperCase()+': ADX '+x.adx.toFixed(1)+' · DI+ '+x.dip.toFixed(0)+' / DI− '+x.dim.toFixed(0)+' · BOS '+(x.bos>0?'↑':x.bos<0?'↓':'—')+' · estructura '+(x.es>0?'↑':x.es<0?'↓':'mixta')+' · EMA50 '+(x.slope>=0?'+':'')+x.slope.toFixed(3)+'% · ATR% P'+x.pa+' · BB ancho P'+x.pb+' · RVOL '+x.rv.toFixed(1)).join('<br>')+'<br>Ponderado '+Math.round(w[o]*100)+'% · coincidencia '+same+'/3';
 q('atInfo').textContent='Actualizado '+new Date().toLocaleTimeString('es-MX')+' · velas cerradas de Binance Futures · cada 10 s'}
 catch(e){q('atInfo').textContent='No se pudo analizar: '+e.message+'. Se reintenta en 10 s.'}
