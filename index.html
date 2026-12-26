@@ -1603,8 +1603,12 @@ function evaluate(c5,c15,c30){
   if(!miss.length){if(!(risk>=.5*a&&risk>=k.c*.0008))miss.push('stop demasiado corto');else if(risk>3*a)miss.push('stop demasiado lejos')}
   if(miss.length)return{name,ok:false,why:miss[0],done:checks.filter(c=>c[1]).length,total:checks.length};
   const tp=k.c+risk,top=hi(c5.slice(-100,-1));
-  const score=Math.min(100,Math.round(50+Math.min(15,Math.max(0,rv-1)*15)+(R>50&&R<=68?10:0)+10*body+(mtf?10:0)+(k.c>=top||tp<=top?5:0)+(bonus||0)));
-  return{name,ok:true,score,entry:k.c,sl,tp,t:k.t}};
+  /* Calidad 100: tendencia 25 · estructura 20 · estrategia 25 · volumen y momentum 15 · volatilidad 15
+   (los 10 puntos del Agente de Tendencia se suman al recibir su estado) */
+  const hl=lo(c5.slice(-6))>lo(c5.slice(-12,-6));
+  const parts=[(h30.up?8:0)+(h15.up?7:0),(e20>e50?7:0)+(k.c>e50?6:0)+(hl?7:0),Math.round(15+10*body),Math.round(Math.min(8,Math.max(0,rv-.8)*10)+(R>50&&R<=68?7:R>68?3:0)),{'RUPTURA ALCISTA':15,'EXPANSIÓN':12,'NORMAL':9,'COMPRESIÓN':5}[V.state]];
+  const score=parts.reduce((t,v)=>t+v,0);
+  return{name,ok:true,score,parts,entry:k.c,sl,tp,t:k.t}};
  /* 1 · Pullback MTF (EMA 20/50 + RSI) */
  const s1=make('Pullback en tendencia',[['30m sin tendencia alcista',h30.up],['15m sin tendencia alcista',h15.up],['sin retroceso en 30m/15m',h15.pull||h30.pull],['5m: EMA 20 bajo EMA 50',e20>e50],['5m: sin retroceso a EMA 20',c5.slice(-4).some((c,j)=>c.l<=E20[i-3+j]+.1*a)],['RSI bajo 50',R>50],['sin recuperar estructura',green&&k.c>e20&&k.c>p.h]],Math.min(lo(c5.slice(-6)),e50)-.2*a);
  /* 2 · Breakout por Squeeze */
@@ -1640,16 +1644,17 @@ async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;co
   const[a,b,c]=await Promise.all([load('5m',500),load('15m',200),load('30m',200)]);if(coin!==state.coin)return;
   const c5=a.slice(0,-1),R=ES.evaluate(c5,b.slice(0,-1),c.slice(0,-1)),T=mllBus.get().trend,fresh=T&&T.coin===coin&&Date.now()-T.time<6e4;
   mllBus.publish('volatility',{coin,...R.vol});
+  if(fresh&&T.dir==='ALCISTA')R.list.forEach(x=>{if(x.ok){x.parts[0]+=10;x.score+=10}});
   let s=open[coin];
   if(s){const out=ES.follow(s,a,fresh&&T.dir==='BAJISTA');
    if(out){mllBus.sendFeedback({id:s.id,coin,strat:s.strat,...out});note='Última: '+s.strat+' → '+(out.result==='INVALIDADA'?'INVALIDADA ('+out.why+')':'alcanzó '+out.result);toast(coin+' · '+note,8000);open[lk]={t:s.t,entry:s.entry};delete open[coin];save();s=null}}
-  const up=fresh&&T.dir==='ALCISTA',valid=R.list.filter(x=>x.ok&&!(coin==='BTC'&&x.entry-x.sl>750)).filter(x=>x.cond).sort((x,y)=>y.score-x.score||y.rank-x.rank),best=up?valid[0]:null;
+  const Q=n=>n>=85?'alta calidad':n>=75?'válida':'no operar',up=fresh&&T.dir==='ALCISTA',valid=R.list.filter(x=>x.ok&&x.score>=75&&!(coin==='BTC'&&x.entry-x.sl>750)).filter(x=>x.cond).sort((x,y)=>y.score-x.score||y.rank-x.rank),best=up?valid[0]:null;
   /* misma oportunidad: menos de 1 h desde la última señal y entrada a menos de 1.5 ATR */
   const A=c5.slice(-14).reduce((t,k)=>t+k.h-k.l,0)/14,lk='last_'+coin,same=x=>{const l=s||open[lk];return!!l&&x.t-l.t<36e5&&Math.abs(x.entry-l.entry)<=1.5*A};
   if(!s&&best&&!same(best)){const id=coin+'-'+best.t;if(!mllBus.history().some(h=>h.id===id)){s=open[coin]={id,strat:best.name,score:best.score,entry:best.entry,sl:best.sl,tp:best.tp,t:best.t};open[lk]={t:best.t,entry:best.entry};save();toast(`${coin} · LONG · ${s.strat} · Entrada ${f(s.entry)} · SL ${f(s.sl)} · TP ${f(s.tp)}`,10000)}}
-  q('esDec').textContent=s?'LONG · '+s.strat+' ('+s.score+'/100)':!fresh?'Esperando Agente de Tendencia':!up?'Sin LONG: tendencia '+T.dir:best&&same(best)?'En espera: misma oportunidad ya operada':'En espera: ninguna estrategia válida';
+  q('esDec').textContent=s?'LONG · '+s.strat+' ('+s.score+'/100)':!fresh?'Esperando Agente de Tendencia':!up?'Sin LONG: tendencia '+T.dir:best&&same(best)?'En espera: misma oportunidad ya operada':R.list.some(x=>x.ok&&x.score<75)?'No operar: calidad menor a 75':'En espera: ninguna estrategia válida';
   q('esE').textContent=f(s&&s.entry);q('esSL').textContent=f(s&&s.sl);q('esTP').textContent=f(s&&s.tp);
-  q('esList').innerHTML=R.list.map(x=>{const far=x.ok&&coin==='BTC'&&x.entry-x.sl>750;return'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span><span style="color:'+(x.cond?'var(--text)':'var(--muted)')+'">'+(x.cond?'● ':'○ ')+x.when+'</span><br><b>'+x.name+((s?s.strat===x.name:best===x&&!same(x))?' ★':'')+'</b></span><b style="text-align:right;color:'+(x.ok&&!far?'var(--green)':'var(--muted)')+'">'+(far?'stop mayor a 750 pts':x.ok?x.score+'/100'+(up?'':' · sin tendencia'):x.done+'/'+x.total+' · '+x.why)+'</b></div>'}).join('');
+  q('esList').innerHTML=R.list.map(x=>{const far=x.ok&&coin==='BTC'&&x.entry-x.sl>750;return'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span><span style="color:'+(x.cond?'var(--text)':'var(--muted)')+'">'+(x.cond?'● ':'○ ')+x.when+'</span><br><b>'+x.name+((s?s.strat===x.name:best===x&&!same(x))?' ★':'')+'</b>'+(x.ok?'<br><small style="color:var(--muted)">Tend. '+x.parts[0]+'/25 · Estruct. '+x.parts[1]+'/20 · Estrat. '+x.parts[2]+'/25 · Vol/Mom. '+x.parts[3]+'/15 · Volat. '+x.parts[4]+'/15</small>':'')+'</span><b style="text-align:right;color:'+(x.ok&&!far?'var(--green)':'var(--muted)')+'">'+(far?'stop mayor a 750 pts':x.ok?x.score+'/100<br><small>'+(up?Q(x.score):'sin tendencia')+'</small>':x.done+'/'+x.total+' · '+x.why)+'</b></div>'}).join('');
   q('esNote').textContent=note;
  }catch(e){q('esDec').textContent='Sin datos: '+e.message}finally{busy=false;if(coin!==state.coin)tick()}}
 setTimeout(tick,1500);setInterval(tick,10000);
