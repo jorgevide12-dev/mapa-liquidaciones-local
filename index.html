@@ -217,9 +217,9 @@ document.head.appendChild(l);
 </div>
 <div id="viewAgents" hidden><section class="head" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap"><h1>Agentes de AI</h1><b id="atPair" style="font-size:20px;color:var(--gold)"></b></section>
 <section class="panel" style="zoom:.8"><div class="panel-title"><div><h2>Agente de tendencia</h2></div></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;min-width:0"><div class="sub">Dirección</div><div id="atMain" style="font-size:25px;font-weight:800">—</div></div><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;min-width:0"><div class="sub">Comportamiento</div><div id="atBeh" style="font-size:25px;font-weight:800">—</div></div></div><h2 style="margin-top:18px;font-size:16px">Temporalidades</h2><div id="atTf" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"></div><h2 style="margin-top:18px;font-size:14px">Interpretación</h2><p id="atSum" style="font-size:12px;line-height:1.45;color:var(--muted);margin:6px 0 0"></p><h2 hidden>Estado de transición</h2><div id="atTr" hidden></div><details hidden><summary class="sub">Ver datos técnicos</summary><p class="fine" id="atTec"></p></details><p class="fine" id="atInfo" hidden></p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;min-width:0"><div class="sub">Dirección</div><div id="atMain" style="font-size:25px;font-weight:800">—</div></div><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;min-width:0"><div class="sub">Comportamiento</div><div id="atBeh" style="font-size:25px;font-weight:800">—</div></div></div><h2 style="margin-top:18px;font-size:16px">Temporalidades</h2><div id="atTf" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"></div><h2 style="margin-top:18px;font-size:14px">Interpretación</h2><p id="atSum" style="font-size:12px;line-height:1.45;color:var(--muted);margin:6px 0 0"></p><div id="agFbT" class="sub" style="margin-top:8px"></div><h2 hidden>Estado de transición</h2><div id="atTr" hidden></div><details hidden><summary class="sub">Ver datos técnicos</summary><p class="fine" id="atTec"></p></details><p class="fine" id="atInfo" hidden></p>
 <p class="fine" hidden>El resultado pondera 1h (40%), 30m (25%), 15m (20%) y 5m (15%) con EMA 9/21/50, pendiente EMA 50, ADX 14 con DI+/DI−, BOS y estructura, con velas cerradas. Un cambio necesita 2 velas cerradas seguidas; solo el aviso «en vivo 5m» usa la vela en curso. El comportamiento sale del percentil del ATR% en las últimas 500 velas: 0–25 Calmado, 25–75 Normal, 75–100 Volátil (el del título es el de 5m). El ancho de Bollinger y el RVOL son apoyo; el ADX mide fuerza, no volatilidad. Describe la tendencia actual; no abre operaciones ni predice el precio.</p></section>
-<section class="panel" style="zoom:.8"><div class="panel-title"><div><h2>Agente de Squeeze</h2><div class="sub">temporalidad fija: 5 minutos</div></div></div><div id="agSq"><p class="vtext">Calculando…</p></div></section><div style="text-align:center;font-size:22px;margin:4px 0">↓↑</div><section class="panel" style="zoom:.8;border:2px solid var(--green)"><div style="text-align:center"><span style="display:inline-block;padding:4px 12px;border-radius:99px;background:rgba(32,201,151,.15);color:var(--green);font-size:13px">Agente principal</span></div><h2 style="margin:10px 0 4px;font-size:24px">MLL AGENTE DE ESTRATEGIA</h2><b style="font-size:15px">Motor de selección y ejecución de señales</b><p class="fine">Recibe datos · Evalúa estrategias · Selecciona · Calcula operaciones</p><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;font-size:14px;line-height:1.7"><div>Tendencia: <b id="esTr">Esperando datos…</b></div><div>Squeeze: <b id="esSq">Esperando datos…</b></div><div>Decisión operativa: <b id="esDec" style="color:var(--gold)">Sin estrategias definidas</b></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px;min-width:0"><b>Entrada LONG</b><div id="esE" style="font-size:24px;font-weight:800;margin-top:8px;color:var(--green)">—</div></div><div style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px;min-width:0"><b>Stop Loss</b><div id="esSL" style="font-size:24px;font-weight:800;margin-top:8px;color:var(--red)">—</div></div><div style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px;min-width:0"><b>Take Profit</b><div id="esTP" style="font-size:24px;font-weight:800;margin-top:8px;color:var(--green)">—</div></div><div style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px;min-width:0"><b>Retroalimentación</b><div id="esFb" style="font-size:24px;font-weight:800;margin-top:8px;color:inherit">—</div></div></div><p class="fine" style="text-align:center">Los tres agentes comparten información mediante una interfaz de datos común.</p></section></div>
+<section class="panel" style="zoom:.8"><div class="panel-title"><div><h2>Agente de Squeeze</h2><div class="sub">temporalidad fija: 5 minutos</div></div></div><div id="agVol" class="sub" style="margin:6px 0">Volatilidad 5m: —</div><div id="agFbS" class="sub"></div><div id="agSq"><p class="vtext">Calculando…</p></div></section><div style="text-align:center;font-size:22px;margin:4px 0">↓↑</div><section class="panel" style="zoom:.8;border:2px solid var(--green)"><div style="text-align:center"><span style="display:inline-block;padding:4px 12px;border-radius:99px;background:rgba(32,201,151,.15);color:var(--green);font-size:13px">Agente principal</span></div><h2 style="margin:10px 0 4px;font-size:24px">MLL AGENTE DE ESTRATEGIA</h2><b style="font-size:15px">Motor de selección y ejecución de señales</b><p class="fine">Recibe datos · Evalúa estrategias · Selecciona · Calcula operaciones</p><div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;font-size:14px;line-height:1.7"><div>Tendencia: <b id="esTr">Esperando datos…</b></div><div>Squeeze: <b id="esSq">Esperando datos…</b></div><div>Decisión operativa: <b id="esDec" style="color:var(--gold)">Analizando…</b></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px;min-width:0"><b>Entrada LONG</b><div id="esE" style="font-size:24px;font-weight:800;margin-top:8px;color:var(--green)">—</div></div><div style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px;min-width:0"><b>Stop Loss</b><div id="esSL" style="font-size:24px;font-weight:800;margin-top:8px;color:var(--red)">—</div></div><div style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px;min-width:0"><b>Take Profit</b><div id="esTP" style="font-size:24px;font-weight:800;margin-top:8px;color:var(--green)">—</div></div><div style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px;min-width:0"><b>Retroalimentación</b><div id="esFb" style="font-size:24px;font-weight:800;margin-top:8px;color:inherit">—</div></div></div><h2 style="margin-top:16px;font-size:16px">Estrategias (entrada 5m)</h2><div id="esList" style="font-size:13px"></div><p class="fine" id="esNote"></p><p class="fine" style="text-align:center">Los tres agentes comparten información mediante una interfaz de datos común.</p></section></div>
 <div id="viewJournal" hidden><section class="head"><div class="eyebrow">REGISTRO AUTOMÁTICO</div><h1>Bitácora de operaciones</h1></section>
 <section class="panel"><div class="panel-title"><div><h2>Marcador</h2><div class="sub">Cada señal de CHoCH + RSI + MTF se registra sola y se cierra al tocar SL (perdida) o TP1 (ganada)</div></div></div><div class="vstats" id="jScore"></div><div class="vstats" id="jBreak" style="margin-top:8px"></div></section>
 <section class="panel"><div class="panel-title"><div><h2>Calendario</h2><div class="sub" id="jMonthSum"></div></div></div>
@@ -1563,7 +1563,7 @@ setInterval(()=>{follow();panel()},5000);addEventListener('hashchange',()=>setTi
 return{veto,learn}})();
 /* ===== Interfaz de datos común entre agentes + Agente de Estrategia (paso 1: sin estrategias) ===== */
 window.mllBus=(function(){
-const K='mll-html-estrategia',data={trend:null,squeeze:null},subs=[],fbSubs=[];let fb=[];
+const K='mll-html-estrategia',data={trend:null,squeeze:null,volatility:null},subs=[],fbSubs=[];let fb=[];
 try{fb=JSON.parse(localStorage.getItem(K)||'[]')}catch{}
 return{
  publish(name,d){data[name]=d;subs.forEach(f=>{try{f(data)}catch{}})},
@@ -1578,9 +1578,78 @@ mllBus.subscribe(function(d){
  const q=i=>document.getElementById(i),t=d.trend,s=d.squeeze;if(!q('esTr'))return;
  q('esTr').textContent=t&&t.coin===state.coin?t.dir+' · '+t.behavior:'Esperando datos…';
  q('esSq').textContent=s&&s.coin===state.coin?'shorts '+s.shorts.score+'/100 ('+s.shorts.stage+') · longs '+s.longs.score+'/100 ('+s.longs.stage+')':'Esperando datos…';
- const n=mllBus.history().filter(x=>x.coin===state.coin).length;
- q('esFb').innerHTML='MLL<div class="sub">'+n+' señales evaluadas</div>';
+ const H=mllBus.history().filter(x=>x.coin===state.coin),c=k=>H.filter(x=>x.result===k).length,txt=c('TP')+' TP · '+c('SL')+' SL · '+c('INVALIDADA')+' inval.';
+ q('esFb').innerHTML='MLL<div class="sub">'+txt+'</div>';
+ q('agFbT').textContent=q('agFbS').textContent='Retroalimentación de Estrategia: '+txt;
+ const v=d.volatility;q('agVol').textContent='Volatilidad 5m: '+(v&&v.coin===state.coin?v.state+' · ancho Bollinger P'+v.pct:'—');
 });
+/* ===== Agente de Estrategia: 4 estrategias LONG · entrada 5m · velas cerradas · TP 1:1 ===== */
+const ES=(function(){
+const avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),lo=a=>Math.min(...a.map(k=>k.l)),hi=a=>Math.max(...a.map(k=>k.h));
+const ema=(C,p)=>{const k=2/(p+1);let v=C[0].c;return C.map(x=>v=x.c*k+v*(1-k))};
+const atr=C=>avg(C.slice(-14).map((k,i)=>{const p=C[C.length-15+i];return Math.max(k.h-k.l,Math.abs(k.h-p.c),Math.abs(k.l-p.c))}));
+function rsi(C,p=14){let g=0,l=0;for(let i=1;i<C.length;i++){const d=C[i].c-C[i-1].c;if(i<=p){g+=Math.max(d,0)/p;l+=Math.max(-d,0)/p}else{g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p}}return 100-100/(1+g/(l||1e-9))}
+/* volatilidad: ancho de Bollinger 20/2 y su percentil */
+function vol(C){const bw=[],mid=[],up=[];for(let i=19;i<C.length;i++){const w=C.slice(i-19,i+1).map(k=>k.c),m=avg(w),d=Math.sqrt(avg(w.map(x=>(x-m)**2)));bw.push(4*d/m);mid.push(m);up.push(m+2*d)}
+ const n=bw.length-1,hist=bw.slice(-200),pc=v=>100*hist.filter(x=>x<v).length/hist.length;
+ const squeeze=bw.slice(Math.max(0,n-12),n).some(v=>pc(v)<=25),grow=bw[n]>bw[n-1],last=C[C.length-1];
+ const state=squeeze&&grow&&last.c>up[n]?'RUPTURA ALCISTA':pc(bw[n])<=25?'COMPRESIÓN':grow&&pc(bw[n])>=50?'EXPANSIÓN':'NORMAL';
+ return{state,squeeze,grow,pct:Math.round(pc(bw[n]))}}
+function evaluate(c5,c15,c30){
+ const i=c5.length-1,k=c5[i],p=c5[i-1],a=atr(c5),E20=ema(c5,20),E50=ema(c5,50),e20=E20[i],e50=E50[i],R=rsi(c5),vm=avg(c5.slice(i-20,i).map(x=>x.v))||1,rv=k.v/vm,green=k.c>k.o,body=Math.abs(k.c-k.o)/(k.h-k.l||1),V=vol(c5);
+ const htf=C=>{const x=ema(C,20),y=ema(C,50),n=C.length-1,at=atr(C);return{up:x[n]>y[n]&&C[n].c>=y[n],pull:C.slice(-6).some((c,j)=>c.l<=x[n-5+j]+.2*at)}};
+ const h15=htf(c15),h30=htf(c30),mtf=h15.up&&h30.up;
+ const make=(name,checks,sl,bonus)=>{const miss=checks.filter(c=>!c[1]).map(c=>c[0]);const risk=k.c-sl;
+  if(!miss.length){if(!(risk>=.5*a&&risk>=k.c*.0008))miss.push('stop demasiado corto');else if(risk>3*a)miss.push('stop demasiado lejos')}
+  if(miss.length)return{name,ok:false,why:miss[0],done:checks.filter(c=>c[1]).length,total:checks.length};
+  const tp=k.c+risk,top=hi(c5.slice(-100,-1));
+  const score=Math.min(100,Math.round(50+Math.min(15,Math.max(0,rv-1)*15)+(R>50&&R<=68?10:0)+10*body+(mtf?10:0)+(k.c>=top||tp<=top?5:0)+(bonus||0)));
+  return{name,ok:true,score,entry:k.c,sl,tp,t:k.t}};
+ /* 1 · Pullback MTF (EMA 20/50 + RSI) */
+ const s1=make('Pullback en tendencia',[['30m sin tendencia alcista',h30.up],['15m sin tendencia alcista',h15.up],['sin retroceso en 30m/15m',h15.pull||h30.pull],['5m: EMA 20 bajo EMA 50',e20>e50],['5m: sin retroceso a EMA 20',c5.slice(-4).some((c,j)=>c.l<=E20[i-3+j]+.1*a)],['RSI bajo 50',R>50],['sin recuperar estructura',green&&k.c>e20&&k.c>p.h]],Math.min(lo(c5.slice(-6)),e50)-.2*a);
+ /* 2 · Breakout por Squeeze */
+ const res=hi(c5.slice(i-20,i));
+ const s2=make('Breakout por Squeeze',[['sin compresión previa',V.squeeze],['sin expansión',V.grow],['sin cierre sobre resistencia',green&&k.c>res],['volumen no creciente',rv>=1.3&&k.v>p.v]],Math.min(k.l,res)-.3*a,5);
+ /* 3 · Sweep + Reclaim */
+ const L=lo(c5.slice(i-40,i-3)),last3=c5.slice(-3),low3=lo(last3),buy=k.tb!=null&&k.v>0&&k.tb/k.v>.52;
+ const s3=make('Barrido de liquidez',[['sin barrido de un mínimo',low3<L],['sin recuperar el nivel',k.c>L],['sin confirmación compradora',green&&k.c>p.h&&(rv>=1.2||buy)]],low3-.2*a);
+ /* 4 · Retest */
+ const RS=hi(c5.slice(i-40,i-12));let j=-1;for(let x=i-12;x<=i-2;x++)if(c5[x].c>RS&&c5[x-1].c<=RS){j=x;break}
+ const after=j<0?[]:c5.slice(j+1),touch=after.findIndex(c=>c.l<=RS+.25*a),held=after.every(c=>c.c>=RS-.25*a),wick=Math.min(k.o,k.c)-k.l;
+ const s4=make('Continuación en Retest',[['sin ruptura previa',j>=0],['sin retest del nivel',touch>=0],['el nivel no aguantó',held],['sin rechazo y continuación',green&&k.c>RS&&(k.c>p.h||wick>=Math.abs(k.c-k.o))]],(touch>=0?lo(after.slice(touch)):k.l)-.2*a,V.grow?5:0);
+ return{list:[s1,s2,s3,s4],vol:V,ema20:e20,ema50:e50,t:k.t,price:k.c}}
+/* seguimiento: recorre velas posteriores; si una vela toca SL y TP cuenta SL */
+function follow(sig,c5,trendDown){const E20=ema(c5,20),E50=ema(c5,50);let n=0;
+ for(let x=0;x<c5.length;x++){const c=c5[x];if(c.t<=sig.t)continue;n++;
+  if(c.l<=sig.sl)return{result:'SL',r:-1};if(c.h>=sig.tp)return{result:'TP',r:1};
+  if(x<c5.length-1){const why=sig.strat==='Pullback en tendencia'&&(E20[x]<E50[x]||c.c<E50[x])?'perdió la EMA 50':n>=48?'sin resolver en 4 h':'';
+   if(why)return{result:'INVALIDADA',why,r:(c.c-sig.entry)/(sig.entry-sig.sl)}}}
+ if(trendDown){const c=c5[c5.length-1];return{result:'INVALIDADA',why:'tendencia bajista',r:(c.c-sig.entry)/(sig.entry-sig.sl)}}
+ return null}
+return{evaluate,follow}})();
+(function(){
+const KEY='mll-html-es-open';let open={},busy=false,note='';
+try{open=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(open))}catch{}};
+const q=i=>document.getElementById(i),f=v=>v==null?'—':money(v,v<100?4:1);
+async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;const coin=state.coin;
+ try{const load=async(iv,n)=>(await get(`https://fapi.binance.com/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=${n}`)).map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],tb:+x[9]}));
+  const[a,b,c]=await Promise.all([load('5m',500),load('15m',200),load('30m',200)]);if(coin!==state.coin)return;
+  const c5=a.slice(0,-1),R=ES.evaluate(c5,b.slice(0,-1),c.slice(0,-1)),T=mllBus.get().trend,fresh=T&&T.coin===coin&&Date.now()-T.time<6e4;
+  mllBus.publish('volatility',{coin,...R.vol});
+  let s=open[coin];
+  if(s){const out=ES.follow(s,a,fresh&&T.dir==='BAJISTA');
+   if(out){mllBus.sendFeedback({id:s.id,coin,strat:s.strat,...out});note='Última: '+s.strat+' → '+(out.result==='INVALIDADA'?'INVALIDADA ('+out.why+')':'alcanzó '+out.result);toast(coin+' · '+note,8000);delete open[coin];save();s=null}}
+  const up=fresh&&T.dir==='ALCISTA',valid=R.list.filter(x=>x.ok&&!(coin==='BTC'&&x.entry-x.sl>750)).sort((x,y)=>y.score-x.score),best=up?valid[0]:null;
+  if(!s&&best){const id=coin+'-'+best.t;if(!mllBus.history().some(h=>h.id===id)){s=open[coin]={id,strat:best.name,score:best.score,entry:best.entry,sl:best.sl,tp:best.tp,t:best.t};save();toast(`${coin} · LONG · ${s.strat} · Entrada ${f(s.entry)} · SL ${f(s.sl)} · TP ${f(s.tp)}`,10000)}}
+  q('esDec').textContent=s?'LONG · '+s.strat+' ('+s.score+'/100)':!fresh?'Esperando Agente de Tendencia':!up?'Sin LONG: tendencia '+T.dir:'En espera: ninguna estrategia válida';
+  q('esE').textContent=f(s&&s.entry);q('esSL').textContent=f(s&&s.sl);q('esTP').textContent=f(s&&s.tp);
+  q('esList').innerHTML=R.list.map(x=>{const far=x.ok&&coin==='BTC'&&x.entry-x.sl>750;return'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+x.name+'</span><b style="text-align:right;color:'+(x.ok&&!far?'var(--green)':'var(--muted)')+'">'+(far?'stop mayor a 750 pts':x.ok?x.score+'/100'+(up?'':' · sin tendencia'):x.done+'/'+x.total+' · '+x.why)+'</b></div>'}).join('');
+  q('esNote').textContent=note;
+ }catch(e){q('esDec').textContent='Sin datos: '+e.message}finally{busy=false;if(coin!==state.coin)tick()}}
+setTimeout(tick,1500);setInterval(tick,10000);
+document.getElementById('coin').addEventListener('change',()=>{note='';['esE','esSL','esTP'].forEach(i=>q(i).textContent='—');q('esList').innerHTML='';q('esDec').textContent='Analizando…';setTimeout(tick,100)});
+})();
 /* ===== Agentes de AI · Agente de tendencia (par = el de la app) ===== */
 (function(){
 function ema(values,period){
@@ -1679,7 +1748,7 @@ const bw=[];for(let i=19;i<c.length;i++){const w=c.slice(i-19,i+1).map(k=>k.c),m
 const lb=bw[bw.length-1],n=c.length-1,av=c.slice(n-20,n).reduce((a,k)=>a+k.v,0)/20;
 x.pb=Math.round(100*bw.filter(y=>y<lb).length/(bw.length-1||1));x.rv=av>0?c[n].v/av:0;return x}
 const tag=(t,k)=>'<b style="color:'+CL[k]+'">'+t+'</b>';
-async function run(){if(V.hidden||busy||document.hidden)return;busy=true;const coin=state.coin,s=sym();
+async function run(){if(busy||document.hidden)return;busy=true;const coin=state.coin,s=sym();
 if(shown!==coin){q('atPair').textContent=s;q('atMain').textContent='Analizando…';q('atBeh').textContent='—';q('atSum').textContent='';q('atTf').innerHTML='';q('atTec').textContent='';q('atTr').innerHTML=''}
 try{const R=await Promise.all(TF.map(x=>one(s,x[0])));if(coin!==state.coin)return;
 const w={bull:0,bear:0,side:0};R.forEach((x,i)=>w[x.state]+=TF[i][2]);let o=Object.keys(w).sort((x,y)=>w[y]-w[x])[0];if(w[o]<.5)o='side';
