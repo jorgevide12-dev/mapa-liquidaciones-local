@@ -1626,39 +1626,6 @@ function evaluateRange(c5){
   const score=Math.min(100,Math.round(parts.reduce((s,x)=>s+x,0)));
   return{name,side,ok,why:miss[0]||'',done:checks.filter(x=>x[1]).length,total:checks.length,score,parts,entry:k.c,sl,tp,t:k.t,cond,rank,when:side==='LONG'?'Rango · soporte / recuperación':'Rango · resistencia / rechazo'};
  };
- const list=[];
- /* 1 · Range Trading: rebote confirmado en los extremos */
- list.push(make('Range Trading · Soporte','LONG',[
-  ['rango no válido',validRange],['precio lejos del soporte',nearSup],
-  ['sin vela de rechazo alcista',green&&k.c>p.c&&k.c>support],
-  ['RSI no favorece rebote',R<58],['volumen de ruptura en el borde',calm]
- ],Math.min(support,k.l)-.25*a,mid,nearSup,0));
- list.push(make('Range Trading · Resistencia','SHORT',[
-  ['rango no válido',validRange],['precio lejos de resistencia',nearRes],
-  ['sin vela de rechazo bajista',red&&k.c<p.c&&k.c<resistance],
-  ['RSI no favorece rechazo',R>42],['volumen de ruptura en el borde',calm]
- ],Math.max(resistance,k.h)+.25*a,mid,nearRes,0));
- /* 2 · Sweep + Reclaim */
- const swLow=k.l<support-.08*a&&k.c>support,swHigh=k.h>resistance+.08*a&&k.c<resistance;
- list.push(make('Sweep + Reclaim · Barrido inferior','LONG',[
-  ['rango no válido',validRange],['sin barrido inferior',swLow],
-  ['sin cierre de recuperación',k.c>support],['sin confirmación compradora',green&&k.c>p.c]
- ],Math.min(k.l,support)-.2*a,mid,swLow,1));
- list.push(make('Sweep + Reclaim · Barrido superior','SHORT',[
-  ['rango no válido',validRange],['sin barrido superior',swHigh],
-  ['sin cierre de recuperación',k.c<resistance],['sin confirmación vendedora',red&&k.c<p.c]
- ],Math.max(k.h,resistance)+.2*a,mid,swHigh,1));
- /* 3 · Bollinger + Mean Reversion */
- const closes=c5.slice(-20).map(x=>x.c),bm=avg(closes),sd=Math.sqrt(avg(closes.map(x=>(x-bm)**2))),upper=bm+2*sd,lower=bm-2*sd;
- const bbBuy=k.l<=lower&&k.c>lower,bbSell=k.h>=upper&&k.c<upper;
- list.push(make('Bollinger · Reversión alcista','LONG',[
-  ['rango no válido',validRange],['sin toque y recuperación de banda inferior',bbBuy],
-  ['RSI no acompaña',R<48],['sin cierre alcista',green],['volumen de ruptura en el borde',calm]
- ],Math.min(k.l,lower)-.2*a,bm,bbBuy,2));
- list.push(make('Bollinger · Reversión bajista','SHORT',[
-  ['rango no válido',validRange],['sin toque y recuperación de banda superior',bbSell],
-  ['RSI no acompaña',R>52],['sin cierre bajista',red],['volumen de ruptura en el borde',calm]
- ],Math.max(k.h,upper)+.2*a,bm,bbSell,2));
  /* 4 · Divergencia RSI sobre pivotes recientes */
  const pivL=[],pivH=[];
  for(let z=Math.max(3,n-45);z<=n-2;z++){
@@ -1668,26 +1635,29 @@ function evaluateRange(c5){
  const rsiAt=z=>rsi(c5.slice(0,z+1)),l1=pivL[pivL.length-2],l2=pivL[pivL.length-1],h1=pivH[pivH.length-2],h2=pivH[pivH.length-1];
  const bullDiv=l1!=null&&l2!=null&&c5[l2].l<c5[l1].l&&rsiAt(l2)>rsiAt(l1)+3&&k.c>p.c;
  const bearDiv=h1!=null&&h2!=null&&c5[h2].h>c5[h1].h&&rsiAt(h2)<rsiAt(h1)-3&&k.c<p.c;
- list.push(make('RSI Divergence · Alcista','LONG',[
-  ['rango no válido',validRange],['sin divergencia alcista',bullDiv],['sin confirmación de precio',green&&k.c>p.c]
- ],Math.min(k.l,support)-.2*a,mid,bullDiv,3));
- list.push(make('RSI Divergence · Bajista','SHORT',[
-  ['rango no válido',validRange],['sin divergencia bajista',bearDiv],['sin confirmación de precio',red&&k.c<p.c]
- ],Math.max(k.h,resistance)+.2*a,mid,bearDiv,3));
  /* 5 · Volume Profile aproximado por volumen de vela y precio típico */
  const vp=c5.slice(-120),bins=36,loP=lo(vp),hiP=hi(vp),step=(hiP-loP)/bins||a/bins,vols=Array(bins).fill(0);
  vp.forEach(c=>{const ix=Math.max(0,Math.min(bins-1,Math.floor((((c.h+c.l+c.c)/3)-loP)/step)));vols[ix]+=c.v});
  const order=vols.map((v,i)=>({v,i})).sort((x,y)=>y.v-x.v),total=vols.reduce((s,v)=>s+v,0),poc=order[0].i;
  let acc=0,chosen=[];for(const b of order){if(acc>=total*.7)break;chosen.push(b.i);acc+=b.v}
  const val=loP+Math.min(...chosen)*step,vah=loP+(Math.max(...chosen)+1)*step,pocPrice=loP+(poc+.5)*step;
- const valReject=Math.abs(val-support)<=1.5*a&&k.l<=val+.25*a&&k.c>val&&green,vahReject=Math.abs(vah-resistance)<=1.5*a&&k.h>=vah-.25*a&&k.c<vah&&red;
- list.push(make('Volume Profile · Rechazo VAL','LONG',[
-  ['rango no válido',validRange],['sin rechazo de VAL',valReject],['sin confirmación de volumen',rv>=.75]
- ],Math.min(k.l,val)-.2*a,(pocPrice>k.c?pocPrice:mid),valReject,4));
- list.push(make('Volume Profile · Rechazo VAH','SHORT',[
-  ['rango no válido',validRange],['sin rechazo de VAH',vahReject],['sin confirmación de volumen',rv>=.75]
- ],Math.max(k.h,vah)+.2*a,(pocPrice<k.c?pocPrice:mid),vahReject,4));
- return{list,vol:vol(c5),t:k.t,price:k.c,range:{support,resistance,mid,width,valid:validRange},profile:{poc:pocPrice,vah,val}};
+ /* Puntuación de confluencia en lateral (100 pts): se buscan en las últimas 3 velas cerradas y la vela actual debe confirmar */
+  const last3=[n-2,n-1,n].map(i=>c5[i]),bands=i=>{const w=c5.slice(i-19,i+1).map(x=>x.c),m=avg(w),d=Math.sqrt(avg(w.map(x=>(x-m)**2)));return{u:m+2*d,l:m-2*d}};
+  const side=(dir)=>{
+   const L=dir==='LONG',turn=L?green&&k.c>p.c:red&&k.c<p.c,inside=L?k.c>support:k.c<resistance;
+   const rej=last3.some(x=>L?x.l<=support+.65*a&&x.c>support:x.h>=resistance-.65*a&&x.c<resistance);
+   const sweep=last3.some(x=>L?x.l<support-.08*a&&x.c>support:x.h>resistance+.08*a&&x.c<resistance);
+   const boll=[n-2,n-1,n].some(i=>{const x=c5[i],B=bands(i),r=rsi(c5.slice(0,i+1));return L?x.l<=B.l&&x.c>B.l&&r<48:x.h>=B.u&&x.c<B.u&&r>52});
+   const div=L?bullDiv&&n-l2<=6:bearDiv&&n-h2<=6;
+   const vpr=Math.abs((L?val-support:vah-resistance))<=1.5*a&&last3.some(x=>L?x.l<=val+.25*a&&x.c>val:x.h>=vah-.25*a&&x.c<vah);
+   const conf=[['Rechazo '+(L?'soporte':'resistencia'),20,rej&&turn&&inside],['Sweep + Reclaim',25,sweep&&turn&&inside],['Bollinger + RSI',15,boll&&turn],['Divergencia confirmada',15,div&&turn],['Volume Profile',15,vpr&&turn],['Volumen',10,turn&&rv>=1&&rv<=2]];
+   const score=conf.reduce((t,c)=>t+(c[2]?c[1]:0),0);
+   const ext=L?Math.min(...last3.map(x=>x.l),support):Math.max(...last3.map(x=>x.h),resistance),sl=L?ext-.25*a:ext+.25*a,tp=mid,risk=Math.abs(k.c-sl),reward=L?tp-k.c:k.c-tp;
+   const why=!validRange?'rango no válido':!turn?'sin vela de giro':score<45?'no operar ('+score+'/100)':score<65?'esperar confirmación ('+score+'/100)':rv>2&&!sweep?'volumen de ruptura en el borde':risk<.45*a||risk>2.5*a?'stop fuera del rango operativo':reward<risk*1.15?'objetivo insuficiente frente al riesgo':'';
+   return{name:'Range Trading · Confluencia '+dir,side:dir,ok:!why,why,done:conf.filter(c=>c[2]).length,total:6,score,parts:[0,0,0,0,0],conf,entry:k.c,sl,tp,t:k.t,cond:rej||sweep||boll||vpr,rank:0,when:L?'Rango · compra en soporte':'Rango · venta en resistencia'};
+  };
+  const list=[side('LONG'),side('SHORT')];
+  return{list,vol:vol(c5),t:k.t,price:k.c,range:{support,resistance,mid,width,valid:validRange},profile:{poc:pocPrice,vah,val}};
 }
 
 return{evaluate,evaluateRange,follow,vol}})();
@@ -1712,18 +1682,18 @@ async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;co
   if(s)logJ(s);
   if(s){const out=ES.follow(s,a,dir===(s.side==='SHORT'?'ALCISTA':'BAJISTA'));
    if(out){if(window.mllJ){const d=s.side==='SHORT'?-1:1,px=out.result==='TP'?s.tp:out.result==='SL'?s.sl:s.entry+d*out.r*Math.abs(s.entry-s.sl);mllJ.close('agai|'+s.id,px,out.result==='INVALIDADA'?'invalidada: '+out.why:'cerrada en '+out.result)}mllBus.sendFeedback({id:s.id,coin,tf:'5m',time:Date.now(),strat:s.strat,score:s.score,...out});note='Última: '+s.strat+' → '+(out.result==='INVALIDADA'?'INVALIDADA ('+out.why+')':'alcanzó '+out.result);toast(coin+' · '+note,8000);open[lk]={t:s.t,entry:s.entry,side:s.side||'LONG'};delete open[coin];save();s=null}}
-  const Q=n=>n>=85?'alta calidad':n>=75?'válida':'no operar',up=dir==='ALCISTA'||short||lat,valid=R.list.filter(x=>x.ok&&x.score>=75&&!(coin==='BTC'&&Math.abs(x.entry-x.sl)>750)).filter(x=>x.cond).sort((x,y)=>y.score-x.score||y.rank-x.rank);
+  const Q=n=>n>=85?'alta calidad':n>=75?'válida':'no operar',up=dir==='ALCISTA'||short||lat,valid=R.list.filter(x=>x.ok&&x.score>=(x.conf?65:75)&&!(coin==='BTC'&&Math.abs(x.entry-x.sl)>750)).filter(x=>x.cond).sort((x,y)=>y.score-x.score||y.rank-x.rank);
   let best=null;
   let O=mllOrq.decide(coin,fresh?T:null,mllBus.get().avol,up?valid:[]);best=O.ok?O.best:null;
   /* misma oportunidad: menos de 1 h desde la última señal y entrada a menos de 1.5 ATR */
   const A=c5.slice(-14).reduce((t,k)=>t+k.h-k.l,0)/14,same=x=>{const l=s||open[lk];return!!l&&(l.side||'LONG')===(x.side||side)&&x.t-l.t<36e5&&Math.abs(x.entry-l.entry)<=1.5*A};
   if(!s&&best&&!same(best)&&window.mllRisk){const v=mllRisk.check({coin,e:best.entry,s:best.sl});if(!v.ok){O={decision:'ESPERAR',why:'Riesgo: '+v.why,ok:false,best:null,log:[...O.log,'Riesgo veta: '+v.why+'.']};best=null}}
   if(!s&&best&&!same(best)){const id=coin+'-'+best.t;if(!mllBus.history().some(h=>h.id===id)){s=open[coin]={id,side:best.side||side,strat:best.name,score:best.score,entry:best.entry,sl:best.sl,tp:best.tp,t:best.t};open[lk]={t:best.t,entry:best.entry,side:s.side};logJ(s);save();toast(`${coin} · ${s.side} · ${s.strat} · Entrada ${f(s.entry)} · SL ${f(s.sl)} · TP ${f(s.tp)}`,10000)}}
-  q('esDec').textContent=s?(s.side||'LONG')+' · '+s.strat+' ('+s.score+'/100)':!fresh?'Esperando Agente de Tendencia':!up?'Sin operación: tendencia '+T.dir:lat&&R.range&&!R.range.valid?'RANGE: estructura lateral no confirmada':best&&same(best)?'En espera: misma oportunidad ya operada':up&&R.list.some(x=>x.ok&&x.score<75)?'No operar: calidad menor a 75':'En espera: ninguna estrategia válida';
+  q('esDec').textContent=s?(s.side||'LONG')+' · '+s.strat+' ('+s.score+'/100)':!fresh?'Esperando Agente de Tendencia':!up?'Sin operación: tendencia '+T.dir:lat&&R.range&&!R.range.valid?'RANGE: estructura lateral no confirmada':best&&same(best)?'En espera: misma oportunidad ya operada':up&&R.list.some(x=>x.ok&&!x.conf&&x.score<75)?'No operar: calidad menor a 75':'En espera: ninguna estrategia válida';
   q('esELbl').textContent='Entrada '+(s?s.side||'LONG':up?side:'');if(!s&&up&&!best&&valid.length)q('esDec').textContent='Orquestador: '+O.decision+' · '+O.why;
   mllOrq.paint(coin,O,T,mllBus.get().avol,s);
   q('esE').textContent=f(s&&s.entry);q('esSL').textContent=f(s&&s.sl);q('esTP').textContent=f(s&&s.tp);
-  q('esList').innerHTML=!up?'<div style="padding:8px 0">Sin tendencia alcista ni bajista: no se evalúan estrategias.</div>':R.list.map(x=>{const far=x.ok&&coin==='BTC'&&Math.abs(x.entry-x.sl)>750;return'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span><span style="color:'+(x.cond?'var(--text)':'var(--muted)')+'">'+(x.cond?'● ':'○ ')+x.when+'</span><br><b>'+x.name+((s?s.strat===x.name:best===x&&!same(x))?' ★':'')+'</b>'+(x.ok?'<br><small style="color:var(--muted)">Tend. '+x.parts[0]+'/25 · Estruct. '+x.parts[1]+'/20 · Estrat. '+x.parts[2]+'/25 · Vol/Mom. '+x.parts[3]+'/15 · Volat. '+x.parts[4]+'/15'+(x.adj?' · Ajuste '+(x.adj>0?'+':'')+x.adj:'')+'</small>':'')+'</span><b style="text-align:right;color:'+(x.ok&&!far?'var(--green)':'var(--muted)')+'">'+(far?'stop mayor a 750 pts':x.ok?x.score+'/100<br><small>'+(up?Q(x.score):'sin tendencia')+'</small>':x.done+'/'+x.total+' · '+x.why)+'</b></div>'}).join('');
+  q('esList').innerHTML=!up?'<div style="padding:8px 0">Sin tendencia alcista ni bajista: no se evalúan estrategias.</div>':R.list.map(x=>{const far=x.ok&&coin==='BTC'&&Math.abs(x.entry-x.sl)>750;return'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span><span style="color:'+(x.cond?'var(--text)':'var(--muted)')+'">'+(x.cond?'● ':'○ ')+x.when+'</span><br><b>'+x.name+((s?s.strat===x.name:best===x&&!same(x))?' ★':'')+'</b>'+(x.conf?'<br><small style="color:var(--muted)">'+x.conf.map(c=>(c[2]?'✅ ':'○ ')+c[0]+' '+c[1]).join('<br>')+'</small>':x.ok?'<br><small style="color:var(--muted)">Tend. '+x.parts[0]+'/25 · Estruct. '+x.parts[1]+'/20 · Estrat. '+x.parts[2]+'/25 · Vol/Mom. '+x.parts[3]+'/15 · Volat. '+x.parts[4]+'/15'+(x.adj?' · Ajuste '+(x.adj>0?'+':'')+x.adj:'')+'</small>':'')+'</span><b style="text-align:right;color:'+(x.ok&&!far?'var(--green)':'var(--muted)')+'">'+(far?'stop mayor a 750 pts':x.ok?x.score+'/100<br><small>'+(x.conf?(x.score>=80?'alta confluencia':'válida'):up?Q(x.score):'sin tendencia')+'</small>':x.done+'/'+x.total+' · '+x.why)+'</b></div>'}).join('');
   mllBus.publish('strategy',{coin,tf:'5m',configs:R.list.map(x=>({name:x.name,ok:x.ok,score:x.ok?x.score:null})),selected:s?s.strat:null,score:s?s.score:null,signal:s?{entry:s.entry,sl:s.sl,tp:s.tp}:null});
   const trs=T&&T.coin===coin&&T.timeframes?T.timeframes.map(t=>t.tf.toUpperCase()+' '+t.state.toLowerCase()+' ('+t.strength+')').join(' · '):'—';
   const rg=lat&&R.range?'<br><b>Rango 5m:</b> '+(R.range.valid?'confirmado':'no confirmado')+' · soporte '+f(R.range.support)+' · resistencia '+f(R.range.resistance)+' · POC '+f(R.profile.poc):'';
