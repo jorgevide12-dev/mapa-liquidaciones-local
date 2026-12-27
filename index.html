@@ -2607,8 +2607,8 @@ let warn=false,busy=false;
 const save=()=>{try{const k=Object.keys(M).sort((a,b)=>M[a].t-M[b].t);k.slice(0,Math.max(0,k.length-2000)).forEach(x=>delete M[x]);localStorage.setItem(K,JSON.stringify(M));warn=false}catch{warn=true}};
 const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function strat(n){const p=String(n||'').split(' · ');if(p[0]==='Agente AI')return p[1]||'Agente AI';if(p[0]==='Auto')return (p[1]||'Auto').replace(/ \S*\d+[mhd]\S*$/i,'');if(p[0]==='Agente')return 'Apertura';return 'Manual'}
-function sync(){if(!window.mllJ)return;const seen={};for(const x of mllJ.list()){const id=[x.coin,x.side,x.e,x.t].join('|');seen[id]=1;const q=/calidad (\d+)/.exec(x.n||'');
- M[id]=Object.assign(M[id]||{},{t:x.t,coin:x.coin,side:x.side,e:x.e,s:x.s,tp:x.tp1,st:strat(x.n),q:q?+q[1]:null,r:x.r,open:!!x.open,del:false})}
+function sync(){if(!window.mllJ)return;const seen={};for(const x of mllJ.list()){if(!/^Agente AI/.test(x.n||''))continue;/* solo señales del Orquestador */const id=[x.coin,x.side,x.e,x.t].join('|');seen[id]=1;const q=/calidad (\d+)/.exec(x.n||'');
+ M[id]=Object.assign(M[id]||{},{t:x.t,coin:x.coin,side:x.side,e:x.e,s:x.s,tp:x.tp1,st:strat(x.n),q:q?+q[1]:null,ag:1,r:x.r,open:!!x.open,del:false})}
  for(const id in M)if(!seen[id])M[id].del=true;save()}
 /* contexto: solo velas ya cerradas en el momento de la señal */
 const ema=(C,p)=>{const k=2/(p+1);let v=C[0].c;return C.map(x=>v=x.c*k+v*(1-k))};
@@ -2623,7 +2623,7 @@ function context(x,c5,c30,c60){const d=x.side==='LONG'?1:-1,n=c5.length,atr=[],b
  const vp=rank(atr),vol=vp>70?'alta':vp<30?'baja':'media',prev=c5.slice(-7,-1),last=c5[n-1];
  return{reg:(ax<20?'Lateral':d60>0?'Alcista':'Bajista')+' · vol. '+vol,vol,comp:rank(bw)<20,lat:ax<20,contra:d60!==d,sync,late:(x.e-e21)*d/A>1.5,rv:last.v/avg(c5.slice(-21,-1).map(k=>k.v))<1,struct:d>0?last.c>Math.max(...prev.map(k=>k.h)):last.c<Math.min(...prev.map(k=>k.l))}}
 async function kl(sym,iv,ms,lim,t){const r=await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${iv}&endTime=${t}&limit=${lim}`);if(!r.ok)throw Error(r.status);return (await r.json()).filter(k=>+k[0]+ms<=t).map(k=>({h:+k[2],l:+k[3],c:+k[4],v:+k[5]}))}
-async function enrich(){if(busy)return;busy=true;try{const L=Object.values(M).filter(x=>!x.cx&&(x.tries||0)<3).sort((a,b)=>b.t-a.t).slice(0,3);
+async function enrich(){if(busy)return;busy=true;try{const L=Object.values(M).filter(x=>x.ag&&!x.cx&&(x.tries||0)<3).sort((a,b)=>b.t-a.t).slice(0,3);
  for(const x of L){try{const c=String(x.coin),sym=/USDT$/.test(c)?c:(c==='USOIL'?'CL':c)+'USDT';
   const [a,b,h]=await Promise.all([kl(sym,'5m',3e5,300,x.t),kl(sym,'30m',18e5,120,x.t),kl(sym,'1h',36e5,120,x.t)]);
   if(a.length<60||b.length<50||h.length<50)throw Error('pocas velas');x.cx=context(x,a,b,h)}catch{x.tries=(x.tries||0)+1}}
@@ -2643,19 +2643,19 @@ const R=v=>(v>0?'+':'')+v.toFixed(2)+'R',cl=v=>v>0?'jg':v<0?'jr':'';
 const table=(h,rows,empty)=>rows.length?`<div style="overflow-x:auto"><table style="width:100%;font-size:12px;text-align:left;border-collapse:collapse"><tr>${h.map(x=>`<th style="padding:7px 4px;border-bottom:1px solid var(--line)">${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td style="padding:7px 4px;border-bottom:1px solid var(--line)">${c}</td>`).join('')}</tr>`).join('')}</table></div>`:`<p class="fine">${empty}</p>`;
 const box=(t,sub,body)=>`<section class="panel"><div class="panel-title"><div><h2>${t}</h2><div class="sub">${sub}</div></div></div>${body}</section>`;
 function draw(){const V=$('viewMemoria');if(!V||V.hidden)return;
- const all=Object.values(M).filter(x=>!x.del).sort((a,b)=>b.t-a.t),closed=all.filter(x=>!x.open&&x.r!=null),C=closed.filter(x=>x.cx),T=stat(closed);
+ const all=Object.values(M).filter(x=>x.ag&&!x.del).sort((a,b)=>b.t-a.t),closed=all.filter(x=>!x.open&&x.r!=null),C=closed.filter(x=>x.cx),T=stat(closed);
  const G={};C.forEach(x=>{(G[x.st+'|'+x.cx.reg]=G[x.st+'|'+x.cx.reg]||[]).push(x)});
  const reg=Object.entries(G).map(([k,L])=>({k:k.split('|'),s:stat(L)})).sort((a,b)=>b.s.r-a.s.r).map(g=>[esc(g.k[0])+(g.s.n<20?' <small>(muestra chica)</small>':''),esc(g.k[1]),g.s.n,g.s.p+'%',`<b class="${cl(g.s.r)}">${R(g.s.r)}</b>`]);
  const fal=CONDS.map(([name,f])=>({name,a:stat(C.filter(x=>f(x.cx))),b:stat(C.filter(x=>!f(x.cx)))})).filter(g=>g.a.n>=8&&g.b.n>=8&&g.b.p-g.a.p>=15).map(g=>[g.name,g.a.n,`<b class="jr">${100-g.a.p}%</b>`,(100-g.b.p)+'%']);
  const cal=[['75–84',75,84],['85–100',85,100]].map(([l,a,b])=>[l,stat(closed.filter(x=>x.q>=a&&x.q<=b))]).filter(g=>g[1].n).map(([l,s])=>[l,s.n,s.p+'%',R(s.r)]);
  const P=proposals(C);
- V.innerHTML='<section class="head"><h1>Memoria y aprendizaje</h1></section>'+
+ V.innerHTML='<section class="head"><h1>Memoria y aprendizaje</h1><div class="sub">Solo señales del MLL Orchestrator AI</div></section>'+
  box('Predicción contra resultado','Cada señal predice que tocará el TP antes que el SL',`<p><b>${all.length}</b> señales guardadas · <b>${closed.length}</b> cerradas · <b class="jg">${T.w}</b> aciertos (${T.p}%) · <b class="${cl(T.r)}">${R(T.r)}</b> por señal</p>`+(cal.length?table(['Calidad prevista','Señales','Acierto real','R media'],cal,''):'')+(warn?'<p class="fine jr">No se pudo guardar: el almacenamiento del navegador está lleno.</p>':''))+
  box('Qué estrategia funciona en cada régimen',C.length+' señales cerradas con contexto',table(['Estrategia','Régimen','N','Acierto','R media'],reg,'Todavía no hay señales cerradas con contexto.'))+
  box('Condiciones con más señales falsas','Mínimo 8 señales por grupo y 15 puntos de diferencia',table(['Condición','N','Falla con ella','Falla sin ella'],fal,'Ninguna condición destaca todavía.'))+
  box('Ajustes propuestos','Se buscan en el 70% más antiguo y se comprueban en el 30% más reciente. Nada se aplica solo.',P.need?`<p class="fine">Faltan ${P.need} señales cerradas para proponer ajustes.</p>`:table(['Filtro: no entrar con','Antes (70%)','Fuera de muestra (30%)','Estado'],P.list.map(p=>[p.name,R(p.a.all.r)+' → '+R(p.a.keep.r),R(p.b.all.r)+' → '+R(p.b.keep.r),`<b class="${p.state==='Validada'?'jg':p.state==='Rechazada'?'jr':''}">${p.state}</b>`]),'Ningún filtro mejora los resultados antiguos.'))+
- box('Memoria de señales','Últimas 50',table(['Señal','Resultado','Aprendizaje'],all.slice(0,50).map(x=>{const l=learn(x);return[`<b>${esc(x.coin)} ${esc(x.side)}</b><br><small>${esc(x.st)}<br>${new Date(x.t).toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${x.cx?'<br>'+x.cx.reg:''}</small>`,`<b class="${x.open?'':cl(x.r)}">${l[0]}</b>`,l[1]]}),'Aún no hay señales. Aparecerán al registrarse en la bitácora.')+'<button class="btn" id="pleExp">Exportar memoria</button>')}
-document.addEventListener('click',e=>{if(e.target.id!=='pleExp')return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(M))],{type:'application/json'}));a.download='memoria-mll.json';a.click()});
+ box('Memoria de señales','Últimas 50',table(['Señal','Resultado','Aprendizaje'],all.slice(0,50).map(x=>{const l=learn(x);return[`<b>${esc(x.coin)} ${esc(x.side)}</b><br><small>${esc(x.st)}<br>${new Date(x.t).toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${x.cx?'<br>'+x.cx.reg:''}</small>`,`<b class="${x.open?'':cl(x.r)}">${l[0]}</b>`,l[1]]}),'Aún no hay señales. Aparecerán cuando el Orquestador apruebe una.')+'<button class="btn" id="pleExp">Exportar memoria</button>')}
+document.addEventListener('click',e=>{if(e.target.id!=='pleExp')return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(M).filter(x=>x.ag))],{type:'application/json'}));a.download='memoria-mll.json';a.click()});
 async function run(){sync();await enrich();draw()}
 function route(){const V=$('viewMemoria');V.hidden=location.hash!=='#memoria';if(!V.hidden){draw();run()}}
 addEventListener('hashchange',route);setInterval(run,15000);setTimeout(()=>{route();run()},1500);
