@@ -1714,7 +1714,7 @@ async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;co
   const mejor=k=>[...E[k].list].sort((x,y)=>y.score-x.score||(y.done||0)-(x.done||0))[0],RG=E.rango.range;
   const info=['alcista','bajista','rango'].map(k=>{const m=mejor(k);return{id:k,activo:k===activo,score:m&&(m.ok||m.conf)?m.score:null,min:ES.CFG[k].minScore,dato:k==='rango'?(RG.valid?'rango '+f(RG.support)+' – '+f(RG.resistance):'sin rango válido'):(m&&m.ok?m.name:'sin setup completo')}});
   q('esCoord').innerHTML='<div>Coordinador: <b>'+(activo?'régimen '+dir+' → Especialista '+activo:'sin régimen definido: ninguno opera')+'</b></div>'+info.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;color:'+(x.activo?'var(--text)':'var(--muted)')+'"><span>'+(x.activo?'● ':'○ ')+x.id[0].toUpperCase()+x.id.slice(1)+' · '+x.dato+'</span><span style="white-space:nowrap">'+(x.score==null?'—':x.score+'/'+x.min)+'</span></div>').join('');
-  mllBus.publish('strategy',{coin,especialistas:info,tf:'5m',configs:R.list.map(x=>({name:x.name,ok:x.ok,score:x.ok?x.score:null})),selected:s?s.strat:null,score:s?s.score:null,signal:s?{entry:s.entry,sl:s.sl,tp:s.tp}:null});
+  mllBus.publish('strategy',{time:Date.now(),coin,especialistas:info,tf:'5m',configs:R.list.map(x=>({name:x.name,ok:x.ok,score:x.ok?x.score:null})),selected:s?s.strat:null,score:s?s.score:null,signal:s?{entry:s.entry,sl:s.sl,tp:s.tp}:null});
   const trs=T&&T.coin===coin&&T.timeframes?T.timeframes.map(t=>t.tf.toUpperCase()+' '+t.state.toLowerCase()+' ('+t.strength+')').join(' · '):'—';
   const rg=lat&&R.range?'<br><b>Rango 5m:</b> '+(R.range.valid?'confirmado':'no confirmado')+' · soporte '+f(R.range.support)+' · resistencia '+f(R.range.resistance)+' · POC '+f(R.profile.poc):'';
   q('esIn').innerHTML='<b>Tendencia:</b> '+(fresh?T.dir+' · volatilidad '+T.behavior.toLowerCase():'esperando')+'<br>'+trs+'<br><b>Volatilidad 5m (cálculo propio):</b> '+R.vol.state+' · ruptura '+R.vol.dir+rg+'<br><b>Estrategia:</b> '+(up?R.list.filter(x=>x.ok).length:0)+' de '+(lat?R.list.length:4)+' válidas · '+(s?s.strat+' '+s.score+'/100':'sin señal');
@@ -1917,6 +1917,29 @@ finally{busy=false;const r=again;again=false;if(r||coin!==state.coin)run()}}
 window.agTrendRecalc=info=>{sqFb=info;run()};
 function route(){V.hidden=location.hash!=='#agentes';run()}
 addEventListener('hashchange',route);document.getElementById('coin').addEventListener('change',()=>setTimeout(run,0));setInterval(run,10000);setTimeout(route,0)})();
+/* ===== Marcos neón por estado: rojo = sin analizar · amarillo = analizando · verde = condición cumplida ===== */
+(function(){
+const st=document.createElement('style');
+st.textContent=['rojo:#FF073A','amarillo:#FFF01F','verde:#39FF14'].map(x=>{const[n,c]=x.split(':');return`#viewAgents section.panel.ag-${n}{border:2px solid ${c}!important;box-shadow:0 0 10px ${c}!important}`}).join('');
+document.head.appendChild(st);
+const V=document.getElementById('viewAgents');
+V.querySelector('.head').insertAdjacentHTML('afterend','<div class="fine" style="display:flex;flex-wrap:wrap;gap:12px;margin:6px 4px 0"><span style="color:#FF073A">● Sin analizar o bloqueado</span><span style="color:#FFF01F">● Analizando</span><span style="color:#39FF14">● Condición cumplida</span></div>');
+function paint(){
+ const d=mllBus.get(),coin=state.coin,ok=(x,ms)=>!!x&&x.coin===coin&&Date.now()-x.time<ms;
+ const T=d.trend,A=d.avol,E=d.strategy,q=state.sq;
+ const eOk=ok(E,6e4),sig=eOk&&!!E.signal,sqOk=!!q&&q.coin===coin&&Date.now()-q.t<9e4;
+ const set=(re,on,hit)=>{const h=[...V.querySelectorAll('h2')].find(x=>re.test(x.textContent));if(!h)return;
+  const p=h.closest('section'),c='ag-'+(!on?'rojo':hit?'verde':'amarillo');
+  if(!p.classList.contains(c)){p.classList.remove('ag-rojo','ag-amarillo','ag-verde');p.classList.add(c)}};
+ set(/Orchestrator/,eOk&&ok(T,6e4)&&ok(A,9e4),sig);
+ set(/Agente de tendencia/i,ok(T,6e4),ok(T,6e4)&&T.dir!=='LATERAL');
+ set(/Squeeze/,sqOk,sqOk&&[q.S,q.L].some(o=>o.stage==='EN MARCHA'||o.stage==='IMPULSO'));
+ set(/Volatilidad/,ok(A,9e4),ok(A,9e4)&&(A.regime==='ALCISTA'||A.regime==='BAJISTA')&&A.pa<95);
+ set(/Agente de Estrategia/,eOk,sig);
+ const r=document.getElementById('riskBox');
+ set(/Agente de Riesgo/,!!r&&!/BLOQUEADO/.test(r.textContent),sig);
+}
+setInterval(paint,1000);setTimeout(paint,0)})();
 if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));init();
 })();
 </script>
