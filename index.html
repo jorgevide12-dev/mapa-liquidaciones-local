@@ -1940,6 +1940,16 @@ function paint(){
  set(/Agente de Riesgo/,!!r&&!/BLOQUEADO/.test(r.textContent),sig);
 }
 setInterval(paint,1000);setTimeout(paint,0)})();
+/* cuadros del Orchestrator: copian el color del agente que representan */
+(function(){
+const C={rojo:'#FF073A',amarillo:'#FFF01F',verde:'#39FF14'};
+function boxes(){[['orT',/Agente de tendencia/i],['orV',/Agente de Volatilidad/],['orE',/Agente de Estrategia/]].forEach(([id,re])=>{
+ const b=document.getElementById(id),h=[...document.querySelectorAll('#viewAgents h2')].find(x=>re.test(x.textContent));if(!b||!h)return;
+ const n=Object.keys(C).find(k=>h.closest('section').classList.contains('ag-'+k));if(!n)return;
+ const box=b.parentElement,t=box.firstElementChild,c=C[n];if(box.dataset.ag===n)return;box.dataset.ag=n;
+ box.style.border='2px solid '+c;box.style.boxShadow='0 0 8px '+c;t.style.color=c;t.style.textShadow='0 0 8px '+c})}
+setInterval(boxes,1000);setTimeout(boxes,100)})();
+
 if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));init();
 })();
 </script>
