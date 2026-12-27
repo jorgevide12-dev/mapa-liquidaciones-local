@@ -1920,7 +1920,7 @@ addEventListener('hashchange',route);document.getElementById('coin').addEventLis
 /* ===== Marcos neón por estado: rojo = sin analizar · amarillo = analizando · verde = condición cumplida ===== */
 (function(){
 const st=document.createElement('style');
-st.textContent=['rojo:#FF073A','amarillo:#FFF01F','verde:#39FF14'].map(x=>{const[n,c]=x.split(':');return`#viewAgents section.panel.ag-${n}{border:2px solid ${c}!important;box-shadow:0 0 10px ${c}!important}`}).join('');
+st.textContent=['rojo:#FF073A','amarillo:#FFF01F','verde:#39FF14'].map(x=>{const[n,c]=x.split(':');return`#viewAgents section.panel.ag-${n}{border:2px solid ${c}!important;box-shadow:0 0 10px ${c}!important}`}).join('')+['rojo:#FF073A','amarillo:#FFF01F','verde:#39FF14'].map(x=>{const[n,c]=x.split(':');return`#viewAgents section.panel.ag-${n}>h2:first-child,#viewAgents section.panel.ag-${n}>div:first-child+h2[style*="24px"],#viewAgents section.panel.ag-${n}>.panel-title h2{color:${c}!important;text-shadow:0 0 8px ${c}}`}).join('');
 document.head.appendChild(st);
 const V=document.getElementById('viewAgents');
 V.querySelector('.head').insertAdjacentHTML('afterend','<div class="fine" style="display:flex;flex-wrap:wrap;gap:12px;margin:6px 4px 0"><span style="color:#FF073A">● Sin analizar o bloqueado</span><span style="color:#FFF01F">● Analizando</span><span style="color:#39FF14">● Condición cumplida</span></div>');
