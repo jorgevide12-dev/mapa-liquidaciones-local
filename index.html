@@ -1514,8 +1514,17 @@ return{veto,learn}})();
 window.mllBus=(function(){
 const K='mll-html-estrategia',data={trend:null},subs=[],fbSubs=[];let fb=[];
 try{fb=JSON.parse(localStorage.getItem(K)||'[]')}catch{}
+const raw={};
+/* Regla de consenso: Tendencia y Volatilidad coinciden en 30m, 15m y 5m, y 1h apoya al menos 2 de 4 (DI, pendiente EMA50, BOS, estructura) sin estar en contra */
+function consenso(d){const T=d.trend,V=d.avol,now=Date.now();
+ if(!T||!V||!T.ag||!V.dirs||T.coin!==V.coin||now-T.time>6e4||now-V.time>9e4)return;
+ const D=V.dirs[0],k=D==='ALCISTA'?1:D==='BAJISTA'?-1:0;if(!k||!V.dirs.every(x=>x===D))return;
+ const st=k>0?'bull':'bear',no=k>0?'bear':'bull',h=T.ag.h1;
+ if(!T.ag.tfs.every(x=>x===st)||h.state===no||T.ag.live===no)return;
+ const n=[Math.sign(h.dip-h.dim)===k,h.slope*k>.025,h.bos===k,h.es===k].filter(Boolean).length;if(n<2)return;
+ d.trend={...T,dir:D,consenso:n};d.avol={...V,regime:D,consenso:n}}
 return{
- publish(name,d){data[name]=d;subs.forEach(f=>{try{f(data)}catch{}})},
+ publish(name,d){raw[name]=d;Object.assign(data,raw);consenso(data);subs.forEach(f=>{try{f(data)}catch{}})},
  get:()=>data,
  subscribe(f){subs.push(f);try{f(data)}catch{}},
  /* retroalimentación: {id,coin,result:'ganada'|'perdida',r} */
@@ -1756,7 +1765,7 @@ const col=t=>/^ALCISTA/.test(t)?'var(--green)':/^BAJISTA/.test(t)?'var(--red)':'
 async function run(){if(busy||document.hidden)return;busy=true;const coin=state.coin;
  try{const R=await Promise.all(['1h','15m','5m','30m'].map(async iv=>AVOL.read((await get(`https://fapi.binance.com/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=600`)).slice(0,-1).map(x=>({h:+x[2],l:+x[3],c:+x[4]})))));
   if(coin!==state.coin)return;const g=AVOL.regime(...R.slice(0,3)),ord=[0,3,1,2];
-  mllBus.publish('avol',{coin,time:Date.now(),regime:g.dir,level:R[2].level,pa:R[2].pa,pb:R[2].pb,grow:R[2].grow,adx:R[2].adx,chop:R[2].chop,age:'tendencia '+(R[1].age<15?'joven':R[1].age<50?'en desarrollo':'madura')});
+  mllBus.publish('avol',{coin,time:Date.now(),dirs:[R[3],R[1],R[2]].map(x=>x.dir),regime:g.dir,level:R[2].level,pa:R[2].pa,pb:R[2].pb,grow:R[2].grow,adx:R[2].adx,chop:R[2].chop,age:'tendencia '+(R[1].age<15?'joven':R[1].age<50?'en desarrollo':'madura')});
   q('avName').textContent=g.name;q('avName').style.color=col(g.name);q('avOp').textContent=g.op;
   q('avTf').innerHTML=[['1H','Principal'],['30M','Confirmación'],['15M','Estructura'],['5M','Operativa']].map((t,j)=>{const i=ord[j],n=AVOL.name(R[i].dir,R[i].level,R[i].score);return'<div style="border:1px solid var(--line);border-radius:12px;padding:10px 3px;text-align:center;min-width:0"><b style="font-size:20px">'+t[0]+'</b><div class="sub">'+t[1]+'</div><b style="display:block;margin-top:6px;font-size:12px;color:'+col(n)+'">'+n+'</b></div>'}).join('');
   const rows=[['ATR %',x=>x.atrp.toFixed(3)],['Percentil ATR (100)',x=>'P'+x.pa],['Percentil ATR (histórico 500)',x=>'P'+x.ph],['Ancho Bollinger %',x=>x.bw.toFixed(2)+(x.grow?' ↑':' ↓')],['Percentil ancho BB',x=>'P'+x.pb],['ADX',x=>x.adx.toFixed(1)],['DI+ / DI−',x=>x.dip.toFixed(0)+' / '+x.dim.toFixed(0)],['Choppiness',x=>x.chop.toFixed(1)],['Pendiente EMA 50',x=>(x.slope>=0?'+':'')+x.slope.toFixed(3)+'%'],['Estructura',x=>x.hh+' · '+x.hl]];
@@ -1775,6 +1784,7 @@ function decide(coin,T,V,valid){const log=[],out=(decision,why,best)=>{log.push(
  const d=T.dir,up=d==='ALCISTA',dn=d==='BAJISTA',comp=V.pb<30,x=T.struct;
  log.push('Tendencia: '+d+' · confianza '+T.conf+'% · estructura 15m '+(x.es>0?'HH/HL':x.es<0?'LH/LL':'mixta')+(x.choch?' · CHoCH '+x.choch:x.bos?' · BOS '+(x.bos>0?'alcista':'bajista'):'')+' · '+V.age);
  log.push('Volatilidad: '+V.level+' (P'+V.pa+') · '+(comp?'compresión':V.grow?'expansión':'estable')+' · ADX '+V.adx.toFixed(0)+' · CHOP '+V.chop.toFixed(0));
+ if(V.consenso&&T.consenso)log.push('Consenso 30m/15m/5m válido: 1h apoya '+V.consenso+' de 4 → '+d+'.');
  if(V.pa>=95){log.push('Volatilidad pide revisión: movimiento demasiado acelerado.');log.push('Tendencia revisa: estructura '+(!x.choch&&(up?x.es>=0:x.es<=0)?'intacta.':'en duda.'));log.push('Estrategia cambia: esperar retroceso y confirmación.');return out('ESPERAR','volatilidad extrema')}
  const row=M[up||dn?'T':d==='LATERAL'?'R':'L'][V.level];
  log.push('Matriz: '+d+' + volatilidad '+V.level+' → '+row.txt+'.');
@@ -1909,7 +1919,7 @@ pill=(t,c,b)=>'<div style="margin-top:8px"><span style="display:inline-block;pad
 q('atTf').innerHTML=R.map((x,i)=>'<div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 2px;text-align:center"><b style="font-size:20px">'+TF[i][0].toUpperCase()+'</b>'+pill(NM[x.state].charAt(0)+NM[x.state].slice(1).toLowerCase(),CL[x.state],BG[x.state])+pill(x.beh,BC[x.beh],BG[x.beh])+'</div>').join('');
 q('atTr').innerHTML=R.map((x,i)=>'<div><b>'+TF[i][0].toUpperCase()+':</b> '+transit(x)+'</div>').join('');
 q('atTec').innerHTML=R.map((x,i)=>TF[i][0].toUpperCase()+': ADX '+x.adx.toFixed(1)+' · DI+ '+x.dip.toFixed(0)+' / DI− '+x.dim.toFixed(0)+' · BOS '+(x.bos>0?'↑':x.bos<0?'↓':'—')+' · estructura '+(x.es>0?'↑':x.es<0?'↓':'mixta')+' · EMA50 '+(x.slope>=0?'+':'')+x.slope.toFixed(3)+'% · ATR% P'+x.pa+' · BB ancho P'+x.pb+' · RVOL '+x.rv.toFixed(1)).join('<br>')+'<br>Ponderado '+Math.round(w[o]*100)+'% · coincidencia '+same+'/4';
-mllBus.publish('trend',{coin,conf:Math.round(w[o]*100),struct:{es:R[2].es,bos:R[2].bos,choch:R[2].es>0&&R[2].bos<0?'bajista':R[2].es<0&&R[2].bos>0?'alcista':''},time:Date.now(),dir:NM[dir],behavior:beh,timeframes:R.map((x,i)=>({tf:TF[i][0],state:NM[x.state],behavior:x.beh,strength:x.strength}))});
+mllBus.publish('trend',{coin,ag:{tfs:[R[1],R[2],R[3]].map(x=>x.state),h1:{state:R[0].state,dip:R[0].dip,dim:R[0].dim,slope:R[0].slope,bos:R[0].bos,es:R[0].es},live:R[3].live},conf:Math.round(w[o]*100),struct:{es:R[2].es,bos:R[2].bos,choch:R[2].es>0&&R[2].bos<0?'bajista':R[2].es<0&&R[2].bos>0?'alcista':''},time:Date.now(),dir:NM[dir],behavior:beh,timeframes:R.map((x,i)=>({tf:TF[i][0],state:NM[x.state],behavior:x.beh,strength:x.strength}))});
 {const e=q('agSqT');if(fbk&&fbk.coin===coin){if(!fbk.done)fbk.done=new Date().toLocaleTimeString('es-MX');e.textContent='Retroalimentación de Squeeze: '+fbk.text+' · tendencia reevaluada '+fbk.done}else e.textContent=''}
 q('atInfo').hidden=true;q('atInfo').textContent='Actualizado '+new Date().toLocaleTimeString('es-MX')+' · velas cerradas de Binance Futures · cada 10 s'}
 catch(e){q('atInfo').hidden=false;q('atInfo').textContent='No se pudo analizar: '+e.message+'. Se reintenta en 10 s.'}
