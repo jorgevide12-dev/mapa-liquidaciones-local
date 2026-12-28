@@ -1641,6 +1641,35 @@ function evaluate(c5,c15,c30,short){
   list.forEach(x=>{x.why=W[x.why]||x.why;if(x.ok){x.entry=-x.entry;x.sl=-x.sl;x.tp=-x.tp}})}
  return{list,vol:V,ema20:e20,ema50:e50,t:k.t,price:k.c}}
 /* seguimiento: recorre velas posteriores; si una vela toca SL y TP cuenta SL */
+/* 5 · Doble techo (velas 5m cerradas): reversión en alcista, rango en lateral, continuación en bajista */
+window.mllDT=function(c,ctx){
+ const n=c.length-1,k=c[n],p=c[n-1],a=atr(c),rev=ctx==='alcista',rg=ctx==='rango';
+ const name='Doble techo · '+(rev?'reversión':rg?'rango':'continuación'),when=rev?'Alcista + doble techo + ruptura de neckline':rg?'Lateral + dos rechazos en resistencia':'Bajista + doble rechazo en retroceso';
+ const no=why=>({name,when,ok:false,why,done:0,total:1,cond:false,rank:1,dt:true,side:'SHORT'});
+ const H=[];for(let i=Math.max(40,n-60);i<=n-3;i++){const h=c[i].h;if(c.slice(i-3,i+4).every(x=>x.h<=h)&&(!H.length||i-H[H.length-1]>3))H.push(i)}
+ let i1=-1,i2=-1;for(let y=H.length-1;y>0&&i2<0;y--)for(let x=y-1;x>=0;x--){const A=H[x],B=H[y],top=Math.max(c[A].h,c[B].h);
+  if(B-A>=6&&Math.abs(c[A].h-c[B].h)<=.35*a&&top>=hi(c.slice(A-30,n+1))-.2*a){i1=A;i2=B;break}}
+ if(i2<0)return no('sin dos máximos similares en resistencia');
+ const top=Math.max(c[i1].h,c[i2].h),neck=lo(c.slice(i1+1,i2));
+ if(top-neck<1.5*a)return no('retroceso entre máximos muy pequeño');
+ if(c.slice(i2+1).some(x=>x.c>top))return no('la resistencia se rompió');
+ const red=k.c<k.o,rv=k.v/(avg(c.slice(n-20,n).map(x=>x.v))||1),weak=rsi(c.slice(0,i2+1))<rsi(c.slice(0,i1+1))||c[i2].v<c[i1].v;
+ let sl,tp,brk=null;
+ if(rev){if(lo(c.slice(i1-30,i1))>neck-a)return no('sin tendencia alcista previa');
+  let b=-1;for(let x=i2+1;x<n;x++)if(c[x].c<neck){b=x;break}
+  if(b<0)return no('falta romper la neckline');
+  const after=c.slice(b+1);
+  if(!after.some(x=>x.h>=neck-.25*a))return no('esperando retesteo de la neckline');
+  if(!(red&&k.c<neck&&k.c<p.l))return no('retesteo sin confirmación bajista');
+  sl=Math.max(hi(after),neck)+.5*a;tp=k.c-(sl-k.c);brk=neck+.25*a}
+ else{if(n-i2>6)return no('el segundo rechazo ya pasó');
+  if(!weak)return no('sin pérdida de fuerza compradora');
+  if(!(red&&k.c<p.l&&k.c>neck))return no('falta vela de confirmación');
+  sl=top+.3*a;tp=rg?lo(c.slice(n-60)):k.c-(sl-k.c);
+  if(k.c-tp<.8*(sl-k.c))return no('soporte del rango muy cerca')}
+ if(sl-k.c<.8*a||sl-k.c>3*a)return no('stop fuera de rango');
+ const parts=[15,20,25,rv>=1.2?15:8,weak?15:8],score=parts.reduce((t,v)=>t+v,0);
+ return{name,when,ok:true,score,parts,entry:k.c,sl,tp,brk,t:k.t,cond:true,rank:1,dt:true,counter:rev,side:'SHORT'}};
 function follow(sig,c5,against){
  if(sig.side==='SHORT'){c5=flip(c5);sig={...sig,entry:-sig.entry,sl:-sig.sl,tp:-sig.tp,brk:sig.brk==null?null:-sig.brk}}const E20=ema(c5,20),E50=ema(c5,50);let n=0;
  for(let x=0;x<c5.length;x++){const c=c5[x];if(c.t<=sig.t)continue;n++;
@@ -1732,14 +1761,18 @@ async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;co
   R.vol=ES.vol(c5);if(R.vol.state!=='RUPTURA ALCISTA'&&R.vol.squeeze&&R.vol.grow&&R.vol.dir==='BAJISTA')R.vol.state='RUPTURA BAJISTA';
   const lat=dir==='LATERAL';
   if(lat){const RR=E.rango;R.list=RR.list;R.range=RR.range;R.profile=RR.profile;}
-  if(dir==='ALCISTA'||short)R.list.forEach(x=>{if(x.ok){const B=ES.CFG[activo].bonusTendencia;x.parts[0]+=B;x.score+=B}});
+  if(activo){let dt=window.mllDT(c5,activo);
+   /* si el 5m en vivo ya giró a bajista al romper la neckline, la reversión se sigue evaluando */
+   if(!dt.ok&&activo==='bajista'){const v=window.mllDT(c5,'alcista');if(v.ok)dt=v}
+   R.list=[...R.list,dt]}
+  if(dir==='ALCISTA'||short)R.list.forEach(x=>{if(x.ok&&!x.dt){const B=ES.CFG[activo].bonusTendencia;x.parts[0]+=B;x.score+=B}});
   R.list.forEach(x=>{if(x.ok){x.adj=ESSTAT.adj(mllBus.history(),coin,x.name,Date.now());x.score=Math.max(0,Math.min(100,x.score+x.adj))}});
   const lk='last_'+coin;
   let s=open[coin];
   /* bitácora: título «Agente AI»; la clave evita registrar dos veces la misma señal */
   const logJ=g=>{if(window.mllJ)mllJ.add({force:true,key:'agai|'+g.id,coin,side:g.side||'LONG',e:g.entry,s:g.sl,tp1:g.tp,tp2:g.tp,n:'Agente AI · '+g.strat+' · calidad '+g.score+'/100'})};
   if(s)logJ(s);
-  if(s){const out=ES.follow(s,a,dir===(s.side==='SHORT'?'ALCISTA':'BAJISTA'));
+  if(s){const out=ES.follow(s,a,!s.counter&&dir===(s.side==='SHORT'?'ALCISTA':'BAJISTA'));
    if(out){if(window.mllJ){const d=s.side==='SHORT'?-1:1,px=out.result==='TP'?s.tp:out.result==='SL'?s.sl:s.entry+d*out.r*Math.abs(s.entry-s.sl);mllJ.close('agai|'+s.id,px,out.result==='INVALIDADA'?'invalidada: '+out.why:'cerrada en '+out.result)}mllBus.sendFeedback({id:s.id,coin,tf:'5m',time:Date.now(),strat:s.strat,score:s.score,...out});note='Última: '+s.strat+' → '+(out.result==='INVALIDADA'?'INVALIDADA ('+out.why+')':'alcanzó '+out.result);toast(coin+' · '+note,8000);open[lk]={t:s.t,entry:s.entry,side:s.side||'LONG'};delete open[coin];save();s=null}}
   const Q=n=>n>=85?'alta calidad':n>=75?'válida':'no operar',up=dir==='ALCISTA'||short||lat,valid=R.list.filter(x=>x.ok&&x.score>=ES.CFG[activo].minScore&&!(coin==='BTC'&&Math.abs(x.entry-x.sl)>ES.CFG[activo].maxPts)).filter(x=>x.cond).sort((x,y)=>y.score-x.score||y.rank-x.rank);
   let best=null;
@@ -1747,7 +1780,7 @@ async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;co
   /* misma oportunidad: menos de 1 h desde la última señal y entrada a menos de 1.5 ATR */
   const A=c5.slice(-14).reduce((t,k)=>t+k.h-k.l,0)/14,same=x=>{const l=s||open[lk];return!!l&&(l.side||'LONG')===(x.side||side)&&x.t-l.t<36e5&&Math.abs(x.entry-l.entry)<=1.5*A};
   if(!s&&best&&!same(best)&&window.mllRisk){const v=mllRisk.check({coin,e:best.entry,s:best.sl,n:'Agente AI'});if(!v.ok){O={decision:'ESPERAR',why:'Riesgo: '+v.why,ok:false,best:null,log:[...O.log,'Riesgo veta: '+v.why+'.']};best=null}}
-  if(!s&&best&&!same(best)){const id=coin+'-'+best.t;if(!mllBus.history().some(h=>h.id===id)){s=open[coin]={id,side:best.side||side,strat:best.name,score:best.score,entry:best.entry,sl:best.sl,tp:best.tp,t:best.t,brk:best.brk};open[lk]={t:best.t,entry:best.entry,side:s.side};logJ(s);save();toast(`${coin} · ${s.side} · ${s.strat} · Entrada ${f(s.entry)} · SL ${f(s.sl)} · TP ${f(s.tp)}`,10000)}}
+  if(!s&&best&&!same(best)){const id=coin+'-'+best.t;if(!mllBus.history().some(h=>h.id===id)){s=open[coin]={id,side:best.side||side,strat:best.name,score:best.score,entry:best.entry,sl:best.sl,tp:best.tp,t:best.t,brk:best.brk,counter:best.counter};open[lk]={t:best.t,entry:best.entry,side:s.side};logJ(s);save();toast(`${coin} · ${s.side} · ${s.strat} · Entrada ${f(s.entry)} · SL ${f(s.sl)} · TP ${f(s.tp)}`,10000)}}
   q('esDec').textContent=s?(s.side||'LONG')+' · '+s.strat+' ('+s.score+'/100)':!fresh?'Esperando Agente de Tendencia':!up?'Sin operación: tendencia '+T.dir:lat&&R.range&&!R.range.valid?'RANGE: estructura lateral no confirmada':best&&same(best)?'En espera: misma oportunidad ya operada':lat&&!valid.length?'WAIT · '+(R.list.find(x=>x.brkn)||[...R.list].sort((x,y)=>y.score-x.score)[0]).steps[7][1]:up&&R.list.some(x=>x.ok&&!x.conf&&x.score<75)?'No operar: calidad menor a 75':'En espera: ninguna estrategia válida';
   q('esELbl').textContent='Entrada '+(s?s.side||'LONG':up?side:'');if(!s&&up&&!best&&valid.length)q('esDec').textContent='Orquestador: '+O.decision+' · '+O.why;
   mllOrq.paint(coin,O,T,mllBus.get().avol,s);
@@ -1820,13 +1853,14 @@ function decide(coin,T,V,valid){const log=[],out=(decision,why,best)=>{log.push(
  log.push('Volatilidad: '+V.level+' (P'+V.pa+') · '+(comp?'compresión':V.grow?'expansión':'estable')+' · ADX '+V.adx.toFixed(0)+' · CHOP '+V.chop.toFixed(0));
  if(V.consenso&&T.consenso)log.push('Consenso 30m/15m/5m válido: 1h apoya '+V.consenso+' de 4 → '+d+'.');
  if(V.pa>=95){log.push('Volatilidad pide revisión: movimiento demasiado acelerado.');log.push('Tendencia revisa: estructura '+(!x.choch&&(up?x.es>=0:x.es<=0)?'intacta.':'en duda.'));log.push('Estrategia cambia: esperar retroceso y confirmación.');return out('ESPERAR','volatilidad extrema')}
+ const rv=valid.find(v=>v.counter);if(rv){log.push('Estrategia detecta doble techo con neckline rota y retesteo: reversión contra la tendencia alcista.');return out('POSIBLE VENTA','reversión por doble techo',rv)}
  const row=M[up||dn?'T':d==='LATERAL'?'R':'L'][V.level];
  log.push('Matriz: '+d+' + volatilidad '+V.level+' → '+row.txt+'.');
  if((up||dn)&&V.regime!==d){log.push('Tendencia revisa: el régimen de Volatilidad es '+V.regime+'.');return out('ESPERAR','Tendencia y Volatilidad no coinciden')}
  if(d==='LATERAL'&&V.regime!=='LATERAL')return out('ESPERAR','Tendencia lateral, pero Volatilidad detecta '+V.regime+'; esperar confirmación');
  if(!up&&!dn&&(V.regime==='ALCISTA'||V.regime==='BAJISTA'))return out('ESPERAR','Volatilidad ve régimen '+V.regime+' y Tendencia lateral');
  if((up||dn)&&x.choch&&x.choch!==(up?'alcista':'bajista'))return out('ESPERAR','CHoCH en contra');
- const fit=valid.filter(v=>row.allow.test(v.name)).sort((a,b)=>(row.prio&&row.prio.test(b.name)?1:0)-(row.prio&&row.prio.test(a.name)?1:0)||b.score-a.score);
+ const fit=valid.filter(v=>v.dt||row.allow.test(v.name)).sort((a,b)=>(row.prio&&row.prio.test(b.name)?1:0)-(row.prio&&row.prio.test(a.name)?1:0)||b.score-a.score);
  if(!fit.length){if(valid.length)log.push('Volatilidad: '+valid[0].name+' no es compatible con este escenario.');return out(row.wait||(comp&&!up&&!dn?'ESPERAR RUPTURA':'ESPERAR'),row.wait?row.txt.toLowerCase():'sin setup compatible')}
  log.push('Estrategia propone '+fit[0].name+' ('+fit[0].score+'/100).');log.push(up||dn?'Tendencia confirma continuidad; Volatilidad confirma condiciones operables.':'Tendencia confirma rango; Volatilidad confirma condiciones operables.');
  return out(up||fit[0].side==='LONG'?'POSIBLE COMPRA':'POSIBLE VENTA','consenso de los tres agentes',fit[0])}
