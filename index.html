@@ -1333,8 +1333,8 @@ function opPanel(){const el=document.getElementById('opTxt');if(!el)return;const
  if(opMsg){el.textContent=opMsg;return}
  if(!opRes){el.textContent='En uso: '+par({adx:SG.cfg.alAdx||SG.cfg.adxMin,alAtr:SG.cfg.alAtr,tp:(SG.cfg.alR||SG.cfg.r)[0]});return}
  const{coin,cur,best,ok}=opRes;el.innerHTML=coin+' · comprobación en 20 días no usados<br>Actual ('+par(cur.p)+'): '+res(cur.b)+(best?'<br>Mejor ('+par(best.p)+'): '+res(best.b):'')+'<br><b>'+(ok?'La nueva supera a la actual.':'No hay una mejora comprobada: deja la actual.')+'</b>'}
-setTimeout(()=>{const c=document.getElementById('jCal');if(!c)return;const sec=c.closest('section')||c.parentElement,d=document.createElement('section');d.className=sec.className;
- d.innerHTML='<h2>Optimizador · Alineación</h2><p id="opTxt" class="fine"></p><button class="btn" id="opGo">Optimizar</button> <button class="btn" id="opUse" hidden>Aplicar</button> <button class="btn" id="opBack">Restaurar original</button>';sec.before(d);
+setTimeout(()=>{const c=document.getElementById('jDay');if(!c)return;const sec=c.closest('section')||c.parentElement,d=document.createElement('section');d.className=sec.className;
+ d.innerHTML='<h2>Optimizador · Alineación</h2><p id="opTxt" class="fine"></p><button class="btn" id="opGo">Optimizar</button> <button class="btn" id="opUse" hidden>Aplicar</button> <button class="btn" id="opBack">Restaurar original</button>';sec.after(d);
  const q=i=>document.getElementById(i);q('opGo').onclick=opRun;
  q('opUse').onclick=()=>{if(!opRes||!opRes.ok)return;opSet(opRes.best.p);localStorage.setItem(OPK,JSON.stringify(opRes.best.p));opRes=null;opPanel()};
  q('opBack').onclick=()=>{opSet(OPB);localStorage.removeItem(OPK);opRes=null;opPanel()};opPanel()},0);
@@ -1359,8 +1359,8 @@ function alPanel(){const b=document.getElementById('alTxt'),t=document.getElemen
  if(alMsg){b.textContent=head+alMsg;return}if(!m){b.textContent=head+'Sin entrenar.';return}
  const r=m.real,pc=(a,n)=>a+' de '+n,k=m.live.filter(x=>x.p>=.5);
  b.textContent=head+`Entrenado con ${m.n} señales simuladas. Examen simulado (R por señal): sin filtro ${m.test.base.toFixed(2)}, con filtro ${m.test.kept.toFixed(2)} (${m.test.k}). Tus operaciones reales, ganadas: sin filtro ${pc(r.w,r.n)}, con filtro ${pc(r.kw,r.k)}. ${m.ok?'Pasó el examen.':'No pasó: solo observa.'} En vivo: sin filtro ${pc(m.live.filter(x=>x.y).length,m.live.length)}, con filtro ${pc(k.filter(x=>x.y).length,k.length)}.`+(m.last?` Última señal: ${m.last.d>0?'compra':'venta'} ${(m.last.p*100).toFixed(0)}%.`:'')}
-setTimeout(()=>{const c=document.getElementById('jCal');if(!c)return;const sec=c.closest('section')||c.parentElement,d=document.createElement('section');d.className=sec.className;
- d.innerHTML='<h2>Aprendizaje · Alineación</h2><p id="alTxt" class="fine"></p><button class="btn" id="alGo">Entrenar</button> <button class="btn" id="alTog">Filtro: observando</button> <button class="btn" id="alDel">Reiniciar</button>';sec.before(d);
+setTimeout(()=>{const c=document.getElementById('jDay');if(!c)return;const sec=c.closest('section')||c.parentElement,d=document.createElement('section');d.className=sec.className;
+ d.innerHTML='<h2>Aprendizaje · Alineación</h2><p id="alTxt" class="fine"></p><button class="btn" id="alGo">Entrenar</button> <button class="btn" id="alTog">Filtro: observando</button> <button class="btn" id="alDel">Reiniciar</button>';sec.after(d);
  document.getElementById('alGo').onclick=alLearn;document.getElementById('alTog').onclick=()=>{const m=AL[alKey()];if(m&&m.ok){m.on=!m.on;alSave();alPanel()}};document.getElementById('alDel').onclick=()=>{delete AL[alKey()];alMsg='';alSave();alPanel()};
  alPanel();setInterval(()=>{alCheck();alPanel()},5000)},0);
 function sgAlign0(){const C=state.candles,N=C.length,F=SG.cfg;if(N<20||SG.coin!==state.coin){SG.al=null;return}if(!F.alOn){SG.al=null;return}
@@ -1533,7 +1533,7 @@ for(const x of S.sh){if(x.r!=null||x.coin!==state.coin||!C.length||C[0].t>x.t)co
 for(const c of C){if(c.t<x.t)continue;if(d>0?c.l<=x.s:c.h>=x.s){x.r=-1}else if(d>0?c.h>=x.tp:c.l<=x.tp){x.r=Math.abs(x.tp-x.e)/Math.abs(x.e-x.s)}if(x.r!=null){ch=true;break}}}
 if(ch)save()}
 function panel(){const j=document.getElementById('jBreak');if(!j||document.getElementById('viewJournal').hidden)return;
-let b=document.getElementById('agBox');if(!b){b=document.createElement('section');b.id='agBox';b.className='panel';j.closest('section').after(b);
+let b=document.getElementById('agBox');if(!b){b=document.createElement('section');b.id='agBox';b.className='panel';document.getElementById('jDay').closest('section').after(b);
 b.onclick=e=>{if(e.target.id==='agOn'){S.on=!S.on;save();b.dataset.h='';panel()}}}
 const{D,L,rules}=learn(),row=g=>`<tr><td>${g.k}</td><td class="jg">${g.w}</td><td class="jr">${g.n-g.w}</td><td>${Math.round(g.w/g.n*100)}%</td><td class="${g.r>0?'jg':'jr'}">${(g.r/g.n).toFixed(2)}R</td></tr>`;
 const sh=S.sh.filter(x=>x.r!=null),sw=sh.filter(x=>x.r>0).length;
