@@ -1304,6 +1304,40 @@ function alSim(M,htf,until){const F=SG.cfg,c5=M['5m'],A=d5Ema(c5,F.e[0]),B=d5Ema
    const risk=sgAtr15(t,IV['5m'])*F.alAtr;if(!(risk>0))continue;const px=c5[i].c,sl=px-d*risk,tp=px+d*F.r[0]*risk;
    for(let j=i+1;j<c5.length;j++){const c=c5[j],lo=d>0?c.l<=sl:c.h>=sl,hi=d>0?c.h>=tp:c.l<=tp;if(lo||hi){const f=alF(c5.slice(i-199,i+1),d,htf);if(f&&c.t<until)S.push({f,y:lo?0:1});busy=c.t+(lo?F.cdMin*6e4:IV['5m']);break}}}
  }finally{SG.m=old;SG.mv=mv}return S}
+/* ===== Optimizador de la señal de alineación: elige con 40 días, comprueba en los 20 siguientes, tú decides ===== */
+const OPK='mll-html-opt',OPB={alAtr:SG.cfg.alAtr,adx:SG.cfg.adxMin,tp:SG.cfg.r[0]};
+function opSet(p){SG.cfg.alAtr=p.alAtr;SG.cfg.alAdx=p.adx;SG.cfg.alR=p.tp===OPB.tp?null:[p.tp,Math.max(SG.cfg.r[1],p.tp+1)]}
+try{const p=JSON.parse(localStorage.getItem(OPK));if(p)opSet(p)}catch{}
+/* C = datos precalculados; devuelve las operaciones simuladas con su R neta (comisión ida y vuelta 0.08%) */
+function opSim(C,p){const c5=C.c5,old=SG.m,mn=SG.cfg.adxMin,out=[];SG.m=C.m;SG.cfg.adxMin=p.adx;
+ try{let i15=0,ih=0,busy=0;for(let i=200;i<c5.length;i++){const t=c5[i].t,end=t+IV['5m'];
+  while(i15<C.s15.length&&C.k15[i15].t+IV['15m']<=end)i15++;while(ih<C.sh.length&&C.kh[ih].t+IV[C.htf]<=end)ih++;
+  if(end<busy||!i15||!ih)continue;const d=C.A[i]>C.B[i]?1:-1;if(C.s15[i15-1]!==d||C.sh[ih-1]!==d||!sgAdxOk(t,IV['5m']))continue;
+  const px=c5[i].c,risk=Math.min(sgAtr15(t,IV['5m'])*p.alAtr,sgMaxRisk());if(!(risk>0))continue;const sl=px-d*risk,tp=px+d*p.tp*risk;
+  for(let j=i+1;j<c5.length;j++){const c=c5[j],lo=d>0?c.l<=sl:c.h>=sl,hi=d>0?c.h>=tp:c.l<=tp;if(lo||hi){out.push({t,R:(lo?-1:p.tp)-px*.0008/risk});busy=c.t+(lo?SG.cfg.cdMin*6e4:IV['5m']);i=Math.max(i,j-1);break}}}
+ }finally{SG.m=old;SG.cfg.adxMin=mn}return out}
+const opSt=L=>({n:L.length,w:L.filter(x=>x.R>0).length,R:L.reduce((a,x)=>a+x.R,0)/(L.length||1)});
+let opBusy=false,opMsg='',opRes=null;
+async function opRun(){if(opBusy)return;opBusy=true;opRes=null;const coin=state.coin,htf=SG.cfg.htf;
+ try{opMsg='Descargando 60 días de velas…';opPanel();const now=Date.now(),from=now-60*864e5,cut=now-20*864e5,K={};
+  for(const iv of['5m','15m',htf])K[iv]=await alHist(coin,iv,iv==='5m'?from:from-8*864e5);
+  const E=d5Ema(K[htf],SG.cfg.e[2]),C={c5:K['5m'],k15:K['15m'],kh:K[htf],htf,A:d5Ema(K['5m'],SG.cfg.e[0]),B:d5Ema(K['5m'],SG.cfg.e[1]),s15:sgStruct(K['15m']),sh:K[htf].map((k,i)=>k.c>E[i]?1:-1),m:{'15m':{ms:IV['15m'],k:K['15m']}}};
+  const run=p=>{const L=opSim(C,p);return{p,a:opSt(L.filter(x=>x.t<cut)),b:opSt(L.filter(x=>x.t>=cut))}},all=[];
+  const now_={alAtr:SG.cfg.alAtr,adx:SG.cfg.alAdx||SG.cfg.adxMin,tp:(SG.cfg.alR||SG.cfg.r)[0]};
+  for(const adx of[18,22,25,30]){for(const alAtr of[1,1.25,1.5,2])for(const tp of[1,1.5,2])all.push(run({alAtr,adx,tp}));opMsg='Probando combinaciones… '+all.length+' de 48';opPanel();await new Promise(r=>setTimeout(r,30))}
+  const cur=run(now_),best=all.filter(x=>x.a.n>=40).sort((x,y)=>y.a.R-x.a.R)[0];
+  opRes={coin,cur,best,ok:!!best&&best.b.n>=20&&best.b.R>0&&best.b.R>cur.b.R+.05};opMsg=''}
+ catch(e){opMsg='No se pudo: '+e.message}opBusy=false;opPanel()}
+function opPanel(){const el=document.getElementById('opTxt');if(!el)return;const b=document.getElementById('opUse');b.hidden=!(opRes&&opRes.ok);
+ const par=p=>'ADX ≥ '+p.adx+' · stop '+p.alAtr+' ATR · TP '+p.tp+'R',res=s=>s.n+' ops, '+Math.round(100*s.w/(s.n||1))+'% acierto, '+s.R.toFixed(2)+'R por op';
+ if(opMsg){el.textContent=opMsg;return}
+ if(!opRes){el.textContent='En uso: '+par({adx:SG.cfg.alAdx||SG.cfg.adxMin,alAtr:SG.cfg.alAtr,tp:(SG.cfg.alR||SG.cfg.r)[0]});return}
+ const{coin,cur,best,ok}=opRes;el.innerHTML=coin+' · comprobación en 20 días no usados<br>Actual ('+par(cur.p)+'): '+res(cur.b)+(best?'<br>Mejor ('+par(best.p)+'): '+res(best.b):'')+'<br><b>'+(ok?'La nueva supera a la actual.':'No hay una mejora comprobada: deja la actual.')+'</b>'}
+setTimeout(()=>{const c=document.getElementById('jCal');if(!c)return;const sec=c.closest('section')||c.parentElement,d=document.createElement('section');d.className=sec.className;
+ d.innerHTML='<h2>Optimizador · Alineación</h2><p id="opTxt" class="fine"></p><button class="btn" id="opGo">Optimizar</button> <button class="btn" id="opUse" hidden>Aplicar</button> <button class="btn" id="opBack">Restaurar original</button>';sec.before(d);
+ const q=i=>document.getElementById(i);q('opGo').onclick=opRun;
+ q('opUse').onclick=()=>{if(!opRes||!opRes.ok)return;opSet(opRes.best.p);localStorage.setItem(OPK,JSON.stringify(opRes.best.p));opRes=null;opPanel()};
+ q('opBack').onclick=()=>{opSet(OPB);localStorage.removeItem(OPK);opRes=null;opPanel()};opPanel()},0);
 async function alLearn(){if(alBusy||!window.mllAI)return;alBusy=true;const coin=state.coin,htf=SG.cfg.htf;alMsg='Aprendiendo con velas pasadas…';alPanel();
  try{const now=Date.now(),from=now-60*864e5,M={};for(const iv of['5m','15m',htf])M[iv]=await alHist(coin,iv,iv==='5m'?from:from-8*864e5);
   const real=alReal(coin,htf),t0=Math.min(now,...real.map(x=>x.t)),S=alSim(M,htf,t0);
@@ -1335,7 +1369,7 @@ const ms=IV[state.interval],t=C[N-1].t,a=sgTr('5m',t,ms),b=sgTr('15m',t,ms),c=sg
 if(!d){SG.al=null;SG.alStop=0;localStorage.removeItem('mll-html-sgal');return}
 if(SG.al&&SG.al.d!==d)SG.al=null;if(SG.alStop&&SG.alStop!==d)SG.alStop=0;
 const px=state.price||C[N-1].c;
-if(!SG.al){if(SG.alStop===d)return;const at15=sgAtr15(t,ms);if(!(at15>0))return;if(!sgAdxOk(t,ms))return;if(sgPaused())return;let risk=at15*F.alAtr;if(RR&&RR.coin===state.coin&&RR.iv===state.interval&&RR.inv){const dist=d>0?px-RR.inv:RR.inv-px;if(dist>=at15&&dist<=2.5*at15)risk=dist+.1*at15}if(!(risk>0))return;risk=Math.min(risk,sgMaxRisk());if(alGate(d,px,risk))return;if(window.mllAg&&mllAg.veto({d,e:px,sl:px-d*risk,tp:F.r.map(r=>px+d*risk*r),ty:'alineación'}))return;SG.al={d,e:px,risk,sl:px-d*risk,tp:F.r.map(r=>px+d*risk*r),t,st:'vigente'};const mk=state.coin+'|'+d;if(window.mllJ){localStorage.setItem('mll-html-sgal',mk);const okAdd=mllJ.add({coin:state.coin,side:d>0?'LONG':'SHORT',e:px,s:SG.al.sl,tp1:SG.al.tp[0],tp2:SG.al.tp[1],n:'Auto · alineación 5m·15m·'+F.htf});if(okAdd&&tgOn())sgTgSend(sgTgMsg(SG.al,state.coin))}}
+if(!SG.al){if(SG.alStop===d)return;const at15=sgAtr15(t,ms);if(!(at15>0))return;{const v=sgAdxAt(t,ms);if(F.adxOn&&v!=null&&v<(F.alAdx||F.adxMin))return}if(sgPaused())return;let risk=at15*F.alAtr;if(RR&&RR.coin===state.coin&&RR.iv===state.interval&&RR.inv){const dist=d>0?px-RR.inv:RR.inv-px;if(dist>=at15&&dist<=2.5*at15)risk=dist+.1*at15}if(!(risk>0))return;risk=Math.min(risk,sgMaxRisk());if(alGate(d,px,risk))return;if(window.mllAg&&mllAg.veto({d,e:px,sl:px-d*risk,tp:(F.alR||F.r).map(r=>px+d*risk*r),ty:'alineación'}))return;SG.al={d,e:px,risk,sl:px-d*risk,tp:(F.alR||F.r).map(r=>px+d*risk*r),t,st:'vigente'};const mk=state.coin+'|'+d;if(window.mllJ){localStorage.setItem('mll-html-sgal',mk);const okAdd=mllJ.add({coin:state.coin,side:d>0?'LONG':'SHORT',e:px,s:SG.al.sl,tp1:SG.al.tp[0],tp2:SG.al.tp[1],n:'Auto · alineación 5m·15m·'+F.htf});if(okAdd&&tgOn())sgTgSend(sgTgMsg(SG.al,state.coin))}}
 const p=SG.al;if(p.st==='vigente'){if(d>0?px<=p.sl:px>=p.sl){p.st='stop';SG.alStop=d}else if(d>0?px>=p.tp[0]:px<=p.tp[0]){p.st='tp';SG.alStop=d}}}
 function sgLive0(s){if(!s)return null;const C=state.candles,N=C.length,F=SG.cfg,age=N-1-s.i;let st='vigente';
 for(let j=s.i+1;j<N;j++){const c=C[j],sl=s.d>0?c.l<=s.sl:c.h>=s.sl,tp=s.d>0?c.h>=s.tp[0]:c.l<=s.tp[0];if(sl){st='stop';break}if(tp){st='tp';break}if(s.rgx&&(s.d>0?c.c<s.rg.sup:c.c>s.rg.res)){st='ruptura';break}}
