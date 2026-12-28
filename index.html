@@ -1943,7 +1943,9 @@ function paint(){
   if(!p.classList.contains(c)){p.classList.remove('ag-rojo','ag-amarillo','ag-verde');p.classList.add(c)}};
  set(/Orchestrator/,eOk&&ok(T,6e4)&&ok(A,9e4),sig);
  set(/Agente de tendencia/i,ok(T,6e4),ok(T,6e4)&&T.dir!=='LATERAL');
- set(/Squeeze/,sqOk,sqOk&&[q.S,q.L].some(o=>o.stage==='EN MARCHA'||o.stage==='IMPULSO'));
+ /* Squeeze: amarillo = sin reacción · rojo = squeeze de longs · verde = squeeze de shorts */
+ const sqHit=sqOk?[['L',q.L],['S',q.S]].filter(x=>x[1].stage==='EN MARCHA'||x[1].stage==='IMPULSO').sort((x,y)=>y[1].total-x[1].total)[0]:null,sqSide=sqHit?sqHit[0]:'';
+ set(/Squeeze/,sqSide!=='L',sqSide==='S');
  set(/Volatilidad/,ok(A,9e4),ok(A,9e4)&&(A.regime==='ALCISTA'||A.regime==='BAJISTA')&&A.pa<95);
  set(/Agente de Estrategia/,eOk,sig);
  const r=document.getElementById('riskBox');
