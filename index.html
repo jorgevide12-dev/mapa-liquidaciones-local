@@ -1606,7 +1606,7 @@ function evaluate(c5,c15,c30,short){
  const P_=short?CFG.bajista:CFG.alcista;
  if(short){c5=flip(c5);c15=flip(c15);c30=flip(c30)}
  const i=c5.length-1,k=c5[i],p=c5[i-1],a=atr(c5),E20=ema(c5,20),E50=ema(c5,50),e20=E20[i],e50=E50[i],R=rsi(c5),vm=avg(c5.slice(i-20,i).map(x=>x.v))||1,rv=k.v/vm,green=k.c>k.o,body=Math.abs(k.c-k.o)/(k.h-k.l||1),V=vol(c5);
- const htf=C=>{const x=ema(C,20),y=ema(C,50),n=C.length-1,at=atr(C);return{up:x[n]>y[n]&&C[n].c>=y[n],pull:C.slice(-6).some((c,j)=>c.l<=x[n-5+j]+.2*at)}};
+ const htf=C=>{const x=ema(C,20),y=ema(C,50),n=C.length-1,at=atr(C);return{p20:C[n].c>=x[n],up:x[n]>y[n]&&C[n].c>=y[n],pull:C.slice(-6).some((c,j)=>c.l<=x[n-5+j]+.2*at)}};
  const h15=htf(c15),h30=htf(c30),mtf=h15.up&&h30.up;
  const make=(name,checks,sl,bonus)=>{const miss=checks.filter(c=>!c[1]).map(c=>c[0]);const risk=k.c-sl;
   if(!miss.length){if(!(risk>=P_.stopMin*a&&risk>=Math.abs(k.c)*P_.stopMinPct))miss.push('stop demasiado corto');else if(risk>P_.stopMax*a)miss.push('stop demasiado lejos')}
@@ -1622,7 +1622,7 @@ function evaluate(c5,c15,c30,short){
  const s1=make('Pullback en tendencia',[['30m sin tendencia alcista',h30.up],['15m sin tendencia alcista',h15.up],['sin retroceso en 30m/15m',h15.pull||h30.pull],['5m: EMA 20 bajo EMA 50',e20>e50],['5m: sin retroceso a EMA 20',c5.slice(-4).some((c,j)=>c.l<=E20[i-3+j]+.1*a)],['RSI bajo 50',R>50],['sin recuperar estructura',green&&k.c>e20&&k.c>p.h]],Math.min(lo(c5.slice(-6)),e50)-.2*a);
  /* Pullback bajista: EMA 9<21<50, máximos y mínimos decrecientes, retroceso a EMA 21 y rechazo (en espejo) */
  let s1b=null;if(short){const E9=ema(c5,9),E21=ema(c5,21),A1=c5.slice(-24,-12),A2=c5.slice(-12),pin=Math.min(k.o,k.c)-k.l>=2*Math.abs(k.c-k.o);
-  s1b=make('Pullback bajista',[['30m sin tendencia bajista',h30.up],['15m sin tendencia bajista',h15.up],['EMA 9 no está bajo EMA 21',E9[i]>E21[i]],['EMA 21 no está bajo EMA 50',E21[i]>e50],['sin máximos y mínimos decrecientes',hi(A2)>hi(A1)&&lo(A2)>lo(A1)],['sin retroceso a EMA 21',c5.slice(-5).some((c,j)=>c.l<=E21[i-4+j]+.1*a)],['sin rechazo y confirmación',green&&k.c>E9[i]&&(k.c>p.h||pin)]],Math.min(lo(c5.slice(-6)),E21[i])-.2*a)}
+  s1b=make('Pullback bajista',[['30m: precio no está bajo EMA 20',h30.p20],['15m sin tendencia bajista',h15.up],['EMA 9 no está bajo EMA 21',E9[i]>E21[i]],['EMA 21 no está bajo EMA 50',E21[i]>e50],['sin máximos y mínimos decrecientes',hi(A2)>hi(A1)&&lo(A2)>lo(A1)],['sin retroceso a EMA 21',c5.slice(-5).some((c,j)=>c.l<=E21[i-4+j]+.1*a)],['sin rechazo y confirmación',green&&k.c>E9[i]&&(k.c>p.h||pin)]],Math.min(lo(c5.slice(-6)),E21[i])-.2*a)}
  /* 2 · Breakout por Squeeze */
  const res=hi(c5.slice(i-20,i));
  const s2=make('Breakout por Squeeze',[['sin compresión previa',V.squeeze],['sin expansión',V.grow],[short?'sin cierre bajo soporte':'sin cierre sobre resistencia',green&&k.c>res],...(short?[['ruptura bajista sin confirmar',V.state==='RUPTURA ALCISTA']]:[]),['volumen no creciente',rv>=1.3&&k.v>p.v]],Math.min(k.l,res)-.3*a,5);
@@ -1635,7 +1635,7 @@ function evaluate(c5,c15,c30,short){
  const s4=make('Continuación en Retest',[['sin ruptura previa',j>=0],['sin retest del nivel',touch>=0],['el nivel no aguantó',held],['sin rechazo y continuación',green&&k.c>RS&&(k.c>p.h||(!short&&wick>=Math.abs(k.c-k.o)))]],(touch>=0?lo(after.slice(touch)):k.l)-.2*a,V.grow?5:0);
  /* Matriz de selección: condición del mercado → estrategia preferida */
  s1.cond=mtf&&(h15.pull||h30.pull);s2.cond=V.squeeze&&k.c>res;s3.cond=low3<L&&k.c>L;s4.cond=j>=0&&touch>=0&&held;
- const P=short?s1b:s1;P.cond=s1.cond;const list=[P,s2,s3,s4];
+ const P=short?s1b:s1;P.cond=short?h15.up&&h30.p20&&(h15.pull||h30.pull):s1.cond;const list=[P,s2,s3,s4];
  (short?['Tendencia bajista + retroceso','Squeeze + ruptura bajista','Barrido de máximos + recuperación','Ruptura de soporte + retest']:['Tendencia alcista + retroceso','Squeeze + ruptura alcista','Barrido de mínimos + recuperación','Ruptura previa + retest']).forEach((w,n)=>{const x=list[n];x.when=w;x.rank=n?2:0});
  if(short){[null,'Breakout bajista','Barrido bajista','Retest bajista'].forEach((nm,n)=>{if(nm)list[n].name=nm});
   const W={'sin barrido de un mínimo':'sin barrido de un máximo','sin confirmación compradora':'sin confirmación vendedora'};
@@ -1759,7 +1759,7 @@ const q=i=>document.getElementById(i),f=v=>v==null?'—':money(v,v<100?4:1);
 async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;const coin=state.coin;
  try{const load=async(iv,n)=>(await get(`https://fapi.binance.com/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=${n}`)).map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],tb:+x[9]}));
   const[a,b,c]=await Promise.all([load('5m',500),load('15m',200),load('30m',200)]);if(coin!==state.coin)return;
-  const c5=a.slice(0,-1),T=mllBus.get().trend,fresh=T&&T.coin===coin&&Date.now()-T.time<6e4,dir=fresh?T.dir:null,short=dir==='BAJISTA',side=short?'SHORT':'LONG';
+  const c5=a.slice(0,-1),T=mllBus.get().trend,fresh=T&&T.coin===coin&&Date.now()-T.time<6e4,dir0=fresh?T.dir:null,t15=fresh&&T.timeframes?T.timeframes[2].state:null,prov=dir0==='LATERAL'&&(t15==='ALCISTA'||t15==='BAJISTA')&&!(ES.evaluateRange(c5).range||{}).valid,dir=prov?t15:dir0,short=dir==='BAJISTA',side=short?'SHORT':'LONG';
   /* los tres especialistas analizan siempre; el coordinador elige cuál opera según el régimen */
   const h15=b.slice(0,-1),h30=c.slice(0,-1),E={alcista:ES.evaluate(c5,h15,h30,false),bajista:ES.evaluate(c5,h15,h30,true),rango:ES.evaluateRange(c5)};
   const activo={ALCISTA:'alcista',BAJISTA:'bajista',LATERAL:'rango'}[dir]||null,R={...E[short?'bajista':'alcista']};
@@ -1777,7 +1777,7 @@ async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;co
     sup=Math.min(...w.map(x=>x.l)),res=Math.max(...w.map(x=>x.h)),
     sd=dir==='ALCISTA'?'LONG':dir==='BAJISTA'?'SHORT':k.l<=sup+A?'LONG':k.h>=res-A?'SHORT':'',
     giro=sd==='LONG'?k.c>k.o&&k.c>p.c:sd==='SHORT'&&k.c<k.o&&k.c<p.c;
-   if(giro&&(k.t===window.mllDirT||!(k.t-window.mllDirT<18e5))){window.mllDirT=k.t;const r=1.5*A,m=sd==='LONG'?1:-1;
+   if(giro&&!(dir==='LATERAL'&&t15===(sd==='LONG'?'BAJISTA':'ALCISTA'))&&(k.t===window.mllDirT||!(k.t-window.mllDirT<18e5))){window.mllDirT=k.t;const r=1.5*A,m=sd==='LONG'?1:-1;
     R.list=[...R.list,{name:(dir==='LATERAL'?'Rango':'Tendencia')+' · entrada directa '+sd,when:'Tendencia y Volatilidad coinciden en '+dir,ok:true,cond:true,rank:1,dt:true,side:sd,score:80,parts:[25,20,15,10,10],entry:k.c,sl:k.c-m*r,tp:k.c+m*r,brk:null,t:k.t}]}}
 
   if(dir==='ALCISTA'||short)R.list.forEach(x=>{if(x.ok&&!x.dt){const B=ES.CFG[activo].bonusTendencia;x.parts[0]+=B;x.score+=B}});
@@ -1789,14 +1789,17 @@ async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;co
   if(s)logJ(s);
   if(s){const out=ES.follow(s,a,!s.counter&&dir===(s.side==='SHORT'?'ALCISTA':'BAJISTA'));
    if(out){if(window.mllJ){const d=s.side==='SHORT'?-1:1,px=out.result==='TP'?s.tp:out.result==='SL'?s.sl:s.entry+d*out.r*Math.abs(s.entry-s.sl);mllJ.close('agai|'+s.id,px,out.result==='INVALIDADA'?'invalidada: '+out.why:'cerrada en '+out.result)}mllBus.sendFeedback({id:s.id,coin,tf:'5m',time:Date.now(),strat:s.strat,score:s.score,...out});note='Última: '+s.strat+' → '+(out.result==='INVALIDADA'?'INVALIDADA ('+out.why+')':'alcanzó '+out.result);toast(coin+' · '+note,8000);open[lk]={t:s.t,entry:s.entry,side:s.side||'LONG'};delete open[coin];save();s=null}}
-  const Q=n=>n>=85?'alta calidad':n>=75?'válida':'no operar',up=dir==='ALCISTA'||short||lat,valid=R.list.filter(x=>x.ok&&x.score>=ES.CFG[activo].minScore&&!(coin==='BTC'&&Math.abs(x.entry-x.sl)>ES.CFG[activo].maxPts)).filter(x=>x.cond).sort((x,y)=>y.score-x.score||y.rank-x.rank);
+  const Q=n=>n>=85?'alta calidad':n>=75?'válida':'no operar',up=dir==='ALCISTA'||short||lat,valid=R.list.filter(x=>x.ok&&x.score>=(prov?80:ES.CFG[activo].minScore)&&!(coin==='BTC'&&Math.abs(x.entry-x.sl)>ES.CFG[activo].maxPts)).filter(x=>x.cond).sort((x,y)=>y.score-x.score||y.rank-x.rank);
   let best=null;
-  let O=mllOrq.decide(coin,fresh?T:null,mllBus.get().avol,up?valid:[]);best=O.ok?O.best:null;
+  let O=mllOrq.decide(coin,fresh?(prov?{...T,dir,prov}:T):null,mllBus.get().avol,up?valid:[]);best=O.ok?O.best:null;
   /* misma oportunidad: menos de 1 h desde la última señal y entrada a menos de 1.5 ATR */
   const A=c5.slice(-14).reduce((t,k)=>t+k.h-k.l,0)/14,same=x=>{const l=s||open[lk];return!!l&&(l.side||'LONG')===(x.side||side)&&x.t-l.t<36e5&&Math.abs(x.entry-l.entry)<=1.5*A};
   if(!s&&best&&!same(best)&&window.mllRisk){const v=mllRisk.check({coin,e:best.entry,s:best.sl,n:'Agente AI'});if(!v.ok){O={decision:'ESPERAR',why:'Riesgo: '+v.why,ok:false,best:null,log:[...O.log,'Riesgo veta: '+v.why+'.']};best=null}}
   if(!s&&best&&!same(best)){const id=coin+'-'+best.t;if(!mllBus.history().some(h=>h.id===id)){s=open[coin]={id,side:best.side||side,strat:best.name,score:best.score,entry:best.entry,sl:best.sl,tp:best.tp,t:best.t,brk:best.brk,counter:best.counter};open[lk]={t:best.t,entry:best.entry,side:s.side};logJ(s);save();toast(`${coin} · ${s.side} · ${s.strat} · Entrada ${f(s.entry)} · SL ${f(s.sl)} · TP ${f(s.tp)}`,10000)}}
   q('esDec').textContent=s?(s.side||'LONG')+' · '+s.strat+' ('+s.score+'/100)':!fresh?'Esperando Agente de Tendencia':!up?'Sin operación: tendencia '+T.dir:lat&&R.range&&!R.range.valid?'RANGE: estructura lateral no confirmada':best&&same(best)?'En espera: misma oportunidad ya operada':lat&&!valid.length?'WAIT · '+(R.list.find(x=>x.brkn)||[...R.list].sort((x,y)=>y.score-x.score)[0]).steps[7][1]:up&&R.list.some(x=>x.ok&&!x.conf&&x.score<75)?'No operar: calidad menor a 75':'En espera: ninguna estrategia válida';
+  {let el=q('esStruct');if(!el){el=document.createElement('div');el.id='esStruct';el.className='sub';q('esDec').after(el)}
+   const w=c5.slice(-48),pv=(key,sg)=>{for(let i=c5.length-3;i>1;i--)if([-2,-1,1,2].every(d=>sg*c5[i][key]>=sg*c5[i+d][key]))return f(c5[i][key]);return'—'},near=[...R.list].filter(x=>!x.ok&&x.why).sort((x,y)=>(y.done||0)-(x.done||0))[0];
+   el.textContent='Soporte '+f(Math.min(...w.map(k=>k.l)))+' · Resistencia '+f(Math.max(...w.map(k=>k.h)))+' · Último máximo '+pv('h',1)+' · Último mínimo '+pv('l',-1)+(near?' · Falta ('+near.name+'): '+near.why:'')+(prov?' · Dirección provisional por 15m: '+dir:'')}
   q('esELbl').textContent='Entrada '+(s?s.side||'LONG':up?side:'');if(!s&&up&&!best&&valid.length)q('esDec').textContent='Orquestador: '+O.decision+' · '+O.why;
   mllOrq.paint(coin,O,T,mllBus.get().avol,s);
   q('esE').textContent=f(s&&s.entry);q('esSL').textContent=f(s&&s.sl);q('esTP').textContent=f(s&&s.tp);
@@ -1831,21 +1834,21 @@ function read(C,flex){const n=C.length-1,TR=C.map((k,i)=>i?Math.max(k.h-k.l,Math
  const hh=H.length>1?(H[H.length-1]>H[H.length-2]?'HH':'LH'):'—',hl=L.length>1?(L[L.length-1]>L[L.length-2]?'HL':'LL'):'—',st=hh==='HH'&&hl==='HL'?1:hh==='LH'&&hl==='LL'?-1:0;
  const pa=pct(AP,100),pb=pct(BW,100),ph=pct(AP,500),grow=BW[BW.length-1]>BW[BW.length-4],score=(pa+pb)/2,level=score<30?'calmado':score>70?'volátil':'normal';
  const flat=Math.abs(sn)<.25,strong=adx>=20,lat=[!strong,chop>=55,flat,st===0].filter(Boolean).length;
- const dir=st===1&&!flat&&slope>0&&strong&&dip>dim?'ALCISTA':st===-1&&!flat&&slope<0&&strong&&dim>dip?'BAJISTA':lat>=3?'LATERAL':flex&&strong&&!flat&&slope<0&&dim>dip&&st!==1?'BAJISTA':flex&&strong&&!flat&&slope>0&&dip>dim&&st!==-1?'ALCISTA':'TRANSICIÓN';
+ const dir=st===1&&!flat&&slope>0&&strong&&dip>dim?'ALCISTA':st===-1&&!flat&&slope<0&&strong&&dim>dip?'BAJISTA':lat>=3&&!(!flat&&((C[n].c<E[n]&&dim>dip&&slope<0)||(C[n].c>E[n]&&dip>dim&&slope>0)))?'LATERAL':flex&&strong&&!flat&&slope<0&&dim>dip&&st!==1?'BAJISTA':flex&&strong&&!flat&&slope>0&&dip>dim&&st!==-1?'ALCISTA':'TRANSICIÓN';
  let age=0;while(age<n&&(C[n-age].c>E[n-age])===(C[n].c>E[n]))age++;
  return{age,atrp:AP[AP.length-1],pa,ph,bw:BW[BW.length-1],pb,grow,adx,dip,dim,chop,slope,hh,hl,st,level,score,dir}}
 const name=(d,l,s)=>d==='TRANSICIÓN'?'TRANSICIÓN DE RÉGIMEN':d==='LATERAL'?'LATERAL '+(l==='volátil'||(l==='normal'&&s>=50)?'VOLÁTIL':'CALMADO'):d+' '+l.toUpperCase();
 /* régimen: dirección de 1h, confirmada por 15m, volatilidad de 5m */
 function regime(h,m,f){const contra={ALCISTA:'BAJISTA',BAJISTA:'ALCISTA'}[h.dir];
- let d=h.dir;if(contra&&(m.dir===contra||m.st===(d==='ALCISTA'?-1:1)))d='TRANSICIÓN';if(d==='LATERAL'&&(m.dir==='ALCISTA'||m.dir==='BAJISTA'))d='TRANSICIÓN';
+ let d=h.dir;if(contra&&(m.dir===contra||m.st===(d==='ALCISTA'?-1:1)))d='TRANSICIÓN';if(d==='LATERAL'&&(m.dir==='ALCISTA'||m.dir==='BAJISTA'))d=m.dir===f.dir?m.dir:'TRANSICIÓN';
  const op=d==='TRANSICIÓN'?'Esperar: las temporalidades no confirman un régimen.':f.pa>=95?'Volatilidad extrema en 5m: evitar entradas tardías.':d==='LATERAL'?(f.level==='volátil'?'Rango con movimientos amplios: riesgo de falsas rupturas.':'Rango tranquilo: esperar ruptura.'):f.dir===(d==='ALCISTA'?'BAJISTA':'ALCISTA')?'5m va en contra: esperar a que termine el retroceso.':'Volatilidad compatible con continuación '+(d==='ALCISTA'?'alcista':'bajista')+'.';
- return{name:name(d,f.level,f.score),dir:d,op}}
+ return{name:name(d,f.level,f.score),dir:d,op:h.dir==='LATERAL'&&(d==='ALCISTA'||d==='BAJISTA')?'Intradía (1h lateral). '+op:op}}
 return{read,regime,name}})();
 (function(){
 const q=i=>document.getElementById(i),V=()=>location.hash==='#agentes';let busy=false;
 const col=t=>/^ALCISTA/.test(t)?'var(--green)':/^BAJISTA/.test(t)?'var(--red)':'var(--gold)';
 async function run(){if(busy||document.hidden)return;busy=true;const coin=state.coin;
- try{const R=await Promise.all(['1h','15m','5m','30m'].map(async iv=>(C=>AVOL.read(C,iv==='1h'))((await get(`https://fapi.binance.com/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=600`)).slice(0,-1).map(x=>({h:+x[2],l:+x[3],c:+x[4]})))));
+ try{const R=await Promise.all(['1h','15m','5m','30m'].map(async iv=>(C=>AVOL.read(C,iv!=='5m'))((await get(`https://fapi.binance.com/fapi/v1/klines?symbol=${bs(coin)}&interval=${iv}&limit=600`)).slice(0,-1).map(x=>({h:+x[2],l:+x[3],c:+x[4]})))));
   if(coin!==state.coin)return;const g=AVOL.regime(...R.slice(0,3)),ord=[0,3,1,2];
   mllBus.publish('avol',{coin,time:Date.now(),dirs:[R[3],R[1],R[2]].map(x=>x.dir),regime:g.dir,level:R[2].level,pa:R[2].pa,pb:R[2].pb,grow:R[2].grow,adx:R[2].adx,chop:R[2].chop,age:'tendencia '+(R[1].age<15?'joven':R[1].age<50?'en desarrollo':'madura')});
   q('avName').textContent=g.name;q('avName').style.color=col(g.name);q('avOp').textContent=g.op;
@@ -1871,7 +1874,7 @@ function decide(coin,T,V,valid){const log=[],out=(decision,why,best)=>{log.push(
  const rv=valid.find(v=>v.counter);if(rv){log.push('Estrategia detecta doble techo con neckline rota y retesteo: reversión contra la tendencia alcista.');return out('POSIBLE VENTA','reversión por doble techo',rv)}
  const row=M[up||dn?'T':d==='LATERAL'?'R':'L'][V.level];
  log.push('Matriz: '+d+' + volatilidad '+V.level+' → '+row.txt+'.');
- if((up||dn)&&V.regime!==d){log.push('Tendencia revisa: el régimen de Volatilidad es '+V.regime+'.');return out('ESPERAR','Tendencia y Volatilidad no coinciden')}
+ if((up||dn)&&V.regime!==d&&!(T.prov&&V.regime!==(up?'BAJISTA':'ALCISTA'))){log.push('Tendencia revisa: el régimen de Volatilidad es '+V.regime+'.');return out('ESPERAR','Tendencia y Volatilidad no coinciden')}
  if(d==='LATERAL'&&V.regime!=='LATERAL')return out('ESPERAR','Tendencia lateral, pero Volatilidad detecta '+V.regime+'; esperar confirmación');
  if(!up&&!dn&&(V.regime==='ALCISTA'||V.regime==='BAJISTA'))return out('ESPERAR','Volatilidad ve régimen '+V.regime+' y Tendencia lateral');
  const fit=valid.slice().sort((a,b)=>(row.prio&&row.prio.test(b.name)?1:0)-(row.prio&&row.prio.test(a.name)?1:0)||b.score-a.score);
@@ -1935,18 +1938,18 @@ function classify(raw){
  const strength=adx>=25?'fuerte':adx>=18?'moderada':'débil';
  return {state,adx,slope,spread,price,strength,alignedUp,alignedDown,structureUp,structureDown,atrPct};
 }
-const V=document.getElementById('viewAgents'),q=i=>document.getElementById(i),NM={bull:'ALCISTA',bear:'BAJISTA',side:'LATERAL'},CL={bull:'var(--green)',bear:'var(--red)',side:'var(--gold)'},TF=[['1h','1 hora · dirección',.4],['30m','30 min · confirmación',.25],['15m','15 min · estructura',.2],['5m','5 min · movimiento',.15]];
+const V=document.getElementById('viewAgents'),q=i=>document.getElementById(i),NM={bull:'ALCISTA',bear:'BAJISTA',side:'LATERAL'},CL={bull:'var(--green)',bear:'var(--red)',side:'var(--gold)'},TF=[['1h','1 hora · dirección',.25],['30m','30 min · confirmación',.25],['15m','15 min · estructura',.3],['5m','5 min · movimiento',.2]];
 let busy=false,shown='';
 /* Motor de decisión: solo velas cerradas. Recorre las últimas 100 aplicando banda de estabilidad,
    así el resultado no cambia por una sola vela y es el mismo al recargar la app. */
-function engine(c){const n=c.length,N=14,e9=ema(c.map(k=>k.c),9),e21=ema(c.map(k=>k.c),21),e50=ema(c.map(k=>k.c),50);
+function engine(c,fast){const W=fast?2:3,n=c.length,N=14,e9=ema(c.map(k=>k.c),9),e21=ema(c.map(k=>k.c),21),e50=ema(c.map(k=>k.c),50);
 const tr=[0],pd=[0],md=[0];for(let i=1;i<n;i++){const k=c[i],p=c[i-1],u=k.h-p.h,d=p.l-k.l;tr[i]=Math.max(k.h-k.l,Math.abs(k.h-p.c),Math.abs(k.l-p.c));pd[i]=u>d&&u>0?u:0;md[i]=d>u&&d>0?d:0}
 let T=0,P=0,M=0,A=0,dxs=0;const adx=[],dip=[],dim=[],ap=[];
 for(let i=1;i<n;i++){if(i<=N){T+=tr[i];P+=pd[i];M+=md[i];if(i<N)continue}else{T+=tr[i]-T/N;P+=pd[i]-P/N;M+=md[i]-M/N}
 const a=T?100*P/T:0,b=T?100*M/T:0,dx=100*Math.abs(a-b)/(a+b||1);dip[i]=a;dim[i]=b;ap[i]=T/N/c[i].c;
 if(i<2*N){dxs+=dx;if(i===2*N-1)A=dxs/N}else A=(A*(N-1)+dx)/N;adx[i]=i>=2*N-1?A:0}
 const H=[],L=[];let bos=0,bh=false,bl=false,st='side',pend='',beh='Normal',bp='',o={},from=null,dirNow='',dirPrev='',dirAt=0;
-for(let i=4;i<n;i++){const p=i-3;let hi=true,lo=true;for(let j=p-3;j<=i;j++){if(j<0)continue;if(c[j].h>c[p].h)hi=false;if(c[j].l<c[p].l)lo=false}
+for(let i=4;i<n;i++){const p=i-W;let hi=true,lo=true;for(let j=p-W;j<=i;j++){if(j<0)continue;if(c[j].h>c[p].h)hi=false;if(c[j].l<c[p].l)lo=false}
 if(hi){H.push(c[p].h);bh=false}if(lo){L.push(c[p].l);bl=false}
 if(H.length&&!bh&&c[i].c>H[H.length-1]){bos=1;bh=true}if(L.length&&!bl&&c[i].c<L[L.length-1]){bos=-1;bl=true}
 if(i<n-100||i<55)continue;
@@ -1954,7 +1957,7 @@ const h=H.slice(-2),l=L.slice(-2),es=h.length<2||l.length<2?0:h[1]>h[0]&&l[1]>l[
 const slope=(e50[i]-e50[i-5])/e50[i-5]*100,al=e9[i]>e21[i]&&e21[i]>e50[i]?1:e9[i]<e21[i]&&e21[i]<e50[i]?-1:0,di=Math.sign(dip[i]-dim[i]);
 /* EMA ±2 · pendiente EMA50 ±1 · DI ±1 · BOS ±1 · máximos y mínimos ±1 */
 const sc=2*al+(slope>.025?1:slope<-.025?-1:0)+di+bos+es,a=adx[i];
-let want=sc>=3.5&&a>=20&&di>0?'bull':sc<=-3.5&&a>=20&&di<0?'bear':'side';
+let want=sc>=3&&a>=(fast?18:20)&&di>0?'bull':sc<=-3&&a>=(fast?18:20)&&di<0?'bear':'side';
 if(want==='side'&&a>=17&&((st==='bull'&&sc>=2&&di>0)||(st==='bear'&&sc<=-2&&di<0)))want=st;
 if(want!==st&&want===pend)st=want;pend=want;
 const hist=ap.slice(Math.max(N,i-499),i),v=ap[i],pa=Math.round(100*(hist.filter(y=>y<v).length+hist.filter(y=>y===v).length/2)/(hist.length||1));
@@ -1975,10 +1978,10 @@ if(x.state!=='side'&&x.beh==='Calmado')return d+' → Calmado → Pérdida de im
 if(f&&f.beh!==x.beh)return d+' → '+f.beh+' → '+x.beh;
 return d+' → '+x.beh+' · sin transición'}
 async function one(s,iv){const r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+s+'&interval='+iv+'&limit=500',{cache:'no-store'});if(!r.ok)throw new Error('Binance HTTP '+r.status);
-const all=(await r.json()).map(k=>({h:+k[2],l:+k[3],c:+k[4],v:+k[5]})),c=all.slice(0,-1),L=all.length-1;if(c.length<60)throw new Error('Datos insuficientes en '+iv);const x=engine(c);
+const all=(await r.json()).map(k=>({h:+k[2],l:+k[3],c:+k[4],v:+k[5]})),c=all.slice(0,-1),L=all.length-1;if(c.length<60)throw new Error('Datos insuficientes en '+iv);const x=engine(c,iv==='5m'||iv==='15m');
 /* tendencia en vivo (incluye la vela en curso): precio bajo EMA 9 y 21 y lejos del máximo de 12 velas (espejo al alza) */
 const cl=all.map(k=>k.c),px=cl[L],e9=ema(cl,9)[L],e21=ema(cl,21)[L],base=all.slice(L-40,L-12),a0=base.reduce((t,k)=>t+k.h-k.l,0)/base.length,w12=all.slice(L-11),dn=Math.max(...w12.map(k=>k.h))-px,up=px-Math.min(...w12.map(k=>k.l));
-x.live=a0>0&&px<e9&&px<e21&&dn>=2.5*a0&&dn>up?'bear':a0>0&&px>e9&&px>e21&&up>=2.5*a0&&up>dn?'bull':'';x.move=x.live==='bear'?dn:up;
+x.live=a0>0&&px<e9&&px<e21&&dn>=2*a0&&dn>up?'bear':a0>0&&px>e9&&px>e21&&up>=2*a0&&up>dn?'bull':'';x.move=x.live==='bear'?dn:up;
 /* Bollinger Band Width y RVOL: confirmación complementaria */
 const bw=[];for(let i=19;i<c.length;i++){const w=c.slice(i-19,i+1).map(k=>k.c),m=w.reduce((a,b)=>a+b,0)/20;bw.push(4*Math.sqrt(w.reduce((a,b)=>a+(b-m)**2,0)/20)/m)}
 const lb=bw[bw.length-1],n=c.length-1,av=c.slice(n-20,n).reduce((a,k)=>a+k.v,0)/20;
@@ -1988,7 +1991,7 @@ let sqFb=null,again=false;
 async function run(){if(document.hidden)return;if(busy){again=!!sqFb;return}busy=true;const coin=state.coin,s=sym(),fbk=sqFb;
 if(shown!==coin){q('atPair').textContent=s;q('atMain').textContent='Analizando…';q('atBeh').textContent='—';q('atSum').textContent='';q('atTf').innerHTML='';q('atTec').textContent='';q('atTr').innerHTML=''}
 try{const R=await Promise.all(TF.map(x=>one(s,x[0])));if(coin!==state.coin)return;
-const w={bull:0,bear:0,side:0};R.forEach((x,i)=>w[x.state]+=TF[i][2]);let o=Object.keys(w).sort((x,y)=>w[y]-w[x])[0];if(w[o]<.5)o='side';
+const w={bull:0,bear:0,side:0};R.forEach((x,i)=>w[x.state]+=TF[i][2]);let o=Object.keys(w).sort((x,y)=>w[y]-w[x])[0];if(w[o]<.5||w.bull===w.bear)o='side';
 const same=R.filter(x=>x.state===o).length;shown=coin;q('atPair').textContent=s;
 const d=R[3].live,now=d&&d!==o;
 const dir=now?d:o,beh=R[3].beh,BC={Calmado:'var(--muted)',Normal:'inherit','Volátil':'#f97316'},col=(t,c)=>'<b style="color:'+c+'">'+t+'</b>';
