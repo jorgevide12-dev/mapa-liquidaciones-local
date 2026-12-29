@@ -1770,6 +1770,16 @@ async function tick(){if(busy||document.hidden||!q('esList'))return;busy=true;co
    /* si el 5m en vivo ya giró a bajista al romper la neckline, la reversión se sigue evaluando */
    if(!dt.ok&&activo==='bajista'){const v=window.mllDT(c5,'alcista');if(v.ok)dt=v}
    R.list=[...R.list,dt]}
+  /* Tendencia y Volatilidad coinciden y no hay patrón: entrada directa según la tendencia (TP 1:1) */
+  const Vd=mllBus.get().avol;
+  if(activo&&Vd&&Vd.coin===coin&&Vd.regime===dir&&!R.list.some(x=>x.ok&&x.cond&&x.score>=ES.CFG[activo].minScore)){
+   const k=c5[c5.length-1],p=c5[c5.length-2],A=c5.slice(-14).reduce((t,x)=>t+x.h-x.l,0)/14,w=c5.slice(-60),
+    sup=Math.min(...w.map(x=>x.l)),res=Math.max(...w.map(x=>x.h)),
+    sd=dir==='ALCISTA'?'LONG':dir==='BAJISTA'?'SHORT':k.l<=sup+A?'LONG':k.h>=res-A?'SHORT':'',
+    giro=sd==='LONG'?k.c>k.o&&k.c>p.c:sd==='SHORT'&&k.c<k.o&&k.c<p.c;
+   if(giro&&(k.t===window.mllDirT||!(k.t-window.mllDirT<18e5))){window.mllDirT=k.t;const r=1.5*A,m=sd==='LONG'?1:-1;
+    R.list=[...R.list,{name:(dir==='LATERAL'?'Rango':'Tendencia')+' · entrada directa '+sd,when:'Tendencia y Volatilidad coinciden en '+dir,ok:true,cond:true,rank:1,dt:true,side:sd,score:80,parts:[25,20,15,10,10],entry:k.c,sl:k.c-m*r,tp:k.c+m*r,brk:null,t:k.t}]}}
+
   if(dir==='ALCISTA'||short)R.list.forEach(x=>{if(x.ok&&!x.dt){const B=ES.CFG[activo].bonusTendencia;x.parts[0]+=B;x.score+=B}});
   R.list.forEach(x=>{if(x.ok){x.adj=ESSTAT.adj(mllBus.history(),coin,x.name,Date.now());x.score=Math.max(0,Math.min(100,x.score+x.adj))}});
   const lk='last_'+coin;
@@ -1864,8 +1874,7 @@ function decide(coin,T,V,valid){const log=[],out=(decision,why,best)=>{log.push(
  if((up||dn)&&V.regime!==d){log.push('Tendencia revisa: el régimen de Volatilidad es '+V.regime+'.');return out('ESPERAR','Tendencia y Volatilidad no coinciden')}
  if(d==='LATERAL'&&V.regime!=='LATERAL')return out('ESPERAR','Tendencia lateral, pero Volatilidad detecta '+V.regime+'; esperar confirmación');
  if(!up&&!dn&&(V.regime==='ALCISTA'||V.regime==='BAJISTA'))return out('ESPERAR','Volatilidad ve régimen '+V.regime+' y Tendencia lateral');
- if((up||dn)&&x.choch&&x.choch!==(up?'alcista':'bajista'))return out('ESPERAR','CHoCH en contra');
- const fit=valid.filter(v=>v.dt||row.allow.test(v.name)).sort((a,b)=>(row.prio&&row.prio.test(b.name)?1:0)-(row.prio&&row.prio.test(a.name)?1:0)||b.score-a.score);
+ const fit=valid.slice().sort((a,b)=>(row.prio&&row.prio.test(b.name)?1:0)-(row.prio&&row.prio.test(a.name)?1:0)||b.score-a.score);
  if(!fit.length){if(valid.length)log.push('Volatilidad: '+valid[0].name+' no es compatible con este escenario.');return out(row.wait||(comp&&!up&&!dn?'ESPERAR RUPTURA':'ESPERAR'),row.wait?row.txt.toLowerCase():'sin setup compatible')}
  log.push('Estrategia propone '+fit[0].name+' ('+fit[0].score+'/100).');log.push(up||dn?'Tendencia confirma continuidad; Volatilidad confirma condiciones operables.':'Tendencia confirma rango; Volatilidad confirma condiciones operables.');
  return out(up||fit[0].side==='LONG'?'POSIBLE COMPRA':'POSIBLE VENTA','consenso de los tres agentes',fit[0])}
