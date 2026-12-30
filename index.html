@@ -160,7 +160,10 @@ document.head.appendChild(l);
 <div class="toolbar"><select id="coin" class="select" aria-label="Criptomoneda"></select><div class="intervals" id="intervals"><button data-i="5m">5m</button><button data-i="15m" class="active">15m</button><button data-i="1h">1h</button><button data-i="4h">4h</button><button data-i="1d">1D</button></div></div>
 <section class="panel heatpanel"><div class="panel-title"><div><h2>Mapa de calor de liquidaciones estimadas</h2><span id="chartSymbol" hidden>BTCUSDT</span></div><span class="tag" id="chartState">CARGANDO</span></div>
 <div class="hctl"><div class="chips" id="exch"><button data-x="binance">Binance</button><button data-x="bybit">Bybit</button><button data-x="okx">OKX</button></div><div id="znSel" style="display:contents"><div class="chips" id="pocSel"><button data-z="ob">OB M1</button><button data-z="m3">M3</button><button id="pocBtn">POC</button></div></div><div class="chips" id="presets"><button data-p="all">Todo</button><button data-p="scalp">Scalping</button><button data-p="day">Day trading</button></div><button id="curBtn" class="btn" style="padding:7px 10px">🎯 Cursor</button><button id="curClr" class="btn" style="padding:7px 10px;display:none">✕</button><label class="intens">Intensidad<input id="intensity" type="range" min="0" max="100" value="37"><b id="intensityLabel">37%</b></label></div><div id="exShare" class="exshare" style="display:none"></div>
-<div class="heatbox"><canvas id="chart"></canvas></div><div class="legend"><span>Densidad: baja<span class="grad"></span>alta</span><span><i style="background:#2fbe64"></i>Perfil SHORT ↑</span><span><i style="background:#f0463e"></i>LONG ↓</span><span><i style="background:#7dff6b"></i>▲ impulso</span><span><i style="background:#ff9a3c"></i>▼ impulso</span><span><i style="background:#ff465a"></i>OB M1 venta / M3 SELL</span><span><i style="background:#4678ff"></i>OB M1 compra</span><span><i style="background:#20c997"></i>M3 BUY</span><span><i style="background:#d96bff"></i>POC</span><span><i style="background:#4cc9f0"></i>VAH/VAL</span></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="subbox"><canvas id="rsiC"></canvas></div><div class="subbox"><canvas id="obvC"></canvas></div><div class="vmon" id="vStatus" style="display:none"></div><div class="dec" id="decTab"></div><div class="dec" id="decTab2"></div><div class="dec" id="decTab5"></div><div class="dec" id="sigTrade"></div>
+<div class="heatbox"><canvas id="chart"></canvas></div><div class="legend"><span>Densidad: baja<span class="grad"></span>alta</span><span><i style="background:#2fbe64"></i>Perfil SHORT ↑</span><span><i style="background:#f0463e"></i>LONG ↓</span><span><i style="background:#7dff6b"></i>▲ impulso</span><span><i style="background:#ff9a3c"></i>▼ impulso</span><span><i style="background:#ff465a"></i>OB M1 venta / M3 SELL</span><span><i style="background:#4678ff"></i>OB M1 compra</span><span><i style="background:#20c997"></i>M3 BUY</span><span><i style="background:#d96bff"></i>POC</span><span><i style="background:#4cc9f0"></i>VAH/VAL</span></div><div class="subbox"><canvas id="oiC"></canvas></div><div class="subbox"><canvas id="cvdC"></canvas></div><div class="subbox"><canvas id="rsiC"></canvas></div><div class="subbox"><canvas id="obvC"></canvas></div><div id="fgBox" style="margin:8px 0;padding:12px;border:1px solid rgba(128,128,128,.3);border-radius:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>Miedo y codicia cripto</b><span><strong id="fgVal" style="font-size:26px">--</strong> <b id="fgTxt">Cargando…</b></span></div>
+<div style="position:relative;height:8px;margin:10px 0 8px;border-radius:4px;background:linear-gradient(90deg,#ea3943,#ea8c00,#f3d42f,#93d900,#16c784)"><i id="fgDot" style="display:none;position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;border:2px solid #111;box-sizing:border-box"></i></div>
+<small id="fgSub" style="opacity:.7">Fuente: Alternative.me</small></div><div class="vmon" id="vStatus" style="display:none"></div><div class="dec" id="decTab"></div><div class="dec" id="decTab2"></div><div class="dec" id="decTab5"></div><div class="dec" id="sigTrade"></div>
 <div id="sgAnchor"></div><section class="panel"><div class="panel-title"><div><h2>Perfil de liquidez visible</h2><div class="sub">Órdenes límite del libro agrupadas por distancia</div></div><span class="tag">ORDER BOOK</span></div><div id="obSig" class="sigs"></div><div id="book" class="rows"><div class="empty">Cargando profundidad del libro…</div></div><p class="fine"><span id="bookNote"></span> Las órdenes visibles pueden cancelarse o cambiar. No son posiciones apalancadas ni niveles confirmados de liquidación.</p></section><div class="verdict" id="vpBox"></div></section>
 <section class="grid">
  <div class="metric"><label>PRECIO ACTUAL</label><strong id="price">Cargando…</strong><small id="change">--</small></div>
@@ -2671,6 +2674,22 @@ $('dcRef').onclick=load;
 $('dcAl').onclick=()=>{al=!al;put('mll-dc-al',al?'1':'0');if(al){try{ac=ac||new AudioContext()}catch{}try{window.Notification&&Notification.requestPermission()}catch{}check()}render()};
 function route(){const on=location.hash==='#cruce';$('viewCruce').hidden=!on;if(on){render();load()}}
 addEventListener('hashchange',route);addEventListener('resize',draw);setInterval(()=>{if(al||!$('viewCruce').hidden)load()},300000);route();if(al&&location.hash!=='#cruce')load();
+})();
+</script>
+<script>
+(function(){
+function zona(v){return v<=24?['Miedo extremo','#ea3943']:v<=44?['Miedo','#ea8c00']:v<=55?['Neutral','#f3d42f']:v<=75?['Codicia','#93d900']:['Codicia extrema','#16c784']}
+var ok=0;
+function q(i){return document.getElementById(i)}
+function load(){
+fetch('https://api.alternative.me/fng/?limit=8',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+var d=j.data,v=+d[0].value,z=zona(v);
+q('fgVal').textContent=v;q('fgTxt').textContent=z[0];q('fgVal').style.color=q('fgTxt').style.color=z[1];
+q('fgDot').style.display='block';q('fgDot').style.left=v+'%';
+q('fgSub').textContent='Ayer: '+(d[1]?d[1].value:'--')+' · Hace 7 días: '+(d[7]?d[7].value:'--')+' · Dato del '+new Date(d[0].timestamp*1000).toLocaleDateString('es-MX',{timeZone:'UTC',day:'numeric',month:'short'})+' · Alternative.me';ok=1;
+}).catch(function(){if(!ok)q('fgTxt').textContent='Sin conexión';q('fgSub').textContent='No se pudo actualizar; se reintenta en 10 min · Alternative.me'})}
+load();setInterval(load,600000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
 })();
 </script>
 </body>
