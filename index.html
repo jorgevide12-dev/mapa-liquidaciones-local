@@ -765,7 +765,7 @@ const C=state.candles,N=C.length;
 if(N<2){ctx.fillStyle='#8f84b8';ctx.font='12px system-ui';ctx.textAlign='left';ctx.fillText('Cargando velas…',12,26);return}
 const V=state.view;V.count=Math.round(Math.min(Math.max(V.count,30),Math.min(300,N)));V.offset=Math.round(Math.min(Math.max(V.offset,0),N-V.count));
 const count=V.count,end=N-V.offset,start=end-count,iv=IV[state.interval];
-const axisW=48,hw=Math.round(Math.min(130,Math.max(64,W*.25))),histW=0,left=2,top=18,bot=22,heatW=W-axisW-histW-left,plotH=H-top-bot,colW=heatW/(count+4);
+const axisW=48,hw=Math.round(Math.min(130,Math.max(64,W*.25))),histW=0,left=2,top=18,bot=22,heatW=W-axisW-histW-left,plotH=H-top-bot,gapVP=30,colW=(heatW-(hw-8)*.65-gapVP)/count;
 state.layout={colW};
 let lo=Infinity,hi=-Infinity;for(let i=start;i<end;i++){lo=Math.min(lo,C[i].l);hi=Math.max(hi,C[i].h)}
 const px=state.price||C[N-1].c;lo=Math.min(lo,px);hi=Math.max(hi,px);
